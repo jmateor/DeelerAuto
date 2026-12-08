@@ -1,0 +1,131 @@
+@model Facturapro.Models.Entities.ActivoFijo
+
+@{
+    ViewData["Title"] = "Nuevo Activo Fijo";
+    var cuentas = ViewBag.Cuentas as List<Facturapro.Models.Entities.CuentaContable> ?? new();
+}
+
+<div class="page-header-title">
+    <h4 class="page-title">
+        <i class="ri-tools-line me-1"></i>
+        Nuevo Activo Fijo
+    </h4>
+    <p class="text-muted">Registra un activo depreciable para iniciar su depreciación mensual automática.</p>
+</div>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-xl-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="Nombre" class="form-label"></label>
+                            <input asp-for="Nombre" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Codigo" class="form-label"></label>
+                            <input asp-for="Codigo" class="form-control" placeholder="ACT-001" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Categoria" class="form-label"></label>
+                            <select asp-for="Categoria" class="form-select">
+                                <option value="Vehículo">Vehículo</option>
+                                <option value="Mobiliario">Mobiliario</option>
+                                <option value="Equipo">Equipo</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="FechaAdquisicion" class="form-label"></label>
+                            <input asp-for="FechaAdquisicion" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="CostoAdquisicion" class="form-label"></label>
+                            <input asp-for="CostoAdquisicion" type="number" step="0.01" min="0" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ValorResidual" class="form-label"></label>
+                            <input asp-for="ValorResidual" type="number" step="0.01" min="0" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="VidaUtilAnios" class="form-label"></label>
+                            <input asp-for="VidaUtilAnios" type="number" min="1" max="50" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Metodo" class="form-label"></label>
+                            <select asp-for="Metodo" class="form-select" asp-items="Html.GetEnumSelectList<Facturapro.Models.Entities.MetodoDepreciacion>()"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Vehículo asociado (opcional)</label>
+                            <select asp-for="VehiculoId" class="form-select">
+                                <option value="">— Ninguno —</option>
+                                @* La lista de vehículos se omite en este form simple *@
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Cuenta del Activo</label>
+                            <select asp-for="CuentaActivoId" class="form-select">
+                                <option value="">— Default (1301.01) —</option>
+                                @foreach (var c in cuentas)
+                                {
+                                    <option value="@c.Id">@c.Codigo — @c.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Cuenta Deprec. Acum.</label>
+                            <select asp-for="CuentaDepreciacionAcumuladaId" class="form-select">
+                                <option value="">— Default (1305.01) —</option>
+                                @foreach (var c in cuentas)
+                                {
+                                    <option value="@c.Id">@c.Codigo — @c.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Cuenta Gasto Deprec.</label>
+                            <select asp-for="CuentaGastoDepreciacionId" class="form-select">
+                                <option value="">— Default (5103.04) —</option>
+                                @foreach (var c in cuentas)
+                                {
+                                    <option value="@c.Id">@c.Codigo — @c.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Notas" class="form-label"></label>
+                            <textarea asp-for="Notas" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="ri-arrow-left-line me-1"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ri-save-line me-1"></i> Crear activo
+                </button>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card border-0 bg-soft-info">
+                <div class="card-body">
+                    <h5 class="card-title text-info-emphasis">
+                        <i class="ri-information-line me-1"></i> Métodos de depreciación
+                    </h5>
+                    <ul class="small mb-0">
+                        <li><strong>Línea recta:</strong> divide el costo entre la vida útil. Más simple.</li>
+                        <li><strong>Suma dígitos:</strong> depreciación mayor en los primeros años.</li>
+                        <li><strong>Unidades producción:</strong> requiere conteo real de uso.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

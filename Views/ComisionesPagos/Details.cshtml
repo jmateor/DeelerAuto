@@ -1,0 +1,92 @@
+@model Facturapro.Models.ViewModels.ComisionPagoViewModel
+@{
+    ViewData["Title"] = $"Pago #{Model.Id}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-bank-card-line me-2"></i>Pago de Comisión #@Model.Id</h2>
+                <p class="text-muted">@Model.VendedorNombre — @Model.FechaPago.ToString("dd/MM/yyyy")</p>
+            </div>
+            <div class="col-auto">
+                <a href="@Url.Action("Index", "ComisionesPagos")" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Información del Pago</h3></div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-5">Vendedor</dt>
+                            <dd class="col-sm-7">@Model.VendedorNombre</dd>
+
+                            <dt class="col-sm-5">Fecha</dt>
+                            <dd class="col-sm-7">@Model.FechaPago.ToString("dd/MM/yyyy")</dd>
+
+                            <dt class="col-sm-5">Método</dt>
+                            <dd class="col-sm-7">@Model.MetodoPago</dd>
+
+                            <dt class="col-sm-5">Referencia</dt>
+                            <dd class="col-sm-7">@(Model.Referencia ?? "—")</dd>
+
+                            <dt class="col-sm-5">Notas</dt>
+                            <dd class="col-sm-7 text-muted small">@(Model.Notas ?? "—")</dd>
+
+                            <dt class="col-sm-5">Comisiones</dt>
+                            <dd class="col-sm-7">@Model.CantidadComisiones</dd>
+
+                            <dt class="col-sm-5">Monto Total</dt>
+                            <dd class="col-sm-7"><span class="fs-3 fw-semibold text-success">@Model.MontoTotal.ToString("C2", cultura)</span></dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Comisiones Pagadas</h3></div>
+                    <div class="table-responsive">
+                        <table class="table table-vcenter card-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Factura</th>
+                                    <th>Vehículo</th>
+                                    <th class="text-end">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.ComisionesSeleccionadas.Any())
+                                {
+                                    foreach (var c in Model.ComisionesSeleccionadas)
+                                    {
+                                        <tr>
+                                            <td>#@c.Id</td>
+                                            <td><small>@c.NumeroFactura<br />@c.Ecnf</small></td>
+                                            <td class="small text-muted">@c.VehiculoResumen</td>
+                                            <td class="text-end">@c.MontoComision.ToString("C2", cultura)</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="4" class="text-center text-muted">Sin comisiones</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

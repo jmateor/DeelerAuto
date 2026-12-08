@@ -1,0 +1,80 @@
+@model Facturapro.Models.Entities.Factura
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Cancelar Factura";
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-close-circle-line me-1 text-danger"></i>
+                Cancelar Factura
+            </h4>
+            <p class="text-muted mb-0">Confirme la cancelación de la factura</p>
+        </div>
+        <a href="@Url.Action("Index")" class="btn btn-soft-secondary">
+            <i class="ri-arrow-left-line me-1"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger-subtle">
+                <h5 class="card-title text-danger mb-0">
+                    <i class="ri-alert-line me-1"></i>
+                    Esta acción no se puede deshacer
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning border-0">
+                    <p class="mb-1">Está a punto de cancelar la siguiente factura:</p>
+                    <ul class="mb-0">
+                        <li><strong>Número:</strong> @Model.NumeroFactura</li>
+                        <li><strong>e-CF:</strong> @(Model.eNCF ?? "—")</li>
+                        <li><strong>Cliente:</strong> @(Model.Cliente?.Nombre ?? "Consumidor Final")</li>
+                        <li><strong>Monto:</strong> @Model.Total.ToString("C2", cultura)</li>
+                    </ul>
+                </div>
+
+                <form asp-action="Cancel" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Anulación (DGII)</label>
+                        <select name="tipoAnulacion" class="form-select" required>
+                            <option value="">Seleccione...</option>
+                            <option value="01">01 - Deterioro de la factura preimpresa</option>
+                            <option value="02">02 - Errores de impresión</option>
+                            <option value="03">03 - Impresión defectuosa</option>
+                            <option value="04">04 - Corrección de la información</option>
+                            <option value="05">05 - Cambio de productos</option>
+                            <option value="06">06 - Devolución de productos</option>
+                            <option value="07">07 - Omisión de productos</option>
+                            <option value="08">08 - Errores en secuencia de NCF</option>
+                            <option value="09">09 - Por cese de operaciones</option>
+                            <option value="10">10 - Pérdida o hurto de talonario</option>
+                            <option value="11">11 - Para emitir NC o ND</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Motivo de Anulación</label>
+                        <textarea name="motivo" class="form-control" rows="3" placeholder="Describa el motivo de la anulación..." required></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="ri-close-circle-line me-1"></i> Confirmar Cancelación
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-soft-secondary">Volver</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

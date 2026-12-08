@@ -1,0 +1,443 @@
+@model Facturapro.Models.ViewModels.SolicitudRangoViewModel
+
+@{
+    ViewData["Title"] = "Asistente para Solicitar Rangos a la DGII";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+                <a href="@Url.Action("Index")" class="btn btn-soft-secondary">
+                    <i class="ri-arrow-left-line me-1"></i>
+                    Volver a Rangos
+                </a>
+            </div>
+            <h4 class="page-title">
+                <i class="ri-government-line me-2"></i>
+                Asistente de Solicitud de Rangos
+            </h4>
+            <p class="text-muted mb-0">Guía paso a paso para solicitar rangos de numeración a la DGII</p>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<!-- Stepper -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center position-relative">
+                    <div class="text-center flex-fill" id="step1-indicator">
+                        <div class="avatar-sm rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="ri-file-text-line"></i>
+                        </div>
+                        <div class="mt-2 small fw-bold">1. Tipo de Comprobante</div>
+                    </div>
+                    <div class="flex-fill border-top border-2 border-light" style="height: 2px;"></div>
+                    <div class="text-center flex-fill" id="step2-indicator">
+                        <div class="avatar-sm rounded-circle bg-light text-muted d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="ri-numbers-line"></i>
+                        </div>
+                        <div class="mt-2 small text-muted">2. Cantidad Solicitada</div>
+                    </div>
+                    <div class="flex-fill border-top border-2 border-light" style="height: 2px;"></div>
+                    <div class="text-center flex-fill" id="step3-indicator">
+                        <div class="avatar-sm rounded-circle bg-light text-muted d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="ri-government-line"></i>
+                        </div>
+                        <div class="mt-2 small text-muted">3. Datos para OFV</div>
+                    </div>
+                    <div class="flex-fill border-top border-2 border-light" style="height: 2px;"></div>
+                    <div class="text-center flex-fill" id="step4-indicator">
+                        <div class="avatar-sm rounded-circle bg-light text-muted d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="ri-check-double-line"></i>
+                        </div>
+                        <div class="mt-2 small text-muted">4. Confirmar y Registrar</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulario Principal -->
+<form id="formSolicitud" asp-action="RegistrarRangoSolicitado" method="post">
+    @Html.AntiForgeryToken()
+
+    <!-- Paso 1: Tipo de Comprobante -->
+    <div class="card mb-3" id="step1">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="ri-file-text-line me-2"></i>Paso 1: Seleccione el Tipo de Comprobante</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-12">
+                    <label class="form-label fw-bold">ÿQué tipo de comprobante necesita solicitar? <span class="text-danger">*</span></label>
+                    <div class="row g-2 mt-2" id="tiposComprobantes">
+                        @foreach (var tipo in Model.TiposDisponibles)
+                        {
+                            <div class="col-md-6 col-lg-4">
+                                <div class="form-check card p-3 h-100 tipo-comprobante-card" style="cursor: pointer;">
+                                    <input class="form-check-input" type="radio" name="TipoECF" id="tipo_@tipo.Codigo" value="@tipo.Codigo" required>
+                                    <label class="form-check-label w-100" for="tipo_@tipo.Codigo">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="badge bg-info me-2">E@tipo.Codigo</span>
+                                            <strong>@tipo.NombreCorto</strong>
+                                        </div>
+                                        <small class="text-muted d-block">@tipo.Descripcion</small>
+                                    </label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="button" class="btn btn-primary" onclick="nextStep(2)">
+                    Siguiente <i class="ri-arrow-right-line ms-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paso 2: Cantidad Solicitada -->
+    <div class="card mb-3" id="step2" style="display: none;">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="ri-numbers-line me-2"></i>Paso 2: Cantidad de Números a Solicitar</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Cantidad de números solicitados <span class="text-danger">*</span></label>
+                    <input type="number" name="CantidadSolicitada" id="cantidadSolicitada" class="form-control form-control-lg" min="1" max="9999999" value="1000" required>
+                    <small class="text-muted">Cantidad típica: 1,000 - 10,000 números. Considere su volumen de ventas mensual.</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Vencimiento deseado</label>
+                    <input type="date" name="FechaVencimientoDeseada" id="fechaVencimiento" class="form-control form-control-lg" min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")" value="@DateTime.Now.AddYears(1).ToString("yyyy-MM-dd")">
+                    <small class="text-muted">La DGII normalmente asigna 1 año de vigencia.</small>
+                </div>
+                <div class="col-12">
+                    <div class="alert alert-info border-0 mb-0">
+                        <i class="ri-information-line me-2"></i>
+                        <strong>Estimación:</strong> <span id="estimacionTexto">Para 1,000 números, con un promedio de 30 facturas/mes, tendría un aproximado de <strong>2.7 años</strong> de uso.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between mt-3">
+                <button type="button" class="btn btn-soft-secondary" onclick="prevStep(1)">
+                    <i class="ri-arrow-left-line me-1"></i> Anterior
+                </button>
+                <button type="button" class="btn btn-primary" onclick="nextStep(3)">
+                    Siguiente <i class="ri-arrow-right-line ms-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paso 3: Datos para OFV -->
+    <div class="card mb-3" id="step3" style="display: none;">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="ri-government-line me-2"></i>Paso 3: Datos para el Portal OFV</h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning border-0">
+                <i class="ri-government-line me-2"></i>
+                <strong>Información importante:</strong> Estos datos son los que la DGII tiene registrados para su empresa. Verifique que coincidan con su RNC en el portal OFV antes de continuar.
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">RNC del Contribuyente</label>
+                    <input type="text" class="form-control" value="@Model.RNCEmisor" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Razón Social</label>
+                    <input type="text" class="form-control" value="@Model.RazonSocial" readonly>
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label fw-bold">Correo Electrónico de Contacto</label>
+                    <input type="email" class="form-control" value="@Model.CorreoEmisor" readonly>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-bold">Observaciones (opcional)</label>
+                    <textarea name="Observaciones" class="form-control" rows="3" placeholder="Ej: Reposición por agotamiento, Nuevo tipo de comprobante, etc."></textarea>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <button type="button" class="btn btn-soft-secondary" onclick="prevStep(2)">
+                    <i class="ri-arrow-left-line me-1"></i> Anterior
+                </button>
+                <button type="button" class="btn btn-primary" onclick="nextStep(4)">
+                    Siguiente <i class="ri-arrow-right-line ms-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paso 4: Confirmar y Registrar -->
+    <div class="card mb-3" id="step4" style="display: none;">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="ri-check-double-line me-2"></i>Paso 4: Confirmar y Abrir Portal OFV</h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info border-0">
+                <i class="ri-information-line me-2"></i>
+                <strong>Instrucciones finales:</strong> A continuación se generará un PDF con los datos que debe ingresar en el portal OFV de la DGII. Después de hacer clic en "Abrir Portal OFV", complete el formulario oficial de la DGII con estos mismos datos.
+            </div>
+
+            <!-- Resumen -->
+            <div class="card border-primary">
+                <div class="card-header bg-primary-subtle">
+                    <h6 class="mb-0"><i class="ri-file-list-line me-1"></i>Resumen de la Solicitud</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2 small">
+                        <div class="col-md-6">
+                            <strong>Tipo de Comprobante:</strong> <span id="resumenTipo">-</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Cantidad Solicitada:</strong> <span id="resumenCantidad">-</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Vencimiento Deseado:</strong> <span id="resumenVencimiento">-</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>RNC:</strong> <span id="resumenRNC">@Model.RNCEmisor</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="d-grid gap-2 mt-3">
+                <a href="https://www.dgii.gov.do/ofv" target="_blank" class="btn btn-lg btn-success">
+                    <i class="ri-external-link-line me-2"></i>
+                    Abrir Portal OFV de la DGII
+                </a>
+                <button type="button" class="btn btn-lg btn-info" onclick="generarPDF()">
+                    <i class="ri-file-pdf-line me-2"></i>
+                    Generar PDF con Datos para OFV
+                </button>
+            </div>
+
+            <div class="alert alert-warning border-0 mt-3 mb-0">
+                <i class="ri-error-warning-line me-2"></i>
+                <strong>Importante:</strong> Este sistema NO envía la solicitud automáticamente. Usted debe:
+                <ol class="mb-0 mt-2 small">
+                    <li>Hacer clic en "Abrir Portal OFV de la DGII"</li>
+                    <li>Iniciar sesión con su RNC y contraseña</li>
+                    <li>Ir a <strong>Comprobantes Electrónicos > Solicitar Secuencia</strong></li>
+                    <li>Completar el formulario con los datos del resumen</li>
+                    <li>Una vez aprobado por la DGII, regrese aquí y registre el rango autorizado</li>
+                </ol>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <button type="button" class="btn btn-soft-secondary" onclick="prevStep(3)">
+                    <i class="ri-arrow-left-line me-1"></i> Anterior
+                </button>
+                <button type="submit" class="btn btn-primary" onclick="return confirm('ÿConfirma que desea registrar esta solicitud? Recuerde que aún debe completar el proceso en el portal OFV de la DGII.')">
+                    <i class="ri-save-line me-1"></i> Registrar Solicitud
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Información Adicional -->
+<div class="card border-info">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3"><i class="ri-question-line me-1"></i>Preguntas Frecuentes</h6>
+        <div class="accordion accordion-flush" id="faqAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                        ÿCuánto tarda la DGII en aprobar un rango?
+                    </button>
+                </h2>
+                <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body small">
+                        La aprobación normalmente toma entre <strong>24 y 72 horas hábiles</strong>, dependiendo del tipo de comprobante y la carga de trabajo de la DGII.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                        ÿQué pasa si mi rango vence antes de registrarlo?
+                    </button>
+                </h2>
+                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body small">
+                        Si la fecha de vencimiento indicada en el portal OFV ya pasó al momento de registrar, el sistema mostrará una advertencia. Deberá solicitar un nuevo rango a la DGII.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                        ÿPuedo tener múltiples rangos activos del mismo tipo?
+                    </button>
+                </h2>
+                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body small">
+                        Sí. El sistema los gestionará automáticamente, usando primero el rango que vence más pronto.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Navegación entre pasos
+        function nextStep(step) {
+            // Validar paso actual antes de avanzar
+            if (step === 2 && !$('input[name="TipoECF"]:checked').val()) {
+                Toast.warning('Selección requerida', 'Por favor seleccione un tipo de comprobante');
+                return;
+            }
+            if (step === 3) {
+                const cantidad = parseInt($('#cantidadSolicitada').val());
+                if (!cantidad || cantidad < 1) {
+                    Toast.warning('Cantidad inválida', 'Ingrese una cantidad válida');
+                    return;
+                }
+            }
+
+            $('.card[id^="step"]').hide();
+            $('#step' + step).show();
+            updateStepper(step);
+        }
+
+        function prevStep(step) {
+            $('.card[id^="step"]').hide();
+            $('#step' + step).show();
+            updateStepper(step);
+        }
+
+        function updateStepper(currentStep) {
+            for (let i = 1; i <= 4; i++) {
+                const indicator = $('#step' + i + '-indicator');
+                if (i === currentStep) {
+                    indicator.find('div').removeClass('bg-light text-muted').addClass('bg-primary text-white');
+                    indicator.find('div.small').removeClass('text-muted').addClass('fw-bold text-primary');
+                } else if (i < currentStep) {
+                    indicator.find('div').removeClass('bg-light text-muted bg-primary').addClass('bg-success text-white');
+                    indicator.find('div.small').removeClass('text-muted').addClass('fw-bold text-success');
+                } else {
+                    indicator.find('div').removeClass('bg-primary text-white bg-success').addClass('bg-light text-muted');
+                    indicator.find('div.small').removeClass('fw-bold text-primary text-success').addClass('text-muted');
+                }
+            }
+        }
+
+        // Estimación de duración
+        $('#cantidadSolicitada').on('input', function() {
+            const cantidad = parseInt($(this).val()) || 0;
+            const promedioMensual = 30; // Estimación conservadora
+            const meses = cantidad / promedioMensual;
+            const anos = (meses / 12).toFixed(1);
+            $('#estimacionTexto').html(
+                `Para <strong>${cantidad.toLocaleString()}</strong> números, con un promedio de ${promedioMensual} facturas/mes, tendría un aproximado de <strong>${anos} años</strong> de uso.`
+            );
+        });
+
+        // Resumen en paso 4
+        function actualizarResumen() {
+            const tipoSeleccionado = $('input[name="TipoECF"]:checked').val();
+            if (tipoSeleccionado) {
+                const texto = $('label[for="tipo_' + tipoSeleccionado + '"] strong').text();
+                $('#resumenTipo').html(`<span class="badge bg-info">E${tipoSeleccionado}</span> ${texto}`);
+            }
+            $('#resumenCantidad').text(parseInt($('#cantidadSolicitada').val() || 0).toLocaleString() + ' números');
+            $('#resumenVencimiento').text($('#fechaVencimiento').val());
+        }
+
+        // Generar PDF
+        function generarPDF() {
+            actualizarResumen();
+
+            const tipo = $('input[name="TipoECF"]:checked').val();
+            const cantidad = $('#cantidadSolicitada').val();
+            const fecha = $('#fechaVencimiento').val();
+            const rnc = '@Model.RNCEmisor';
+            const razon = '@Model.RazonSocial';
+
+            if (!tipo || !cantidad) {
+                Toast.warning('Datos incompletos', 'Complete los pasos anteriores antes de generar el PDF');
+                return;
+            }
+
+            // Crear ventana con vista imprimible
+            const ventana = window.open('', '_blank', 'width=800,height=900');
+            ventana.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Solicitud de Rango e-CF - ${razon}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 40px; color: #333; }
+                        h1 { color: #1a73e8; border-bottom: 3px solid #1a73e8; padding-bottom: 10px; }
+                        .info-box { background: #f8f9fa; border-left: 4px solid #1a73e8; padding: 15px; margin: 20px 0; }
+                        .field { margin: 10px 0; }
+                        .field strong { display: inline-block; min-width: 200px; }
+                        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; font-size: 0.9em; color: #666; }
+                        .alert { background: #fff3cd; border: 1px solid #ffc107; padding: 15px; border-radius: 5px; margin: 20px 0; }
+                    </style>
+                </head>
+                <body>
+                    <h1>ðÅ¸-- Solicitud de Rango de Numeración e-CF</h1>
+                    <div class="info-box">
+                        <strong>DGII - Dirección General de Impuestos Internos</strong><br>
+                        Portal OFV (Oficina Virtual)
+                    </div>
+
+                    <h2>Datos del Contribuyente</h2>
+                    <div class="field"><strong>RNC:</strong> ${rnc}</div>
+                    <div class="field"><strong>Razón Social:</strong> ${razon}</div>
+
+                    <h2>Datos de la Solicitud</h2>
+                    <div class="field"><strong>Tipo de Comprobante:</strong> E${tipo} - ${$('label[for="tipo_' + tipo + '"] strong').text()}</div>
+                    <div class="field"><strong>Cantidad de Números:</strong> ${parseInt(cantidad).toLocaleString()}</div>
+                    <div class="field"><strong>Vencimiento Deseado:</strong> ${fecha}</div>
+
+                    <div class="alert">
+                        <strong>-Å¡àïø Importante:</strong> Este documento es solo una guía. La solicitud oficial debe realizarse en el portal OFV de la DGII.
+                    </div>
+
+                    <div class="footer">
+                        <p><strong>Pasos a seguir:</strong></p>
+                        <ol>
+                            <li>Ingrese a <a href="https://www.dgii.gov.do/ofv">https://www.dgii.gov.do/ofv</a></li>
+                            <li>Inicie sesión con su RNC y contraseña</li>
+                            <li>Vaya a: Comprobantes Electrónicos > Solicitar Secuencia</li>
+                            <li>Complete el formulario con los datos de arriba</li>
+                            <li>Espere la aprobación de la DGII (24-72 horas)</li>
+                        </ol>
+                        <p style="margin-top: 20px;"><em>Documento generado el ${new Date().toLocaleString('es-DO')}</em></p>
+                    </div>
+                </body>
+                </html>
+            `);
+            ventana.document.close();
+            setTimeout(() => ventana.print(), 500);
+        }
+
+        // Hacer cards de tipos seleccionables
+        $('.tipo-comprobante-card').on('click', function() {
+            $(this).find('input[type="radio"]').prop('checked', true);
+        });
+
+        // Actualizar resumen al cambiar selección
+        $('input[name="TipoECF"]').on('change', actualizarResumen);
+        $('#cantidadSolicitada, #fechaVencimiento').on('input', actualizarResumen);
+    </script>
+}

@@ -1,0 +1,113 @@
+@model List<Facturapro.Models.ViewModels.Reportes.CierreCajaHistorialViewModel>
+
+@{
+    ViewData["Title"] = "Cierres de Caja";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-coins-line me-1"></i>
+                Cierres de Caja
+            </h4>
+            <p class="text-muted mb-0">Historial de cuadres y arqueos por usuario</p>
+        </div>
+        <a href="@Url.Action("DescargarCierresCajaPDF", new { usuarioId = Context.Request.Query["usuarioId"], desde = Context.Request.Query["desde"], hasta = Context.Request.Query["hasta"] })" class="btn btn-soft-danger">
+            <i class="ri-file-pdf-line me-1"></i> Descargar PDF
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Usuario</label>
+                <select name="usuarioId" class="form-select" asp-items="ViewBag.Usuarios">
+                    <option value="">Todos los usuarios</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Desde</label>
+                <input type="date" name="desde" class="form-control" value="@(Context.Request.Query["desde"])" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="hasta" class="form-control" value="@(Context.Request.Query["hasta"])" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ri-filter-3-line me-1"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla -->
+<div class="card mt-3">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th># Sesión</th>
+                        <th>Usuario</th>
+                        <th>Apertura</th>
+                        <th>Cierre</th>
+                        <th class="text-end">Inicial</th>
+                        <th class="text-end">Calculado</th>
+                        <th class="text-end">Declarado</th>
+                        <th class="text-end">Diferencia</th>
+                        <th class="text-center">Facturas</th>
+                        <th class="text-end">Ventas</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var diffClass = item.Diferencia switch
+                        {
+                            null => "text-muted",
+                            < 0 => "text-danger fw-bold",
+                            > 0 => "text-warning fw-bold",
+                            _ => "text-success fw-bold"
+                        };
+                        <tr>
+                            <td>@item.SesionId</td>
+                            <td>@item.UsuarioNombre</td>
+                            <td>@item.FechaApertura.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@(item.FechaCierre?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                            <td class="text-end">@item.MontoInicial.ToString("C2", cultura)</td>
+                            <td class="text-end">@item.MontoFinalCalculado.ToString("C2", cultura)</td>
+                            <td class="text-end">@(item.MontoFinalDeclarado?.ToString("C2", cultura) ?? "—")</td>
+                            <td class="text-end @diffClass">@(item.Diferencia?.ToString("C2", cultura) ?? "—")</td>
+                            <td class="text-center">@item.CantidadFacturas</td>
+                            <td class="text-end fw-bold">@item.TotalVentas.ToString("C2", cultura)</td>
+                            <td>
+                                @if (item.Estado == "Cerrada")
+                                {
+                                    <span class="badge bg-success">Cerrada</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">Abierta</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="@Url.Action("DetalleCierre", new { id = item.SesionId })" class="btn btn-sm btn-soft-info">
+                                    <i class="ri-eye-line"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

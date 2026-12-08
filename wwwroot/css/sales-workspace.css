@@ -1,0 +1,89 @@
+/* Navegación comercial y recorrido de venta. */
+.vehicle-presentation { background:#f3f6f8; color:#172b43; }
+.vehicle-presentation-hero { width:100%; height:auto; max-height:570px; aspect-ratio:4/3; object-fit:contain; background:#e5ecf0; border-radius:16px; }
+.vehicle-presentation-gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }.vehicle-presentation-gallery img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:10px; }
+.vehicle-presentation-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:40px; min-height:320px; border-radius:16px; background:#e5ecf0; color:#526477; }.vehicle-presentation-placeholder i { font-size:64px; }
+.vehicle-presentation-specs { display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px; margin:0; font-size:14px; }.vehicle-presentation-specs dt { font-weight:500; color:#526477; }.vehicle-presentation-specs dd { margin:0; overflow-wrap:anywhere; }
+.dealer-brand-content { display:flex; align-items:center; gap:12px; height:70px; padding:0 19px; }
+.dealer-brand-symbol { display:grid; place-items:center; flex:0 0 38px; height:38px; border-radius:12px; background:#153f51; color:#71e4db; font-size:24px; }
+.dealer-brand-symbol, .dealer-brand-symbol i { line-height:1 !important; }
+.dealer-brand-copy { min-width:0; text-align:left; line-height:1.4; }
+.dealer-brand-copy strong { display:block; color:#f8fafc; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dealer-brand-copy strong small { color:#71e4db; font-size:10px; letter-spacing:1px; }
+.dealer-brand-copy > span { display:block; color:#b6c5d5; font-size:11px; }
+.dealer-brand-image { max-width:210px; max-height:46px; object-fit:contain; }
+.dealer-brand-image-small { max-width:32px; max-height:32px; object-fit:contain; }
+.dealer-brand .logo-sm { color:#71e4db; font-size:26px; padding-top:18px; }
+.leftside-menu .side-nav-title { color:#b8c7d9 !important; font-size:10px; letter-spacing:1.1px; padding:22px 20px 9px; }
+.leftside-menu .side-nav-link, .leftside-menu .side-nav-second-level a { color:#c7d4e4; }
+.leftside-menu .side-nav-link { min-height:44px; }
+.leftside-menu .side-nav-link span:not(.badge):not(.menu-arrow) { white-space:normal; overflow:visible; text-overflow:clip; }
+.leftside-menu .side-nav-link:hover, .leftside-menu .side-nav-second-level a:hover { color:#fff; background:rgba(255,255,255,.06); }
+.leftside-menu .side-nav-link.active { color:#9df0e6; background:#203f51; box-shadow:inset 3px 0 #71e4db; }
+.sales-start-item { margin:8px 13px 2px; }
+.leftside-menu .sales-start-link { background:#137d82; color:#fff; border-radius:8px; font-weight:600; }
+.leftside-menu .sales-start-link:hover, .leftside-menu .sales-start-link.active { background:#106b70; color:#fff; box-shadow:none; }
+.leftside-menu .side-nav .side-nav-item > a.sales-start-link { color:#fff !important; background:#137d82 !important; }
+.leftside-menu .side-nav .side-nav-item > a.sales-start-link::before { display:none; }
+.sales-workspace .btn-primary, .sales-home-prompt .btn-primary, .sales-next-action .btn-primary, .vehicle-presentation .btn-primary { background:#137d82; border-color:#137d82; color:#fff; }
+.sales-workspace .btn-primary:hover, .sales-home-prompt .btn-primary:hover, .sales-next-action .btn-primary:hover, .vehicle-presentation .btn-primary:hover { background:#10676b; border-color:#10676b; }
+.sales-workspace .btn-outline-primary { color:#13736f; border-color:#13736f; }.sales-workspace .btn-outline-primary:hover { background:#13736f; color:#fff; }
+.sales-journey { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; padding:13px 18px; margin:20px 0 24px; border:1px solid var(--tz-border-color,#dde5ed); border-radius:12px; background:var(--tz-secondary-bg,#fff); }
+.sales-journey-guide { color:var(--tz-body-color,#334155); font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px; min-height:32px; }
+.sales-journey ol { display:flex; flex-wrap:wrap; gap:10px; list-style:none; margin:0; padding:0; }
+.sales-journey ol a { display:flex; align-items:center; gap:7px; color:var(--tz-body-color,#475569); padding:6px 10px; min-height:38px; border-radius:7px; font-size:13px; }
+.sales-journey ol a:hover { background:var(--tz-tertiary-bg,#edf5f6); }
+.sales-journey ol a.is-current { background:#e4f5f1; color:#155d55; font-weight:700; }
+.sales-step-number { display:grid; place-items:center; flex:0 0 23px; height:23px; border:1px solid currentColor; border-radius:50%; font-size:11px; }
+.sales-workspace { max-width:1380px; margin:24px auto; }
+.sales-welcome { display:flex; align-items:center; gap:40px; padding:32px; border:1px solid var(--tz-border-color,#dce6eb); border-radius:18px; background:var(--tz-secondary-bg,#fff); }
+.sales-eyebrow { color:#157b78; font-size:11px; font-weight:700; letter-spacing:1.7px; }
+.sales-welcome h1 { font-size:clamp(25px,2.3vw,35px); letter-spacing:-.7px; margin:10px 0 12px; color:var(--tz-heading-color,#172b43); }
+.sales-welcome p { max-width:720px; font-size:15px; line-height:1.65; color:var(--tz-body-color,#526477); margin:0; }
+.sales-welcome-note { display:flex; flex-direction:column; gap:8px; flex:0 0 225px; padding:22px; border-radius:12px; background:#edf6f5; color:#245c5c; font-size:13px; line-height:1.6; }
+.sales-welcome-note > i { font-size:28px; }.sales-welcome-note strong { font-size:15px; }
+.sales-section-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:28px 0 16px; }
+.sales-section-heading h2 { font-size:20px; margin:0; }.sales-section-heading > span { font-size:13px; color:var(--tz-body-color,#526477); }
+.sales-stage-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.sales-stage-card { display:flex; flex-direction:column; position:relative; padding:26px; border:1px solid var(--tz-border-color,#dce6eb); border-radius:14px; background:var(--tz-secondary-bg,#fff); }
+.sales-card-number { font-size:12px; font-weight:700; letter-spacing:1px; color:#177875; margin-bottom:18px; }
+.sales-card-icon { position:absolute; right:24px; top:22px; color:#187d79; font-size:23px; }
+.sales-stage-card h2 { font-size:18px; margin:0 0 11px; line-height:1.4; }
+.sales-stage-card p, .sales-help-card p { color:var(--tz-body-color,#526477); font-size:14px; line-height:1.65; }
+.sales-stage-card ul { padding-left:19px; margin:0 0 24px; color:var(--tz-body-color,#526477); font-size:13px; line-height:1.65; }.sales-stage-card li + li { margin-top:7px; }
+.sales-card-actions { display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:auto; }
+.sales-card-actions > a:not(.btn) { font-size:13px; color:#13736f; min-height:30px; display:inline-flex; align-items:center; gap:8px; text-decoration:underline; text-underline-offset:3px; }
+.sales-card-actions .btn { min-height:42px; display:inline-flex; align-items:center; justify-content:center; white-space:normal; }
+.sales-stage-primary { border-color:#62aaa7; box-shadow:inset 0 3px #157b78; }
+.sales-help-card { padding:26px; border:1px dashed var(--tz-border-color,#c9d8e3); border-radius:14px; }.sales-help-card > i { font-size:26px; color:#157b78; }.sales-help-card h2 { font-size:18px; margin:16px 0; }
+.sales-home-prompt, .sales-next-action { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:18px; padding:22px 26px; margin:22px 0; border:1px solid var(--tz-border-color,#dce6eb); border-radius:12px; background:var(--tz-secondary-bg,#fff); }
+.sales-home-prompt h2 { font-size:22px; margin:7px 0; }.sales-home-prompt p, .sales-next-action p { margin:0; color:var(--tz-body-color,#526477); font-size:14px; }.sales-next-action h2 { font-size:17px; margin:0 0 6px; }
+.sales-workspace a:focus-visible, .sales-journey a:focus-visible, .side-nav a:focus-visible { outline:3px solid #5baaa5; outline-offset:3px; }
+html[data-bs-theme="dark"] .sales-eyebrow, html[data-bs-theme="dark"] .sales-card-number, html[data-bs-theme="dark"] .sales-card-icon, html[data-bs-theme="dark"] .sales-card-actions > a:not(.btn) { color:#81dacf; }
+html[data-bs-theme="dark"] .sales-welcome-note, html[data-bs-theme="dark"] .sales-journey ol a.is-current { background:#193f42; color:#b8ece5; }
+@media (max-width:1199px) { .sales-stage-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.sales-welcome-note { flex-basis:190px; } }
+@media (max-width:767px) { .sales-stage-grid { grid-template-columns:1fr; }.sales-welcome { padding:22px; flex-direction:column; align-items:stretch; gap:20px; }.sales-welcome-note { flex-basis:auto; }.sales-stage-card { padding:22px; }.sales-journey { gap:8px; padding:12px; }.sales-journey ol { gap:4px; }.sales-journey ol a { padding:6px; }.sales-home-prompt { padding:20px; }.sales-workspace .btn { min-height:44px; } }
+@media (prefers-reduced-motion:reduce) { .sales-workspace *, .sales-journey * { transition:none !important; animation:none !important; } }
+@media (min-width:768px) {
+    html[data-sidenav-size="condensed"] .leftside-menu { width:70px !important; min-width:70px !important; }
+    html[data-sidenav-size="condensed"] .content-page { margin-left:70px !important; }
+    html[data-sidenav-size="condensed"] .navbar-custom, html[data-sidenav-size="condensed"] .footer { left:70px !important; }
+}
+@media (max-width:767px) {
+    body .content-page { margin-left:0 !important; }
+    body .navbar-custom, body .footer { left:0 !important; width:100%; }
+    body .leftside-menu { z-index:1050 !important; }
+    .sales-journey ol { width:100%; }
+    .sales-journey ol a { min-height:44px; }
+}
+
+.inventory-photo { display:flex; align-items:center; justify-content:center; background:#edf2f5; aspect-ratio:16/10; overflow:hidden; text-align:center; border-radius:8px 8px 0 0; }
+.inventory-photo img { width:100%; height:100%; object-fit:cover; }
+.inventory-card .badge { white-space:normal; line-height:1.4; }
+.inventory-condition { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:.875rem; }
+.reception-gallery img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px; }
+
+.vehicle-intake .btn-primary, .vehicle-inventory .btn-primary { background:#137d82; border-color:#137d82; color:#fff; }
+.vehicle-intake .btn-primary:hover, .vehicle-inventory .btn-primary:hover { background:#10676b; border-color:#10676b; }
+.vehicle-intake h1, .vehicle-intake h2, .vehicle-inventory h1, .vehicle-inventory h2 { color:#25364b; }
+.vehicle-intake .text-primary { color:#137d82 !important; }

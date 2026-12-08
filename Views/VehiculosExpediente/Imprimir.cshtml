@@ -1,0 +1,328 @@
+@model Facturapro.Models.ViewModels.DocumentoExpedientePrintViewModel
+@{
+    ViewData["Title"] = $"{Model.TituloDocumento} - {Model.Documento.NombreArchivo}";
+    var empresa = Model.Empresa;
+    var nombreEmpresa = !string.IsNullOrEmpty(empresa?.NombreComercial) ? empresa.NombreComercial : (!string.IsNullOrEmpty(empresa?.RazonSocialEmisor) ? empresa.RazonSocialEmisor : "AUTODEALER PRO");
+    var rncEmpresa = empresa?.RNCEmisor ?? "1-30-XXXXX-X";
+    var telEmpresa = empresa?.TelefonoEmisor ?? "(809) 000-0000";
+    var dirEmpresa = empresa?.DireccionEmisor ?? "Santo Domingo, República Dominicana";
+    var emailEmpresa = empresa?.CorreoEmisor ?? "info@autodealerpro.com";
+    var logoEmpresa = empresa?.LogoPath;
+    var vehiculo = Model.Vehiculo;
+    var cliente = Model.Cliente;
+    var doc = Model.Documento;
+}
+
+    @{
+        var telClienteClean = System.Text.RegularExpressions.Regex.Replace(cliente?.Telefono ?? "", @"[^\d]", "");
+        if (telClienteClean.Length == 10) telClienteClean = "1" + telClienteClean;
+        var vehiculoDesc = vehiculo != null ? $"{vehiculo.Marca?.Nombre} {vehiculo.Modelo?.Nombre} {vehiculo.Anio}".Trim() : "vehículo";
+        var mensajeWhatsApp = Uri.EscapeDataString($"Hola {cliente?.Nombre}, le compartimos el documento ({Model.TituloDocumento}) correspondiente al vehículo {vehiculoDesc} desde {nombreEmpresa}. ¡Gracias por su preferencia!");
+        var whatsappUrl = !string.IsNullOrEmpty(telClienteClean) ? $"https://api.whatsapp.com/send?phone={telClienteClean}&text={mensajeWhatsApp}" : $"https://api.whatsapp.com/send?text={mensajeWhatsApp}";
+
+        var emailCliente = cliente?.Email ?? "";
+        var asuntoEmail = Uri.EscapeDataString($"{Model.TituloDocumento} - {vehiculoDesc} - {nombreEmpresa}");
+        var cuerpoEmail = Uri.EscapeDataString($"Estimado(a) {cliente?.Nombre},\n\nLe compartimos los detalles de su {Model.TituloDocumento} para el vehículo {vehiculoDesc}.\n\nAtentamente,\n{nombreEmpresa}\nTel: {telEmpresa}");
+        var mailtoUrl = !string.IsNullOrEmpty(emailCliente) ? $"mailto:{emailCliente}?subject={asuntoEmail}&body={cuerpoEmail}" : $"mailto:?subject={asuntoEmail}&body={cuerpoEmail}";
+    }
+
+    <!-- Non-printable Actions Bar -->
+    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            @if (!string.IsNullOrEmpty(Model.UrlVolver))
+            {
+                <a href="@Model.UrlVolver" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line me-1"></i> Volver
+                </a>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line me-1"></i> Volver a la Lista
+                </a>
+            }
+            <span class="badge bg-@Model.ColorCategoria fs-6 px-3 py-2">
+                <i class="@Model.IconoCategoria me-1"></i> @Model.TituloDocumento
+            </span>
+            <span class="badge bg-light text-dark border px-2 py-2">
+                <i class="ri-file-word-line text-primary me-1"></i> @doc.NombreArchivo
+            </span>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="@whatsappUrl" target="_blank" class="btn btn-outline-success" title="Enviar por WhatsApp">
+                <i class="ri-whatsapp-line me-1"></i> WhatsApp
+            </a>
+            <a href="@mailtoUrl" class="btn btn-outline-secondary" title="Enviar por Correo">
+                <i class="ri-mail-send-line me-1"></i> Correo
+            </a>
+            <a asp-action="Descargar" asp-route-documentoId="@doc.Id" class="btn btn-outline-primary" title="Descargar editable">
+                <i class="ri-download-line me-1"></i> Word (.docx)
+            </a>
+            <button type="button" class="btn btn-primary fw-bold shadow-sm px-4" onclick="window.print()">
+                <i class="ri-printer-line me-1"></i> Imprimir / PDF
+            </button>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show d-print-none mb-3" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="ri-checkbox-circle-fill fs-4 me-2"></i>
+                <div>
+                    <strong>¡Documento listo para imprimir!</strong> @TempData["Success"]
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Printable Document Sheet (Standard Paper Elevation) -->
+    <div class="card shadow border-0 documento-paper mx-auto p-4 p-md-5 mb-5 bg-white">
+        <!-- Dealership Header -->
+        <div class="row align-items-center border-bottom pb-4 mb-4 doc-header">
+            <div class="col-8">
+                <div class="d-flex align-items-center gap-3">
+                    @if (!string.IsNullOrEmpty(logoEmpresa))
+                    {
+                        <img src="@logoEmpresa" alt="@nombreEmpresa" class="doc-logo img-fluid" style="max-height: 58px; max-width: 170px; object-fit: contain;" />
+                    }
+                    <div>
+                        <h2 class="text-primary fw-bold mb-0 doc-empresa-nombre">@nombreEmpresa</h2>
+                        <p class="text-muted small mb-0 doc-empresa-meta">
+                            <strong>RNC:</strong> @rncEmpresa &bull; <strong>Tel:</strong> @telEmpresa
+                        </p>
+                        <p class="text-muted small mb-0 doc-empresa-meta">
+                            @dirEmpresa &bull; @emailEmpresa
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4 text-end">
+                <div class="border border-2 border-primary rounded-3 p-2 bg-light d-inline-block text-center doc-badge-box" style="min-width: 170px;">
+                    <span class="badge bg-@Model.ColorCategoria text-uppercase d-block mb-1">@Model.TituloDocumento</span>
+                    <small class="text-muted d-block">Fecha: @doc.FechaSubida.ToString("dd/MM/yyyy")</small>
+                    <code class="small text-dark font-monospace">DOC-#@doc.Id.ToString("D5")</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metadata Summary Box (Cliente & Vehículo) -->
+        @if (vehiculo != null || cliente != null)
+        {
+            <div class="row g-2 mb-4 doc-meta-strip">
+                @if (cliente != null)
+                {
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <span class="text-muted fs-11 fw-bold text-uppercase d-block mb-1">
+                                <i class="ri-user-3-line text-primary me-1"></i> Cliente / Adquiriente
+                            </span>
+                            <h6 class="fw-bold text-dark mb-1">@cliente.Nombre @cliente.Apellido</h6>
+                            <p class="mb-0 small text-muted">
+                                <strong>RNC/Cédula:</strong> @(cliente.RNC ?? cliente.NIF ?? "N/D") &bull;
+                                <strong>Tel:</strong> @(cliente.Telefono ?? "—")
+                            </p>
+                            @if (!string.IsNullOrEmpty(cliente.Direccion))
+                            {
+                                <p class="mb-0 small text-muted text-truncate">
+                                    <strong>Dir:</strong> @cliente.Direccion, @(cliente.Ciudad ?? "")
+                                </p>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (vehiculo != null)
+                {
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <span class="text-muted fs-11 fw-bold text-uppercase d-block mb-1">
+                                <i class="ri-car-line text-primary me-1"></i> Vehículo en Referencia
+                            </span>
+                            <h6 class="fw-bold text-dark mb-1">@vehiculo.Marca?.Nombre @vehiculo.Modelo?.Nombre @vehiculo.Anio</h6>
+                            <p class="mb-0 small text-muted">
+                                <strong>VIN:</strong> <code class="text-primary font-monospace">@vehiculo.VIN</code> &bull;
+                                <strong>Placa:</strong> @(vehiculo.Placa ?? "En Trámite")
+                            </p>
+                            <p class="mb-0 small text-muted">
+                                <strong>Color:</strong> @(vehiculo.Color?.Nombre ?? "N/D") &bull;
+                                <strong>Motor:</strong> @(vehiculo.NumeroMotor ?? "N/D")
+                            </p>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- Document Formatted Body -->
+        <div class="doc-body my-3">
+            @Html.Raw(Model.HtmlContenido)
+        </div>
+
+        <!-- Legal Signatures Section -->
+        <div class="row pt-5 mt-5 border-top text-center doc-signatures">
+            <div class="col-6">
+                <div class="border-top border-2 border-dark mx-auto pt-2 signature-line" style="max-width: 280px;">
+                    <p class="mb-0 fw-bold text-dark">POR EL CONCESIONARIO</p>
+                    <small class="text-muted d-block">@nombreEmpresa</small>
+                    <small class="text-muted">Firma Autorizada y Sello</small>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="border-top border-2 border-dark mx-auto pt-2 signature-line" style="max-width: 280px;">
+                    <p class="mb-0 fw-bold text-dark">EL CLIENTE / ADQUIRIENTE</p>
+                    <small class="text-muted d-block">@(cliente != null ? $"{cliente.Nombre} {cliente.Apellido}".Trim() : "Firma del Comprador")</small>
+                    <small class="text-muted">Cédula / RNC: @(cliente?.RNC ?? cliente?.NIF ?? "____________________")</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .documento-paper {
+        max-width: 880px;
+        min-height: 1050px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+        border-radius: 8px;
+        font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+        color: #1e293b;
+        line-height: 1.6;
+    }
+
+    .doc-empresa-nombre {
+        font-size: 1.45rem;
+        letter-spacing: -0.5px;
+    }
+
+    .doc-empresa-meta {
+        font-size: 0.8rem;
+    }
+
+    .doc-body {
+        font-size: 0.95rem;
+        text-align: justify;
+    }
+
+    .doc-paragraph {
+        margin-bottom: 0.6rem;
+        line-height: 1.55;
+    }
+
+    .doc-table {
+        border-color: #cbd5e1 !important;
+        font-size: 0.88rem;
+    }
+
+    .doc-table td, .doc-table th {
+        padding: 6px 10px;
+    }
+
+    .signature-line {
+        margin-top: 15px;
+    }
+
+    /* Print Optimization Rules */
+    @@media print {
+        @@page {
+            size: letter;
+            margin: 12mm 15mm !important;
+        }
+
+        html, body {
+            background: #ffffff !important;
+            color: #000000 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            font-size: 11.5px !important;
+            line-height: 1.4 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .d-print-none,
+        .leftside-menu,
+        .navbar-custom,
+        .topbar,
+        .footer,
+        footer,
+        .page-title-box,
+        #wrapper > header,
+        .content-page > .content > .container-fluid > *:not(.container) {
+            display: none !important;
+        }
+
+        .content-page {
+            margin-left: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .content {
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .container {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .documento-paper {
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 auto !important;
+            max-width: 100% !important;
+            min-height: auto !important;
+        }
+
+        .doc-header {
+            padding-bottom: 8px !important;
+            margin-bottom: 12px !important;
+        }
+
+        .doc-empresa-nombre {
+            font-size: 1.25rem !important;
+        }
+
+        .doc-meta-strip {
+            margin-bottom: 12px !important;
+            page-break-inside: avoid !important;
+        }
+
+        .doc-body {
+            font-size: 10.5pt !important;
+            line-height: 1.4 !important;
+        }
+
+        .doc-paragraph {
+            margin-bottom: 4px !important;
+        }
+
+        .doc-signatures {
+            padding-top: 25px !important;
+            margin-top: 25px !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        .signature-line {
+            margin-top: 10px !important;
+            page-break-inside: avoid !important;
+        }
+    }
+</style>
+
+@if (Model.AutoPrint)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                window.print();
+            }, 600);
+        });
+    </script>
+}

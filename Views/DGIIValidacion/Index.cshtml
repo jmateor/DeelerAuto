@@ -1,0 +1,96 @@
+@{
+    ViewData["Title"] = "Validación XML DGII";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var facturas = ViewBag.FacturasRecientes as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-shield-check-line me-2"></i>Validación XML DGII</h2>
+                <p class="text-muted">
+                    Selecciona una factura para generar su XML e-CF (sin firmar) y validarla offline contra la spec DGII v1.0.
+                    Útil para detectar issues antes de consumir un rango o enviar a TesteCF.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title mb-0"><i class="ri-file-list-3-line me-1"></i> Últimas 20 facturas con e-CF</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover card-table table-vcenter">
+                    <thead>
+                        <tr>
+                            <th>e-CF</th>
+                            <th>Tipo</th>
+                            <th>Total</th>
+                            <th>Estado DGII</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!facturas.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted p-4">
+                                    <i class="ri-inbox-line" style="font-size: 2rem;"></i>
+                                    <p class="mt-2 mb-0">No hay facturas con e-CF todavía</p>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var f in facturas)
+                            {
+                                var badgeEstado = (f.EstadoDGII ?? "").ToString() switch
+                                {
+                                    "Aceptado" => "bg-success",
+                                    "Aprobado" => "bg-success",
+                                    "Firmado" => "bg-info",
+                                    "Enviado" => "bg-info",
+                                    "EnProceso" => "bg-info",
+                                    "Rechazado" => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                                <tr>
+                                    <td><code>@f.eNCF</code></td>
+                                    <td>@f.TipoECFTexto</td>
+                                    <td>@(((decimal)f.Total).ToString("C2", cultura))</td>
+                                    <td><span class="badge @badgeEstado">@f.EstadoDGII</span></td>
+                                    <td>@(((DateTime)f.FechaEmision).ToString("dd/MM/yyyy HH:mm"))</td>
+                                    <td>
+                                        <a asp-action="Validar" asp-route-facturaId="@f.Id" class="btn btn-sm btn-primary">
+                                            <i class="ri-search-line me-1"></i> Validar XML
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 bg-soft-info mt-3">
+            <div class="card-body">
+                <h5 class="card-title text-info-emphasis"><i class="ri-information-line me-1"></i> ¿Cómo funciona?</h5>
+                <ol class="small mb-0">
+                    <li>Esta vista <strong>NO consume rangos</strong> ni envía a DGII. Genera el XML localmente y lo valida.</li>
+                    <li>Validación <strong>estructural</strong>: comprueba campos requeridos DGII v1.0 (RNC, eNCF, Totales, CodigoModificacion, etc.).</li>
+                    <li>Validación <strong>XSD formal</strong> (opcional): si colocas el XSD oficial DGII en <code>wwwroot/xsd/ecf_{tipo}_v1.0.xsd</code>, se ejecuta validación completa.</li>
+                    <li>Cuando termines, descarga el XML y, si todo está OK, usa el botón "Firmar y Enviar" desde <code>/POS/Completada</code> para ejecutar la certificación real.</li>
+                </ol>
+            </div>
+        </div>
+
+    </div>
+</div>

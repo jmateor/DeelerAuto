@@ -1,0 +1,171 @@
+@model IEnumerable<Facturapro.Models.Entities.AsientoContable>
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Libro Diario";
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-book-open-line me-1"></i>
+                Libro Diario
+            </h4>
+            <p class="text-muted mb-0">Registro de asientos contables</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="@Url.Action("AsientoCreate")" class="btn btn-primary">
+                <i class="ri-add-line me-1"></i> Nuevo Asiento
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label">Desde</label>
+                <input type="date" name="desde" class="form-control" value="@ViewBag.Desde" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="hasta" class="form-control" value="@ViewBag.Hasta" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Tipo</label>
+                <select name="tipo" class="form-select">
+                    <option value="">Todos</option>
+                    @foreach (var t in Enum.GetValues<Facturapro.Models.Entities.TipoAsientoContable>())
+                    {
+                        <option value="@t" selected="@(ViewBag.Tipo?.ToString() == t.ToString() ? "selected" : null)">@t</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Buscar</label>
+                <input type="text" name="buscar" class="form-control" placeholder="Concepto o número..." value="@ViewBag.Buscar" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ri-filter-3-line me-1"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Totales -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body d-flex justify-content-between">
+                <span class="text-muted">Total Débito</span>
+                <span class="fw-bold text-success">@(((decimal)ViewBag.TotalDebito).ToString("C2", cultura))</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body d-flex justify-content-between">
+                <span class="text-muted">Total Crédito</span>
+                <span class="fw-bold text-danger">@(((decimal)ViewBag.TotalCredito).ToString("C2", cultura))</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Número</th>
+                        <th>Fecha</th>
+                        <th>Concepto</th>
+                        <th>Tipo</th>
+                        <th class="text-end">Débito</th>
+                        <th class="text-end">Crédito</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var tipoBadge = item.Tipo switch
+                        {
+                            Facturapro.Models.Entities.TipoAsientoContable.Venta => "bg-success",
+                            Facturapro.Models.Entities.TipoAsientoContable.Compra => "bg-primary",
+                            Facturapro.Models.Entities.TipoAsientoContable.Pago => "bg-danger",
+                            Facturapro.Models.Entities.TipoAsientoContable.Cobro => "bg-info",
+                            Facturapro.Models.Entities.TipoAsientoContable.Ajuste => "bg-warning text-dark",
+                            _ => "bg-secondary"
+                        };
+                        <tr>
+                            <td><span class="fw-bold">@item.NumeroAsiento</span></td>
+                            <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td>@item.Concepto</td>
+                            <td><span class="badge @tipoBadge">@item.Tipo</span></td>
+                            <td class="text-end">@item.TotalDebito.ToString("C2", cultura)</td>
+                            <td class="text-end">@item.TotalCredito.ToString("C2", cultura)</td>
+                            <td class="text-center">
+                                <a href="@Url.Action("AsientoDetails", new { id = item.Id })" class="btn btn-sm btn-soft-primary me-1">
+                                    <i class="ri-eye-line"></i>
+                                </a>
+                                @if (item.Tipo == Facturapro.Models.Entities.TipoAsientoContable.Manual)
+                                {
+                                    <a href="@Url.Action("AsientoEdit", new { id = item.Id })" class="btn btn-sm btn-soft-warning">
+                                        <i class="ri-pencil-line"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                        @if (item.Lineas != null && item.Lineas.Any())
+                        {
+                            <tr class="table-light">
+                                <td colspan="7" class="py-2">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-borderless mb-0">
+                                            <thead>
+                                                <tr class="text-muted small">
+                                                    <th>Cuenta</th>
+                                                    <th>Descripción</th>
+                                                    <th class="text-end">Débito</th>
+                                                    <th class="text-end">Crédito</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var linea in item.Lineas)
+                                                {
+                                                    <tr>
+                                                        <td class="small">@(linea.CuentaContable?.Codigo ?? "—") — @(linea.CuentaContable?.Nombre ?? "—")</td>
+                                                        <td class="small">@linea.Descripcion</td>
+                                                        <td class="text-end small">@(linea.Debito > 0 ? linea.Debito.ToString("C2", cultura) : "—")</td>
+                                                        <td class="text-end small">@(linea.Credito > 0 ? linea.Credito.ToString("C2", cultura) : "—")</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="ri-inbox-line fs-2 d-block mb-2"></i>
+                                No hay asientos registrados.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,371 @@
+@model Facturapro.Models.ViewModels.ClienteDetalleViewModel
+
+@{
+    var cliente = Model.Cliente;
+    var clienteId = cliente.Id;
+    var docsKyc = Model.Documentos;
+    var docsVenta = Model.DocumentosDeVenta;
+    var telClienteClean = System.Text.RegularExpressions.Regex.Replace(cliente.Telefono ?? "", @"[^\d]", "");
+    if (telClienteClean.Length == 10) telClienteClean = "1" + telClienteClean;
+}
+
+<!-- SECCIÓN 1: EXPEDIENTE Y DOCUMENTOS LEGALES GENERADOS -->
+<div class="card mb-4 border-0 shadow-sm">
+    <div class="card-header bg-light d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+        <div>
+            <h5 class="card-title text-primary mb-0">
+                <i class="ri-folder-shield-2-line me-2"></i>Expediente de Venta y Documentos Legales Generados
+            </h5>
+            <small class="text-muted">Actos de venta, contratos, cartas de ruta, acuerdos de pago y compromisos asociados a este cliente.</small>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="ri-add-line me-1"></i>Generar Nuevo Documento
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li>
+                    <a class="dropdown-item" asp-controller="VehiculosExpedienteActoVenta" asp-action="Generar" asp-route-clienteId="@clienteId">
+                        <i class="ri-file-shield-2-line text-success me-2"></i>Acto de Venta
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-controller="VehiculosExpedienteContrato" asp-action="Generar" asp-route-clienteId="@clienteId">
+                        <i class="ri-file-text-line text-primary me-2"></i>Contrato de Compra-Venta
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-controller="VehiculosExpedienteCartaRuta" asp-action="Generar" asp-route-clienteId="@clienteId">
+                        <i class="ri-route-line text-warning me-2"></i>Carta de Ruta
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-controller="VehiculosExpedienteCartaCompromiso" asp-action="Generar" asp-route-clienteId="@clienteId">
+                        <i class="ri-hand-heart-line text-purple me-2"></i>Carta Compromiso
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-controller="VehiculosExpedienteAcuerdoPago" asp-action="Generar" asp-route-clienteId="@clienteId">
+                        <i class="ri-money-dollar-box-line text-info me-2"></i>Acuerdo de Pago
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        @if (!docsVenta.Any())
+        {
+            <div class="text-center py-5 px-3">
+                <i class="ri-folder-open-line text-muted" style="font-size: 3.5rem;"></i>
+                <h6 class="mt-3 text-dark fw-bold">Aún no hay documentos de venta generados para este cliente</h6>
+                <p class="text-muted small mb-3" style="max-width: 500px; margin: 0 auto;">
+                    Cuando genere un Acto de Venta, Contrato o Carta para un vehículo asignado a @cliente.NombreCompleto, se guardará y organizará automáticamente aquí.
+                </p>
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                    <a asp-controller="VehiculosExpedienteActoVenta" asp-action="Generar" asp-route-clienteId="@clienteId" class="btn btn-sm btn-outline-success">
+                        <i class="ri-file-shield-2-line me-1"></i>Generar Acto de Venta
+                    </a>
+                    <a asp-controller="VehiculosExpedienteContrato" asp-action="Generar" asp-route-clienteId="@clienteId" class="btn btn-sm btn-outline-primary">
+                        <i class="ri-file-text-line me-1"></i>Generar Contrato
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-vcenter align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="min-width: 170px;">Documento</th>
+                            <th style="min-width: 200px;">Vehículo</th>
+                            <th>Archivo</th>
+                            <th>Fecha</th>
+                            <th class="text-end" style="min-width: 200px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in docsVenta)
+                        {
+                            var tipoSlug = d.TipoDocumento;
+                            var (controllerName, badgeColor, tipoTitulo, tipoIcono) = tipoSlug switch
+                            {
+                                "ActoVenta" => ("VehiculosExpedienteActoVenta", "success", "Acto de Venta", "ri-file-shield-2-line"),
+                                "ContratoCompraventa" => ("VehiculosExpedienteContrato", "primary", "Contrato Compra-Venta", "ri-file-text-line"),
+                                "CartaRuta" => ("VehiculosExpedienteCartaRuta", "warning", "Carta de Ruta", "ri-route-line"),
+                                "CartaCompromiso" => ("VehiculosExpedienteCartaCompromiso", "purple", "Carta Compromiso", "ri-hand-heart-line"),
+                                "AcuerdoPago" => ("VehiculosExpedienteAcuerdoPago", "info", "Acuerdo de Pago", "ri-money-dollar-box-line"),
+                                _ => ("VehiculosExpedienteActoVenta", "secondary", d.TipoDocumento, "ri-file-line")
+                            };
+
+                            var vehiculoInfo = d.Vehiculo != null ? $"{d.Vehiculo.Marca?.Nombre} {d.Vehiculo.Modelo?.Nombre} {d.Vehiculo.Anio}".Trim() : "Vehículo";
+                            var msgWa = Uri.EscapeDataString($"Hola {cliente.Nombre}, le compartimos el {tipoTitulo} correspondiente al vehículo {vehiculoInfo}. ¡Muchas gracias!");
+                            var urlWa = !string.IsNullOrEmpty(telClienteClean) ? $"https://api.whatsapp.com/send?phone={telClienteClean}&text={msgWa}" : $"https://api.whatsapp.com/send?text={msgWa}";
+
+                            var subjectEmail = Uri.EscapeDataString($"{tipoTitulo} - {vehiculoInfo}");
+                            var bodyEmail = Uri.EscapeDataString($"Estimado(a) {cliente.Nombre},\n\nLe compartimos el documento {tipoTitulo} generado para el vehículo {vehiculoInfo}.\n\nSaludos cordiales.");
+                            var urlMail = !string.IsNullOrEmpty(cliente.Email) ? $"mailto:{cliente.Email}?subject={subjectEmail}&body={bodyEmail}" : $"mailto:?subject={subjectEmail}&body={bodyEmail}";
+
+                            <tr>
+                                <td>
+                                    <span class="badge bg-@badgeColor-subtle text-@badgeColor border border-@badgeColor-subtle p-2 fs-7">
+                                        <i class="@tipoIcono me-1"></i>@tipoTitulo
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (d.Vehiculo != null)
+                                    {
+                                        <a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@d.VehiculoId" class="text-dark fw-bold text-decoration-none d-block">
+                                            @d.Vehiculo.Marca?.Nombre @d.Vehiculo.Modelo?.Nombre @d.Vehiculo.Anio
+                                        </a>
+                                        <code class="small text-muted font-monospace">VIN: @d.Vehiculo.VIN</code>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Vehículo #@d.VehiculoId</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="ri-file-word-2-fill text-primary fs-4 me-2"></i>
+                                        <div>
+                                            <span class="text-truncate d-block fw-medium" style="max-width: 190px;" title="@d.NombreArchivo">
+                                                @d.NombreArchivo
+                                            </span>
+                                            <small class="text-muted">@((d.TamanoBytes / 1024.0).ToString("N1")) KB</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small class="text-muted d-block">@d.FechaSubida.ToString("dd/MM/yyyy")</small>
+                                    <small class="text-muted">@d.FechaSubida.ToString("hh:mm tt")</small>
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group shadow-sm">
+                                        <!-- VER / IMPRIMIR -->
+                                        <a asp-controller="@controllerName" asp-action="Imprimir" asp-route-id="@d.Id" class="btn btn-sm btn-primary" title="Ver e Imprimir Documento" target="_blank">
+                                            <i class="ri-printer-line me-1"></i>Ver / Imprimir
+                                        </a>
+
+                                        <!-- DESCARGAR WORD -->
+                                        <a asp-controller="@controllerName" asp-action="Descargar" asp-route-documentoId="@d.Id" class="btn btn-sm btn-outline-primary" title="Descargar archivo Word editable">
+                                            <i class="ri-download-line"></i>
+                                        </a>
+
+                                        <!-- WHATSAPP -->
+                                        <a href="@urlWa" target="_blank" class="btn btn-sm btn-outline-success" title="Enviar enlace/mensaje por WhatsApp">
+                                            <i class="ri-whatsapp-line"></i>
+                                        </a>
+
+                                        <!-- CORREO -->
+                                        <a href="@urlMail" class="btn btn-sm btn-outline-secondary" title="Enviar por Correo Electrónico">
+                                            <i class="ri-mail-line"></i>
+                                        </a>
+
+                                        @if (User.IsInRole("Admin") || User.IsInRole("Gerente"))
+                                        {
+                                            <form asp-controller="@controllerName" asp-action="Eliminar" asp-route-documentoId="@d.Id" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar este documento del expediente? Esta acción no se puede deshacer.');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar documento">
+                                                    <i class="ri-delete-bin-line"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- SECCIÓN 2: DOCUMENTOS DE IDENTIDAD Y KYC SUBIDOS -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
+        <div>
+            <h5 class="card-title text-dark mb-0">
+                <i class="ri-id-card-line me-2"></i>Documentos de Identidad y Expediente KYC
+            </h5>
+            <small class="text-muted">Cédula, licencia de conducir, registro mercantil y otros soportes de identidad del cliente.</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalSubirDocumento">
+            <i class="ri-upload-line me-1"></i>Subir Documento KYC
+        </button>
+    </div>
+
+    <div class="card-body p-0">
+        @if (!docsKyc.Any())
+        {
+            <div class="text-center py-4 px-3">
+                <i class="ri-file-upload-line text-muted" style="font-size: 3rem;"></i>
+                <h6 class="mt-2">Sin documentos KYC subidos</h6>
+                <p class="text-muted small mb-2">Suba la cédula y licencia de conducir requeridas para validar el perfil del cliente.</p>
+                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalSubirDocumento">
+                    <i class="ri-upload-line me-1"></i>Subir primer documento
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Archivo</th>
+                            <th>Estado</th>
+                            <th>Vencimiento</th>
+                            <th>Subido</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var doc in docsKyc)
+                        {
+                            var estadoClass = doc.Estado switch
+                            {
+                                Facturapro.Models.Entities.Enums.EstadoDocumentoCliente.Valido => "bg-success-soft text-success",
+                                Facturapro.Models.Entities.Enums.EstadoDocumentoCliente.Pendiente => "bg-warning-soft text-warning",
+                                Facturapro.Models.Entities.Enums.EstadoDocumentoCliente.Vencido => "bg-danger-soft text-danger",
+                                Facturapro.Models.Entities.Enums.EstadoDocumentoCliente.Rechazado => "bg-dark text-white",
+                                _ => "bg-secondary-soft text-secondary"
+                            };
+                            var tipoIcon = doc.TipoDocumento switch
+                            {
+                                Facturapro.Models.Entities.Enums.TipoDocumentoCliente.CedulaAnverso => "ri-id-card-line",
+                                Facturapro.Models.Entities.Enums.TipoDocumentoCliente.CedulaReverso => "ri-id-card-line",
+                                Facturapro.Models.Entities.Enums.TipoDocumentoCliente.LicenciaAnverso => "ri-steering-2-line",
+                                Facturapro.Models.Entities.Enums.TipoDocumentoCliente.LicenciaReverso => "ri-steering-2-line",
+                                Facturapro.Models.Entities.Enums.TipoDocumentoCliente.RncEmpresa => "ri-government-line",
+                                _ => "ri-file-text-line"
+                            };
+
+                            <tr>
+                                <td>
+                                    <i class="@tipoIcon me-1 text-primary"></i><strong>@doc.TipoDocumento.ToString()</strong>
+                                </td>
+                                <td>
+                                    <span class="text-truncate d-inline-block fw-medium" style="max-width: 200px;" title="@doc.NombreArchivo">
+                                        @doc.NombreArchivo
+                                    </span>
+                                    <br />
+                                    <small class="text-muted">@((doc.TamanoBytes / 1024.0).ToString("N1")) KB</small>
+                                </td>
+                                <td>
+                                    <span class="badge @estadoClass">@doc.Estado.ToString()</span>
+                                </td>
+                                <td>
+                                    @if (doc.FechaVencimiento.HasValue)
+                                    {
+                                        if (doc.EstaVencido)
+                                        {
+                                            <span class="text-danger fw-bold">@doc.FechaVencimiento.Value.ToString("dd/MM/yyyy")</span>
+                                        }
+                                        else
+                                        {
+                                            @doc.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                                            @if (doc.DiasParaVencimiento <= 30)
+                                            {
+                                                <br /><small class="text-warning">@doc.DiasParaVencimiento días</small>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <small class="text-muted">@doc.FechaSubida.ToString("dd/MM/yyyy")</small>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex gap-1 justify-content-end">
+                                        <a href="@Url.Action("DescargarDocumento", new { documentoId = doc.Id })" class="btn btn-sm btn-soft-info" title="Descargar">
+                                            <i class="ri-download-line"></i>
+                                        </a>
+                                        @if (doc.Estado == Facturapro.Models.Entities.Enums.EstadoDocumentoCliente.Pendiente)
+                                        {
+                                            <form asp-action="MarcarDocumentoValido" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="documentoId" value="@doc.Id" />
+                                                <input type="hidden" name="clienteId" value="@clienteId" />
+                                                <button type="submit" class="btn btn-sm btn-soft-success" title="Marcar válido">
+                                                    <i class="ri-check-line"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        @if (User.IsInRole("Admin") || User.IsInRole("Gerente"))
+                                        {
+                                            <form asp-action="EliminarDocumento" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar este documento KYC?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="documentoId" value="@doc.Id" />
+                                                <input type="hidden" name="clienteId" value="@clienteId" />
+                                                <button type="submit" class="btn btn-sm btn-soft-danger" title="Eliminar">
+                                                    <i class="ri-delete-bin-line"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal para subir documento KYC -->
+<div class="modal fade" id="modalSubirDocumento" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="SubirDocumento" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="clienteId" value="@clienteId" />
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="ri-upload-line me-1"></i>Subir Documento KYC</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de documento <span class="text-danger">*</span></label>
+                        <select name="tipo" class="form-select" required>
+                            <option value="">-- Seleccione --</option>
+                            @foreach (var tipo in Enum.GetValues<Facturapro.Models.Entities.Enums.TipoDocumentoCliente>())
+                            {
+                                <option value="@((int)tipo)">@tipo.ToString()</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Archivo <span class="text-danger">*</span></label>
+                        <input type="file" name="archivo" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" required />
+                        <small class="text-muted">Máx. 3 MB. Formatos: JPG, PNG, WEBP, PDF</small>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fecha de emisión</label>
+                            <input type="date" name="fechaEmision" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fecha de vencimiento</label>
+                            <input type="date" name="fechaVencimiento" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notas</label>
+                        <textarea name="notas" class="form-control" rows="2" maxlength="500"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="ri-upload-line me-1"></i>Subir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

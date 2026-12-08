@@ -1,0 +1,337 @@
+@model Facturapro.Models.ViewModels.ClienteKycViewModel
+
+@{
+    ViewData["Title"] = "Nuevo Cliente";
+    var esJuridicaInicial = Model.TipoPersona == Facturapro.Models.Entities.Enums.TipoPersonaCliente.PersonaJuridica;
+}
+
+<!-- Page Header -->
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-user-add-line me-1"></i>Nuevo Cliente (KYC)
+            </h4>
+            <p class="text-muted mb-0">Registra un cliente con su perfil KYC para la venta de vehículos</p>
+        </div>
+        <div>
+            <a href="@Url.Action("Index")" class="btn btn-soft-secondary">
+                <i class="ri-arrow-left-line me-1"></i>Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data" id="crearClienteForm">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <!-- Sección 1: Identidad -->
+    <div class="card mb-3">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="ri-user-line me-1"></i>1. Identidad</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="TipoPersona" class="form-label">Tipo de persona</label>
+                    <select asp-for="TipoPersona" class="form-select" id="tipoPersonaSelect">
+                        <option value="1">Persona Natural</option>
+                        <option value="2">Persona Jurídica</option>
+                    </select>
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label asp-for="Nombre" class="form-label">Nombre completo / Razón social <span class="text-danger">*</span></label>
+                    <input asp-for="Nombre" class="form-control" required />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RNC" class="form-label">RNC / Cédula</label>
+                    <input asp-for="RNC" class="form-control" placeholder="Introduce los dígitos, sin guiones" maxlength="11" />
+                    <span asp-validation-for="RNC" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NIF" class="form-label">NIF</label>
+                    <input asp-for="NIF" class="form-control" maxlength="20" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="card mb-3" id="seccionDocumentosAlta" style="@(esJuridicaInicial ? "display:none;" : "")" aria-labelledby="documentosAltaTitulo">
+        <div class="card-header bg-light">
+            <h5 class="mb-0" id="documentosAltaTitulo"><i class="ri-file-upload-line me-1" aria-hidden="true"></i>2. Cédula y licencia · archivos del expediente</h5>
+        </div>
+        <div class="card-body">
+            <p class="mb-2">Carga una foto legible o un PDF de <strong>cada lado de la cédula y de la licencia de conducir</strong>. Se guardarán con este cliente al enviar el formulario.</p>
+            <p class="text-muted small" id="documentosAltaAyuda">JPG, PNG, WEBP o PDF. Máximo 3 MB por archivo. Completa también el número y las fechas de la licencia en la sección de abajo.</p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="CedulaFrente" class="form-label">Cédula de identidad · frente <span class="documento-obligatorio text-danger" aria-hidden="true">*</span></label>
+                    <input asp-for="CedulaFrente" type="file" class="form-control documento-alta" accept=".jpg,.jpeg,.png,.webp,.pdf" aria-describedby="documentosAltaAyuda" />
+                    <span asp-validation-for="CedulaFrente" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CedulaReverso" class="form-label">Cédula de identidad · reverso <span class="documento-obligatorio text-danger" aria-hidden="true">*</span></label>
+                    <input asp-for="CedulaReverso" type="file" class="form-control documento-alta" accept=".jpg,.jpeg,.png,.webp,.pdf" aria-describedby="documentosAltaAyuda" />
+                    <span asp-validation-for="CedulaReverso" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="LicenciaFrente" class="form-label">Licencia de conducir · frente <span class="documento-obligatorio text-danger" aria-hidden="true">*</span></label>
+                    <input asp-for="LicenciaFrente" type="file" class="form-control documento-alta" accept=".jpg,.jpeg,.png,.webp,.pdf" aria-describedby="documentosAltaAyuda" />
+                    <span asp-validation-for="LicenciaFrente" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="LicenciaReverso" class="form-label">Licencia de conducir · reverso <span class="documento-obligatorio text-danger" aria-hidden="true">*</span></label>
+                    <input asp-for="LicenciaReverso" type="file" class="form-control documento-alta" accept=".jpg,.jpeg,.png,.webp,.pdf" aria-describedby="documentosAltaAyuda" />
+                    <span asp-validation-for="LicenciaReverso" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="form-check mt-4">
+                <input asp-for="CompletarDocumentosDespues" class="form-check-input" />
+                <label asp-for="CompletarDocumentosDespues" class="form-check-label">Registrar cliente y completar los documentos después</label>
+                <p class="small text-muted mb-0">Puedes adjuntar los archivos que ya tengas. El expediente quedará incompleto hasta que cargues los documentos faltantes.</p>
+            </div>
+            <div id="documentosAltaEstado" class="small mt-3" role="status" aria-live="polite"></div>
+        </div>
+    </section>
+    <div id="avisoDocumentosEmpresa" class="alert alert-info" style="@(!esJuridicaInicial ? "display:none;" : "")">Para una empresa, registra sus datos y los del representante. Al guardar, se abrirá el expediente para cargar los documentos de la empresa y su representante.</div>
+
+    <!-- Sección 2: Datos Persona Natural (oculto si jurídica) -->
+    <div class="card mb-3" id="seccionPersonaNatural" style="@(esJuridicaInicial ? "display:none;" : "")">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="ri-user-smile-line me-1"></i>3. Datos Persona Natural</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Apellido" class="form-label">Apellido</label>
+                    <input asp-for="Apellido" class="form-control" maxlength="30" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FechaNacimiento" class="form-label">Fecha de nacimiento</label>
+                    <input asp-for="FechaNacimiento" type="date" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="EstadoCivil" class="form-label">Estado civil</label>
+                    <select asp-for="EstadoCivil" class="form-select">
+                        <option value="">--</option>
+                        @foreach (var v in Enum.GetValues<Facturapro.Models.Entities.Enums.EstadoCivilCliente>())
+                        {
+                            <option value="@((int)v)">@v.ToString()</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Genero" class="form-label">Género</label>
+                    <select asp-for="Genero" class="form-select">
+                        <option value="">--</option>
+                        @foreach (var v in Enum.GetValues<Facturapro.Models.Entities.Enums.GeneroCliente>())
+                        {
+                            <option value="@((int)v)">@v.ToString()</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="ProfesionOficio" class="form-label">Profesión / Oficio</label>
+                    <input asp-for="ProfesionOficio" class="form-control" maxlength="60" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Nacionalidad" class="form-label">Nacionalidad</label>
+                    <input asp-for="Nacionalidad" class="form-control" value="Dominicana" maxlength="20" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección 3: Datos Persona Jurídica (oculto si natural) -->
+    <div class="card mb-3" id="seccionPersonaJuridica" style="@(!esJuridicaInicial ? "display:none;" : "")">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="ri-government-line me-1"></i>3. Datos Persona Jurídica</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RazonSocial" class="form-label">Razón social</label>
+                    <input asp-for="RazonSocial" class="form-control" maxlength="50" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RegistroMercantil" class="form-label">Registro Mercantil</label>
+                    <input asp-for="RegistroMercantil" class="form-control" placeholder="1-234567-8" maxlength="30" />
+                </div>
+            </div>
+            <h6 class="small text-muted mt-2 mb-2">Representante Legal</h6>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NombreRepresentanteLegal" class="form-label">Nombre</label>
+                    <input asp-for="NombreRepresentanteLegal" class="form-control" maxlength="50" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RNCRepresentanteLegal" class="form-label">RNC / Cédula</label>
+                    <input asp-for="RNCRepresentanteLegal" class="form-control" maxlength="11" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="TelefonoRepresentante" class="form-label">Teléfono</label>
+                    <input asp-for="TelefonoRepresentante" class="form-control" maxlength="20" />
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label asp-for="EmailRepresentante" class="form-label">Email</label>
+                    <input asp-for="EmailRepresentante" class="form-control" type="email" maxlength="150" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección 4: Contacto -->
+    <div class="card mb-3">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="ri-phone-line me-1"></i>4. Contacto</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Email" class="form-label">Email</label>
+                    <input asp-for="Email" type="email" class="form-control" maxlength="150" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Telefono" class="form-label">Teléfono</label>
+                    <input asp-for="Telefono" class="form-control" maxlength="20" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Ciudad" class="form-label">Ciudad</label>
+                    <input asp-for="Ciudad" class="form-control" maxlength="50" />
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label asp-for="Direccion" class="form-label">Dirección</label>
+                    <input asp-for="Direccion" class="form-control" maxlength="200" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="CodigoPostal" class="form-label">Código Postal</label>
+                    <input asp-for="CodigoPostal" class="form-control" maxlength="10" />
+                </div>
+            </div>
+
+            <h6 class="small text-muted mt-2 mb-2">Contacto de emergencia</h6>
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <label asp-for="NombreContactoEmergencia" class="form-label">Nombre</label>
+                    <input asp-for="NombreContactoEmergencia" class="form-control" maxlength="150" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="TelefonoContactoEmergencia" class="form-label">Teléfono</label>
+                    <input asp-for="TelefonoContactoEmergencia" class="form-control" maxlength="20" />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="RelacionContactoEmergencia" class="form-label">Relación</label>
+                    <input asp-for="RelacionContactoEmergencia" class="form-control" maxlength="50" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección 5: Licencia (solo persona natural) -->
+    <div class="card mb-3" id="seccionLicencia" style="@(esJuridicaInicial ? "display:none;" : "")">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="ri-id-card-line me-1"></i>5. Datos de la licencia de conducir</h5>
+            <button type="button" class="btn btn-sm btn-soft-primary" id="btnOcrLicencia" disabled>
+                <i class="ri-camera-line me-1"></i>Escanear con OCR
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="NumeroLicencia" class="form-label">Número</label>
+                    <input asp-for="NumeroLicencia" class="form-control" maxlength="20" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="CategoriaLicencia" class="form-label">Categoría INTRANT</label>
+                    <select asp-for="CategoriaLicencia" class="form-select">
+                        <option value="">--</option>
+                        @foreach (var v in Enum.GetValues<Facturapro.Models.Entities.Enums.CategoriaLicenciaINTRANT>())
+                        {
+                            <option value="@((int)v)">@v.ToString()</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="RestriccionesLicencia" class="form-label">Restricciones</label>
+                    <input asp-for="RestriccionesLicencia" class="form-control" maxlength="50" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FechaEmisionLicencia" class="form-label">Fecha de emisión</label>
+                    <input asp-for="FechaEmisionLicencia" type="date" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FechaVencimientoLicencia" class="form-label">Fecha de vencimiento</label>
+                    <input asp-for="FechaVencimientoLicencia" type="date" class="form-control" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección 6: Riesgo -->
+    <div class="card mb-3">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="ri-alert-line me-1"></i>6. Riesgo Crediticio</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="ScoreCrediticio" class="form-label">Score (0-1000)</label>
+                    <input asp-for="ScoreCrediticio" type="number" min="0" max="1000" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="PerfilRiesgo" class="form-label">Perfil de riesgo</label>
+                    <select asp-for="PerfilRiesgo" class="form-select">
+                        <option value="">--</option>
+                        @foreach (var v in Enum.GetValues<Facturapro.Models.Entities.Enums.PerfilRiesgoCliente>())
+                        {
+                            <option value="@((int)v)">@v.ToString()</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="form-check form-switch">
+                        <input asp-for="ListaRiesgo" class="form-check-input" type="checkbox" />
+                        <label asp-for="ListaRiesgo" class="form-check-label">En lista de riesgo</label>
+                    </div>
+                </div>
+                <div class="col-12 mb-3">
+                    <label asp-for="NotasRiesgo" class="form-label">Notas de riesgo</label>
+                    <textarea asp-for="NotasRiesgo" class="form-control" rows="2" maxlength="500"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mb-4">
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary" id="guardarClienteBtn"><i class="ri-save-line me-1"></i>Guardar cliente y expediente</button>
+    </div>
+</form>
+
+@section Styles {
+    <link href="~/css/clientes-kyc.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/clientes-kyc.js" asp-append-version="true"></script>
+    <script src="~/js/cliente-documentos-alta.js" asp-append-version="true"></script>
+    <script>
+        // Habilitar el botón OCR Licencia (la página ya está renderizada)
+        document.addEventListener('DOMContentLoaded', function () {
+            const btn = document.getElementById('btnOcrLicencia');
+            if (btn) btn.disabled = false;
+        });
+    </script>
+    <script>
+        // Toggle entre Persona Natural y Jurídica
+        document.getElementById('tipoPersonaSelect').addEventListener('change', function () {
+            const esJuridica = this.value === '2';
+            document.getElementById('seccionPersonaNatural').style.display = esJuridica ? 'none' : '';
+            document.getElementById('seccionPersonaJuridica').style.display = esJuridica ? '' : 'none';
+            document.getElementById('seccionLicencia').style.display = esJuridica ? 'none' : '';
+        });
+    </script>
+}

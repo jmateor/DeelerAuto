@@ -1,0 +1,163 @@
+@model Facturapro.Models.ViewModels.SolicitudFinanciamientoIndexViewModel
+@using Facturapro.Models.Entities.Enums
+@{
+    ViewData["Title"] = "Solicitudes de Financiamiento";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var totalPaginas = (int)Math.Ceiling((double)Model.Total / Model.TamanoPagina);
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">
+                    <i class="ri-file-shield-2-line me-2"></i>Solicitudes de Financiamiento
+                </h2>
+                <p class="text-muted">Solicitudes enviadas a las financieras para evaluación crediticia vehicular.</p>
+            </div>
+            <div class="col-auto">
+                <div class="btn-list">
+                    <a href="@Url.Action("PreEvaluacion", "SolicitudesFinanciamiento")" class="btn btn-outline-success">
+                        <i class="ri-calculator-line me-1"></i> Pre-Evaluación & Calculadora
+                    </a>
+                    <a href="@Url.Action("Create", "SolicitudesFinanciamiento")" class="btn btn-primary">
+                        <i class="ri-add-line"></i> Nueva Solicitud
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3 class="card-title">Filtros</h3>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label">Estado</label>
+                        <select name="estado" class="form-select">
+                            <option value="">Todos</option>
+                            @foreach (var e in Enum.GetValues<EstadoSolicitudFinanciamiento>())
+                            {
+                                <option value="@e" selected="@(Model.EstadoFiltro == e)">@e.ToString()</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Cliente</label>
+                        <select name="clienteId" class="form-select" data-placeholder="Todos los clientes">
+                            <option value="">Todos</option>
+                            @foreach (var c in Model.Clientes)
+                            {
+                                <option value="@c.Value" selected="@(Model.ClienteId?.ToString() == c.Value)">@c.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Financiera</label>
+                        <select name="financieraId" class="form-select">
+                            <option value="">Todas</option>
+                            @foreach (var f in Model.Financieras)
+                            {
+                                <option value="@f.Value" selected="@(Model.FinancieraId?.ToString() == f.Value)">@f.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Búsqueda libre</label>
+                        <input type="text" name="busqueda" value="@Model.Busqueda" class="form-control"
+                               placeholder="Cliente, VIN, factura..." />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Desde</label>
+                        <input type="date" name="desde" value="@Model.Desde?.ToString("yyyy-MM-dd")" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Hasta</label>
+                        <input type="date" name="hasta" value="@Model.Hasta?.ToString("yyyy-MM-dd")" class="form-control" />
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end gap-2">
+                        <button class="btn btn-primary" type="submit"><i class="ri-search-line"></i> Buscar</button>
+                        <a href="@Url.Action("Index", "SolicitudesFinanciamiento")" class="btn btn-outline-secondary">
+                            <i class="ri-close-line"></i> Limpiar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">@Model.Total solicitud(es)</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Financiera</th>
+                            <th>Vehículo</th>
+                            <th class="text-end">Monto</th>
+                            <th>Plazo</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Solicitudes.Any())
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">
+                                    <i class="ri-file-shield-2-line fs-1 d-block mb-2 opacity-50"></i>
+                                    No hay solicitudes con esos filtros.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var s in Model.Solicitudes)
+                            {
+                                var estadoBadge = s.Estado switch
+                                {
+                                    EstadoSolicitudFinanciamiento.Borrador => "bg-secondary",
+                                    EstadoSolicitudFinanciamiento.Enviada => "bg-info",
+                                    EstadoSolicitudFinanciamiento.EnRevision => "bg-primary",
+                                    EstadoSolicitudFinanciamiento.Aprobada => "bg-success",
+                                    EstadoSolicitudFinanciamiento.Rechazada => "bg-danger",
+                                    EstadoSolicitudFinanciamiento.Desistida => "bg-warning",
+                                    _ => "bg-secondary"
+                                };
+                                var vehiculoTexto = s.Vehiculo != null
+                                    ? $"{s.Vehiculo.MarcaId}-{s.Vehiculo.ModeloId} {s.Vehiculo.Anio} · {s.Vehiculo.VIN}"
+                                    : "—";
+                                <tr>
+                                    <td><strong>#@s.Id.ToString("D6")</strong></td>
+                                    <td>@s.FechaSolicitud.ToString("dd/MM/yyyy")</td>
+                                    <td>@(s.Cliente?.NombreCompleto ?? "—")</td>
+                                    <td>@(s.Financiera?.Nombre ?? "—")</td>
+                                    <td class="text-muted small">@vehiculoTexto</td>
+                                    <td class="text-end">@s.MontoSolicitado.ToString("C2", cultura)</td>
+                                    <td>@s.PlazoMeses m.</td>
+                                    <td><span class="badge @estadoBadge">@s.Estado.ToString()</span></td>
+                                    <td class="text-end">
+                                        <a href="@Url.Action("Details", "SolicitudesFinanciamiento", new { id = s.Id })"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="ri-eye-line"></i> Ver
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

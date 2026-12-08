@@ -1,0 +1,239 @@
+@model Facturapro.Models.ViewModels.VehiculoExpedienteDashboardViewModel
+@{
+    ViewData["Title"] = "Expedientes";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-archive-stack-line me-2"></i>Expedientes</h2>
+                <p class="text-muted">Centro de gestión documental del dealer. Actos de venta, cartas de ruta, compromisos, acuerdos de pago y más.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        @* ============ Stat tiles ============ *@
+        <div class="row row-cards mb-3">
+            <div class="col-sm-6 col-lg-3">
+                <div class="card card-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-primary text-white avatar">
+                                    <i class="ri-file-list-3-line"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium">@Model.TotalDocumentos</div>
+                                <div class="text-muted small">Documentos totales</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card card-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-success text-white avatar">
+                                    <i class="ri-calendar-check-line"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium">@Model.DocumentosEsteMes</div>
+                                <div class="text-muted small">Generados este mes</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card card-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-info text-white avatar">
+                                    <i class="ri-car-line"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium">@Model.VehiculosConExpediente</div>
+                                <div class="text-muted small">Vehículos con expediente</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card card-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-purple text-white avatar">
+                                    <i class="ri-folders-line"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium">@Model.CategoriasActivas / @Model.Categorias.Count</div>
+                                <div class="text-muted small">Categorías activas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ============ Bento grid de categorías ============ *@
+        <div class="row row-cards mb-3">
+            @foreach (var cat in Model.Categorias)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-link card-link-pop categoria-card h-100 @(cat.Implementado ? "" : "categoria-pendiente")">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start mb-3">
+                                <span class="avatar bg-@cat.Color text-white me-3">
+                                    <i class="@cat.Icono"></i>
+                                </span>
+                                <div class="flex-fill">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <h3 class="card-title mb-0">@cat.Nombre</h3>
+                                        @if (cat.Implementado)
+                                        {
+                                            <span class="badge @cat.ColorBadge">Activo</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Pendiente</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="text-muted small mb-3">@cat.Descripcion</p>
+
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="h4 mb-0">@cat.CantidadDocumentos</div>
+                                    <div class="text-muted small">
+                                        @if (cat.UltimoDocumento.HasValue)
+                                        {
+                                            <text>Último: @cat.UltimoDocumento.Value.ToString("dd/MM/yyyy")</text>
+                                        }
+                                        else
+                                        {
+                                            <text>Sin documentos</text>
+                                        }
+                                    </div>
+                                </div>
+
+                                @if (cat.Implementado)
+                                {
+                                    <a href="@cat.AccionUrl" class="btn btn-@cat.Color">
+                                        <i class="ri-arrow-right-line me-1"></i> Abrir
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-secondary" disabled
+                                            data-bs-toggle="tooltip"
+                                            data-bs-placement="top"
+                                            title="Esta categoría estará disponible cuando se suba el modelo del documento.">
+                                        <i class="ri-time-line me-1"></i> Próximamente
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @* ============ Documentos recientes ============ *@
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ri-history-line me-2"></i>Documentos recientes</h3>
+            </div>
+            @if (Model.DocumentosRecientes.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Vehículo</th>
+                                <th>Categoría</th>
+                                <th>Archivo</th>
+                                <th class="w-1">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in Model.DocumentosRecientes)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="text-muted small">@d.FechaSubida.ToString("dd/MM/yyyy HH:mm")</span>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@d.VehiculoId">
+                                            <strong>@(d.Vehiculo?.Marca?.Nombre) @(d.Vehiculo?.Modelo?.Nombre) @(d.Vehiculo?.Anio)</strong>
+                                        </a>
+                                        <div class="text-muted small"><code>@d.Vehiculo?.VIN</code></div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-blue-lt">@d.TipoDocumento</span>
+                                    </td>
+                                    <td>
+                                        <i class="ri-file-word-line text-primary me-1"></i>
+                                        @d.NombreArchivo
+                                    </td>
+                                    <td>
+                                        <a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@d.VehiculoId" class="btn btn-sm btn-icon btn-light-primary" title="Ver expediente">
+                                            <i class="ri-eye-line"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="card-body text-center py-5">
+                    <i class="ri-file-unknow-line" style="font-size: 3rem; color: #adb5bd;"></i>
+                    <h4 class="text-muted mt-3">Sin documentos aún</h4>
+                    <p class="text-muted">Cuando generes tu primer acto de venta o carta de ruta, aparecerá aquí.</p>
+                    <a href="/VehiculosExpedienteActoVenta/Generar" class="btn btn-primary">
+                        <i class="ri-add-line me-1"></i> Crear primer documento
+                    </a>
+                </div>
+            }
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .categoria-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid rgba(0,0,0,.06);
+    }
+    .categoria-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,.08);
+    }
+    .categoria-pendiente {
+        opacity: 0.7;
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    }
+    .bg-purple {
+        background-color: #6f42c1 !important;
+    }
+</style>

@@ -1,0 +1,137 @@
+@model List<Facturapro.Models.Entities.ConfiguracionContable>
+
+@{
+    ViewData["Title"] = "Configuración Contable";
+    ViewData["PageDescription"] = "Mapea cada evento contable a la cuenta del Plan DGII que corresponda";
+    var cuentasDisponibles = ViewBag.CuentasDisponibles as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+<!-- Page Header -->
+<div class="page-header-title">
+    <h4 class="page-title">
+        <i class="ri-bank-line me-1"></i>
+        Configuración Contable
+    </h4>
+    <p class="text-muted">Asocia cada evento del sistema (ventas, compras, NC, comisiones…) con la cuenta contable del Plan DGII donde debe registrarlo. Si no defines nada, el sistema usa el default del catálogo DGII.</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-success border-0 alert-dismissible fade show" role="alert">
+                <i class="ri-checkbox-circle-line me-2"></i>
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-xl-8">
+        <form asp-action="Contable" method="post" id="configForm">
+            @Html.AntiForgeryToken()
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="avatar-sm bg-primary rounded-3 me-3">
+                            <span class="avatar-title text-white fw-bold"><i class="ri-bank-card-line"></i></span>
+                        </div>
+                        <div>
+                            <h5 class="card-title mb-0">Mapeo de eventos contables</h5>
+                            <p class="text-muted mb-0 small">@Model.Count eventos configurados · @cuentasDisponibles.Count() cuentas disponibles en el plan</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 30%">Evento</th>
+                                    <th style="width: 50%">Cuenta Contable</th>
+                                    <th style="width: 20%">Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-soft-primary text-primary font-monospace">@item.TipoAsiento</span>
+                                            @if (!string.IsNullOrEmpty(item.Descripcion))
+                                            {
+                                                <div class="small text-muted mt-1">@item.Descripcion</div>
+                                            }
+                                        </td>
+                                        <td>
+                                            <select name="cuenta_@item.TipoAsiento" class="form-select form-select-sm" data-choices>
+                                                <option value="0">-- Sin asignar (usar default DGII) --</option>
+                                                @foreach (var c in cuentasDisponibles)
+                                                {
+                                                    var selected = (item.CuentaContableId != null && (int)c.Id == item.CuentaContableId.Value) ? "selected" : "";
+                                                    <option value="@c.Id" selected="@selected">@c.Codigo — @c.Nombre</option>
+                                                }
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <input type="text" name="desc_@item.TipoAsiento" class="form-control form-control-sm" value="@item.Descripcion" placeholder="(opcional)" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ri-save-line me-1"></i> Guardar configuración
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Columna derecha: ayuda -->
+    <div class="col-xl-4">
+        <div class="card border-0 bg-soft-info">
+            <div class="card-body">
+                <h5 class="card-title text-info-emphasis">
+                    <i class="ri-information-line me-1"></i>
+                    ¿Cómo funciona?
+                </h5>
+                <ol class="small mb-0">
+                    <li class="mb-2">Cada vez que el sistema genera un asiento (venta, NC, comisión…), busca aquí la cuenta destino.</li>
+                    <li class="mb-2">Si el evento tiene una cuenta asignada, se usa esa.</li>
+                    <li class="mb-2">Si está "Sin asignar", se usa el <strong>default del catálogo DGII</strong> (visible en la columna Descripción).</li>
+                    <li class="mb-0">Cambiar el mapeo no afecta asientos ya generados — solo los nuevos.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="ri-book-2-line me-1"></i>
+                    Eventos disponibles
+                </h5>
+                <p class="text-muted small mb-2">Lista canónica de eventos que el sistema reconoce:</p>
+                <ul class="small mb-0">
+                    <li><code>VentaContado</code> — Débito a Caja</li>
+                    <li><code>VentaCredito</code> — Débito a CxC</li>
+                    <li><code>CobranzaCxC</code> — Entrada de caja por cobro</li>
+                    <li><code>NotaCredito</code> — Reverso de venta (NC E34)</li>
+                    <li><code>Compra</code> — Costo de vehículos</li>
+                    <li><code>PagoCxP</code> — Egreso a proveedor</li>
+                    <li><code>PagoComision</code> — Comisión pagada al vendedor</li>
+                    <li><code>GastoOperativo</code> — Gastos generales</li>
+                    <li><code>ProvisionGarantia</code> — Pasivo garantía</li>
+                    <li><code>Depreciacion</code> — Gasto depreciación de activos</li>
+                    <li><code>ITBISPercibido</code> / <code>ITBISCréditoFiscal</code></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

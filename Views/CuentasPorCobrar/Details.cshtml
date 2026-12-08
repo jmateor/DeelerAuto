@@ -1,0 +1,186 @@
+@model Facturapro.Models.Entities.CuentaPorCobrar
+
+@{
+    ViewData["Title"] = "Detalle de Cuenta por Cobrar";
+    var saldo = Model.SaldoPendiente;
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-bill-line me-1"></i>
+                Detalle de Cuenta por Cobrar
+            </h4>
+            <p class="text-muted mb-0">Factura @Model.NumeroFactura</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="@Url.Action("Index")" class="btn btn-soft-secondary">
+                <i class="ri-arrow-left-line me-1"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Columna izquierda -->
+    <div class="col-lg-8">
+        <!-- Info de la cuenta -->
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Cliente</label>
+                        <p class="fw-bold">@(Model.Cliente?.Nombre ?? "—")</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">RNC/Cédula</label>
+                        <p class="fw-bold">@(Model.Cliente?.RNC ?? "—")</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label text-muted">Monto Original</label>
+                        <p class="fw-bold fs-5">@Model.MontoOriginal.ToString("C2", cultura)</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label text-muted">Monto Pagado</label>
+                        <p class="fw-bold fs-5 text-success">@Model.MontoPagado.ToString("C2", cultura)</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label text-muted">Saldo Pendiente</label>
+                        <p class="fw-bold fs-5 @(saldo > 0 ? "text-danger" : "text-success")">@saldo.ToString("C2", cultura)</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label text-muted">Fecha Emisión</label>
+                        <p class="fw-bold">@Model.FechaEmision.ToString("dd/MM/yyyy")</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label text-muted">Fecha Vencimiento</label>
+                        <p class="fw-bold">@Model.FechaVencimiento.ToString("dd/MM/yyyy")</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label text-muted">Estado</label>
+                        <p>
+                            <span class="badge @(Model.Estado == "Pagado" ? "bg-success" : Model.Estado == "Vencido" ? "bg-danger" : "bg-warning text-dark")">
+                                @Model.Estado
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial de pagos -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="ri-history-line me-1"></i> Historial de Pagos</h5>
+
+                @if (Model.Pagos != null && Model.Pagos.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Método</th>
+                                    <th class="text-end">Monto</th>
+                                    <th>Referencia</th>
+                                    <th>Notas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pago in Model.Pagos.OrderByDescending(p => p.FechaPago))
+                                {
+                                    <tr>
+                                        <td>@pago.FechaPago.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>
+                                            <span class="badge bg-info-subtle text-info">@pago.MetodoPago</span>
+                                        </td>
+                                        <td class="text-end fw-bold text-success">@pago.Monto.ToString("C2", cultura)</td>
+                                        <td>@(pago.NumeroReferencia ?? "—")</td>
+                                        <td>@(pago.Notas ?? "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info border-0">
+                        No hay pagos registrados para esta cuenta.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna derecha: Registrar pago -->
+    <div class="col-lg-4">
+        @if (saldo > 0)
+        {
+            <div class="card border-success">
+                <div class="card-header bg-success-subtle">
+                    <h5 class="card-title text-success mb-0">
+                        <i class="ri-money-dollar-circle-line me-1"></i> Registrar Pago
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="RegistrarPago" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="cuentaId" value="@Model.Id" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Saldo Pendiente</label>
+                            <input type="text" class="form-control fw-bold text-danger" value="@saldo.ToString("C2", cultura)" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Monto a Pagar</label>
+                            <input type="number" name="monto" class="form-control" step="0.01" min="0.01" max="@saldo.ToString("F2")" value="@saldo.ToString("F2")" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Método de Pago</label>
+                            <select name="metodoPago" class="form-select" required>
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Tarjeta">Tarjeta</option>
+                                <option value="Transferencia">Transferencia</option>
+                                <option value="Deposito">Depósito</option>
+                                <option value="Cheque">Cheque</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nú Referencia</label>
+                            <input type="text" name="numeroReferencia" class="form-control" placeholder="Nú transacción, cheque, etc." />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Notas</label>
+                            <textarea name="notas" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">
+                                <i class="ri-save-line me-1"></i> Registrar Pago
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <div class="avatar-lg bg-success-subtle rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center">
+                        <i class="ri-checkbox-circle-line display-4 text-success"></i>
+                    </div>
+                    <h5 class="text-success">Cuenta Pagada</h5>
+                    <p class="text-muted mb-0">Esta cuenta no tiene saldo pendiente.</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,237 @@
+@model Facturapro.Models.ViewModels.ComisionFiltroViewModel
+@{
+    ViewData["Title"] = "Cálculos de Comisiones";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var estados = new[] { "Pendiente", "Pagada", "Cancelada" };
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-list-check-2 me-2"></i>Cálculos de Comisiones</h2>
+                <p class="text-muted">@(Model.EsVendedor ? "Tus comisiones" : "Comisiones de todos los vendedores. Marca las Pendientes para pagar en lote.")</p>
+            </div>
+            <div class="col-auto">
+                <a href="@Url.Action("Index", "Comisiones")" class="btn btn-outline-secondary">
+                    <i class="ri-dashboard-3-line"></i> Dashboard
+                </a>
+                <a href="@Url.Action("ExportarCsv", "ComisionesReportes", new { desde = Model.Desde, hasta = Model.Hasta, vendedorUsuarioId = Model.VendedorUsuarioId })" class="btn btn-outline-success">
+                    <i class="ri-file-excel-2-line"></i> CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <form method="get" asp-action="Index">
+                    <div class="row g-2">
+                        @if (!Model.EsVendedor)
+                        {
+                            <div class="col-md-3">
+                                <label class="form-label small">Vendedor</label>
+                                <select name="VendedorUsuarioId" class="form-select form-select-sm">
+                                    <option value="">Todos</option>
+                                    @foreach (var v in Model.Vendedores)
+                                    {
+                                        if (v.Id == Model.VendedorUsuarioId)
+                                        {
+                                            <option value="@v.Id" selected>@v.NombreCompleto</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@v.Id">@v.NombreCompleto</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        }
+                        <div class="col-md-2">
+                            <label class="form-label small">Estado</label>
+                            <select name="Estado" class="form-select form-select-sm">
+                                <option value="">Todos</option>
+                                @foreach (var e in estados)
+                                {
+                                    if (e == Model.Estado?.ToString())
+                                    {
+                                        <option value="@e" selected>@e</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@e">@e</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Desde</label>
+                            <input type="date" name="Desde" value="@Model.Desde?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Hasta</label>
+                            <input type="date" name="Hasta" value="@Model.Hasta?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end gap-2">
+                            <button class="btn btn-sm btn-primary" type="submit"><i class="ri-search-line"></i> Filtrar</button>
+                            <a href="@Url.Action("Index", "ComisionesCalculos")" class="btn btn-sm btn-outline-secondary"><i class="ri-refresh-line"></i></a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (!Model.EsVendedor)
+        {
+            <form method="post" action="@Url.Action("Create", "ComisionesPagos")" id="formSeleccion">
+                @Html.AntiForgeryToken()
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title">Resultados (@Model.Total)</h3>
+                        <button type="submit" class="btn btn-success btn-sm" id="btnPagar" disabled>
+                            <i class="ri-bank-card-line"></i> Pagar selección
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-vcenter card-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="checkAll" /></th>
+                                    <th>ID</th>
+                                    <th>Fecha</th>
+                                    <th>Vendedor</th>
+                                    <th>Factura</th>
+                                    <th>Vehículo</th>
+                                    <th class="text-end">Precio Base</th>
+                                    <th class="text-end">%</th>
+                                    <th class="text-end">Comisión</th>
+                                    <th>Estado</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Calculos.Any())
+                                {
+                                    foreach (var c in Model.Calculos)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @if (c.Estado == Facturapro.Models.Entities.Enums.EstadoComision.Pendiente)
+                                                {
+                                                    <input type="checkbox" name="ids" value="@c.Id" class="checkItem" />
+                                                }
+                                            </td>
+                                            <td>#@c.Id</td>
+                                            <td>@c.FechaCalculo.ToString("dd/MM/yyyy")</td>
+                                            <td>@c.VendedorNombre</td>
+                                            <td>@(c.NumeroFactura ?? "—") <small class="text-muted">@c.Ecnf</small></td>
+                                            <td class="small text-muted">@c.VehiculoResumen</td>
+                                            <td class="text-end">@c.PrecioBase.ToString("C2", cultura)</td>
+                                            <td class="text-end">@c.PorcentajeAplicado.ToString("F2")%</td>
+                                            <td class="text-end fw-semibold">@c.MontoComision.ToString("C2", cultura)</td>
+                                            <td><span class="badge @c.EstadoBadgeClass">@c.EstadoNombre</span></td>
+                                            <td><a href="@Url.Action("Details", "ComisionesCalculos", new { id = c.Id })" class="btn btn-sm btn-outline-secondary"><i class="ri-eye-line"></i></a></td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="11" class="text-center text-muted py-4">No hay cálculos para los filtros aplicados.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">Tus comisiones (@Model.Total)</h3></div>
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Factura</th>
+                                <th>Vehículo</th>
+                                <th class="text-end">Precio Base</th>
+                                <th class="text-end">%</th>
+                                <th class="text-end">Comisión</th>
+                                <th>Estado</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Calculos.Any())
+                            {
+                                foreach (var c in Model.Calculos)
+                                {
+                                    <tr>
+                                        <td>#@c.Id</td>
+                                        <td>@c.FechaCalculo.ToString("dd/MM/yyyy")</td>
+                                        <td>@(c.NumeroFactura ?? "—")</td>
+                                        <td class="small text-muted">@c.VehiculoResumen</td>
+                                        <td class="text-end">@c.PrecioBase.ToString("C2", cultura)</td>
+                                        <td class="text-end">@c.PorcentajeAplicado.ToString("F2")%</td>
+                                        <td class="text-end fw-semibold">@c.MontoComision.ToString("C2", cultura)</td>
+                                        <td><span class="badge @c.EstadoBadgeClass">@c.EstadoNombre</span></td>
+                                        <td><a href="@Url.Action("Details", "ComisionesCalculos", new { id = c.Id })" class="btn btn-sm btn-outline-secondary"><i class="ri-eye-line"></i></a></td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="9" class="text-center text-muted py-4">No tienes comisiones para los filtros aplicados.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const checkAll = document.getElementById('checkAll');
+    const checkItems = document.querySelectorAll('.checkItem');
+    const btnPagar = document.getElementById('btnPagar');
+
+    function actualizarBoton() {
+        const seleccionados = document.querySelectorAll('.checkItem:checked').length;
+        btnPagar.disabled = seleccionados === 0;
+        btnPagar.textContent = seleccionados > 0
+            ? `Pagar selección (${seleccionados})`
+            : 'Pagar selección';
+    }
+
+    if (checkAll) {
+        checkAll.addEventListener('change', e => {
+            checkItems.forEach(c => c.checked = e.target.checked);
+            actualizarBoton();
+        });
+    }
+    checkItems.forEach(c => c.addEventListener('change', actualizarBoton));
+</script>
+}

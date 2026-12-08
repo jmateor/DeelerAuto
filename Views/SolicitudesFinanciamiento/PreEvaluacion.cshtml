@@ -1,0 +1,470 @@
+@model Facturapro.Models.ViewModels.PreEvaluacionFinancieraViewModel
+@{
+    ViewData["Title"] = "Pre-Evaluación Crediticia y Calculadora de Financiamiento";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header d-print-none mb-3">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-action="Index">Solicitudes de Financiamiento</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Pre-Evaluación Crediticia</li>
+                    </ol>
+                </nav>
+                <h2 class="page-title text-primary">
+                    <i class="ri-calculator-line me-2"></i>Pre-Evaluación y Simulador de Financiamiento Vehicular
+                </h2>
+                <p class="text-muted mb-0">
+                    Cálculo dinámico de cuotas con tasa mensual (ej: 1.30%), amortización francesa, evaluación de capacidad de pago y comparativa multifinanciera.
+                </p>
+            </div>
+            <div class="col-auto">
+                <div class="btn-list">
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                        <i class="ri-printer-line me-1"></i> Imprimir Simulación
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-primary">
+                        <i class="ri-list-check me-1"></i> Ver Solicitudes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <!-- Bento Stat Tiles en Tiempo Real -->
+    <div class="row g-3 mb-4" id="bentoTiles">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="avatar avatar-sm bg-primary-subtle text-primary rounded me-2">
+                            <i class="ri-car-line fs-5"></i>
+                        </span>
+                        <span class="text-muted text-uppercase fw-semibold fs-7">Precio Vehículo</span>
+                    </div>
+                    <h3 class="mb-0 text-primary font-monospace" id="tilePrecioVehiculo">RD$ @Model.PrecioVehiculo.ToString("N2")</h3>
+                    <small class="text-muted" id="tileVehiculoDesc">@(string.IsNullOrEmpty(Model.VehiculoDescripcion) ? "Vehículo Seleccionado" : Model.VehiculoDescripcion)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="avatar avatar-sm bg-warning-subtle text-warning-emphasis rounded me-2">
+                            <i class="ri-hand-coin-line fs-5"></i>
+                        </span>
+                        <span class="text-muted text-uppercase fw-semibold fs-7">Inicial Aportado</span>
+                    </div>
+                    <h3 class="mb-0 text-warning-emphasis font-monospace" id="tileMontoInicial">RD$ @Model.MontoInicial.ToString("N2")</h3>
+                    <small class="text-muted" id="tilePorcInicial">@Model.PorcentajeInicial.ToString("N1")% del valor total</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="avatar avatar-sm bg-info-subtle text-info rounded me-2">
+                            <i class="ri-bank-card-line fs-5"></i>
+                        </span>
+                        <span class="text-muted text-uppercase fw-semibold fs-7">Monto a Financiar</span>
+                    </div>
+                    <h3 class="mb-0 text-info font-monospace" id="tileMontoFinanciar">RD$ @Model.MontoAFinanciar.ToString("N2")</h3>
+                    <small class="text-muted" id="tilePorcFinanciado">@Model.PorcentajeFinanciado.ToString("N1")% del valor total</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-success-subtle border-start border-4 border-success">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="avatar avatar-sm bg-success text-white rounded me-2">
+                            <i class="ri-money-dollar-circle-line fs-5"></i>
+                        </span>
+                        <span class="text-success text-uppercase fw-bold fs-7">Cuota Mensual Est.</span>
+                    </div>
+                    <h2 class="mb-0 text-success font-monospace fw-bold" id="tileCuotaMensual">RD$ @Model.CuotaMensualEstimada.ToString("N2")</h2>
+                    <small class="text-muted" id="tilePlazoTasa">@Model.PlazoMeses Meses &bull; @Model.TasaInteresMensual.ToString("N2")% mensual</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulario de Pre-Evaluación -->
+    <form asp-action="PreEvaluacion" method="post" id="formPreEvaluacion">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="accion" id="inpAccion" value="Guardar" />
+
+        <div class="row g-4">
+            <!-- Columna Izquierda: Cliente y Vehículo -->
+            <div class="col-lg-6">
+                <!-- Datos del Cliente -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0"><i class="ri-user-line me-2 text-primary"></i>1. Información del Solicitante</h4>
+                        <span class="badge bg-primary-subtle text-primary">Perfil del Cliente</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Seleccionar Cliente Existente (Opcional)</label>
+                                <select asp-for="ClienteId" class="form-select select2" id="selCliente" onchange="autoCompletarCliente()">
+                                    <option value="">-- Nuevo Cliente / Llenar Manualmente --</option>
+                                    @foreach (var c in Model.ClientesList)
+                                    {
+                                        <option value="@c.Value" selected="@(c.Value == Model.ClienteId?.ToString())">@c.Text</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Nombre Completo</label>
+                                <input type="text" asp-for="NombreCliente" id="inpNombreCliente" class="form-control" placeholder="Ej: Juan Pérez" required oninput="actualizarCalculos()" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Cédula o RNC</label>
+                                <input type="text" asp-for="CedulaRnc" id="inpCedula" class="form-control font-monospace" placeholder="001-0000000-0" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Teléfono / WhatsApp</label>
+                                <input type="text" asp-for="TelefonoWhatsapp" id="inpTelefono" class="form-control font-monospace" placeholder="809-555-0199" required />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Correo Electrónico</label>
+                                <input type="email" asp-for="Email" id="inpEmail" class="form-control" placeholder="cliente@correo.com" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Ingresos Mensuales Demostrables (RD$)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" min="0" asp-for="IngresosMensuales" id="inpIngresos" class="form-control font-monospace" placeholder="0.00" oninput="actualizarCalculos()" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Lugar de Trabajo / Empresa</label>
+                                <input type="text" asp-for="LugarTrabajo" class="form-control" placeholder="Ej: Claro Dominicana, Independiente" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Datos del Vehículo & Inicial -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-car-line me-2 text-primary"></i>2. Vehículo y Estructura Financiera</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Vehículo del Inventario</label>
+                                <select asp-for="VehiculoId" class="form-select select2" id="selVehiculo" onchange="autoCompletarVehiculo()">
+                                    <option value="">-- Vehículo Libre / Ingreso Manual --</option>
+                                    @foreach (var v in Model.VehiculosDisponibles)
+                                    {
+                                        var pRef = v.PrecioVentaPublico ?? v.PrecioCompra ?? 0m;
+                                        <option value="@v.Id" data-precio="@pRef" data-desc="@v.Marca?.Nombre @v.Modelo?.Nombre @v.Anio" data-vin="@v.VIN" data-anio="@v.Anio" selected="@(v.Id == Model.VehiculoId)">
+                                            @v.Marca?.Nombre @v.Modelo?.Nombre @v.Anio &mdash; VIN: @v.VIN &bull; RD$ @pRef.ToString("N2")
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Precio del Vehículo (RD$)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" min="1" asp-for="PrecioVehiculo" id="inpPrecioVehiculo" class="form-control font-monospace fs-5 fw-bold" required oninput="actualizarCalculos()" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Monto Inicial Aportado (RD$)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" min="0" asp-for="MontoInicial" id="inpMontoInicial" class="form-control font-monospace fs-5 fw-bold text-warning-emphasis" required oninput="actualizarCalculos()" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="p-3 bg-light rounded border">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted fw-semibold">Proporción de Financiamiento:</span>
+                                        <span class="fw-bold font-monospace" id="lblProporcionFinanciamiento">Inicial: 16.7% | Financiado: 83.3%</span>
+                                    </div>
+                                    <div class="progress" style="height: 12px;">
+                                        <div class="progress-bar bg-warning" role="progressbar" id="barInicial" style="width: 16.7%;" title="Inicial"></div>
+                                        <div class="progress-bar bg-info" role="progressbar" id="barFinanciado" style="width: 83.3%;" title="Financiado"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Financiera, Amortización y Comparativa -->
+            <div class="col-lg-6">
+                <!-- Parámetros de la Financiera -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-bank-line me-2 text-primary"></i>3. Financiera Aliada y Condiciones de Crédito</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label required">Financiera / Banco Aliado</label>
+                                <select asp-for="FinancieraId" class="form-select" id="selFinanciera" onchange="autoCompletarFinanciera()" required>
+                                    @foreach (var f in Model.FinancierasList)
+                                    {
+                                        <option value="@f.Value" selected="@(f.Value == Model.FinancieraId.ToString())">@f.Text</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Tasa de Interés Mensual (%)</label>
+                                <div class="input-group">
+                                    <input type="number" step="0.01" min="0.1" max="10.0" asp-for="TasaInteresMensual" id="inpTasaMensual" class="form-control font-monospace fw-bold" required oninput="actualizarCalculos()" />
+                                    <span class="input-group-text">% mensual</span>
+                                </div>
+                                <small class="text-muted" id="lblTasaAnualEquivalente">Equivalente a @Model.TasaInteresAnual% anual</small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Plazo de Financiamiento (Meses)</label>
+                                <select asp-for="PlazoMeses" id="selPlazo" class="form-select font-monospace fw-bold" onchange="actualizarCalculos()">
+                                    <option value="12">12 Meses (1 Año)</option>
+                                    <option value="24">24 Meses (2 Años)</option>
+                                    <option value="36">36 Meses (3 Años)</option>
+                                    <option value="48" selected>48 Meses (4 Años)</option>
+                                    <option value="60">60 Meses (5 Años)</option>
+                                    <option value="72">72 Meses (6 Años)</option>
+                                    <option value="84">84 Meses (7 Años)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">Método de Amortización</label>
+                                <div class="d-flex gap-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="MetodoCalculo" id="metodoFrances" value="Frances" checked onchange="actualizarCalculos()">
+                                        <label class="form-check-label fw-semibold" for="metodoFrances">
+                                            Sistema Francés (Cuota Fija Bancaria)
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="MetodoCalculo" id="metodoFlat" value="Flat" onchange="actualizarCalculos()">
+                                        <label class="form-check-label fw-semibold" for="metodoFlat">
+                                            Interés Flat / Lineal
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dictamen y Viabilidad Crediticia -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-shield-check-line me-2 text-primary"></i>4. Análisis de Viabilidad Crediticia</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center p-3 rounded mb-3" id="boxViabilidad" style="background-color: #ecfdf5; border: 1px solid #10b981;">
+                            <div>
+                                <h5 class="mb-0 text-success fw-bold" id="lblViabilidadTitulo">Excelente Viabilidad</h5>
+                                <small class="text-muted" id="lblViabilidadDetalle">Relación cuota/ingreso dentro del rango óptimo.</small>
+                            </div>
+                            <span class="badge bg-success fs-6" id="badgeDti">DTI: 24.8%</span>
+                        </div>
+
+                        <div class="row g-2 text-muted small">
+                            <div class="col-6">Total de Intereses: <strong class="text-dark font-monospace" id="lblTotalIntereses">RD$ 0.00</strong></div>
+                            <div class="col-6">Total a Pagar en el Plazo: <strong class="text-dark font-monospace" id="lblTotalPagar">RD$ 0.00</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparativa en Vivo con Otras Financieras Aliadas -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="card-title mb-0"><i class="ri-exchange-funds-line me-2 text-primary"></i>Comparativa de Cuotas con Financieras Aliadas</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-vcenter table-hover mb-0" id="tablaComparativa">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Financiera</th>
+                                        <th>Tasa Mensual</th>
+                                        <th>Plazo</th>
+                                        <th class="text-end">Cuota Mensual</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var comp in Model.ComparativaFinancieras)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@comp.NombreFinanciera</td>
+                                            <td><span class="badge bg-light text-dark border">@comp.TasaMensual.ToString("N2")%</span></td>
+                                            <td>@comp.PlazoMaximoMeses m</td>
+                                            <td class="text-end font-monospace fw-bold text-primary">RD$ @comp.CuotaMensualCalculada.ToString("N2")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="card border-0 shadow-sm bg-light">
+                    <div class="card-body p-3">
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-success w-100 btn-lg fw-bold" onclick="despacharAccion('WhatsApp')">
+                                    <i class="ri-whatsapp-line me-1 fs-5 align-middle"></i> Enviar por WhatsApp
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-primary w-100 btn-lg fw-bold" onclick="despacharAccion('Guardar')">
+                                    <i class="ri-save-line me-1 fs-5 align-middle"></i> Registrar Solicitud
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function autoCompletarVehiculo() {
+        var sel = document.getElementById('selVehiculo');
+        var opt = sel.options[sel.selectedIndex];
+        if (opt && opt.value) {
+            var precio = parseFloat(opt.getAttribute('data-precio')) || 0;
+            if (precio > 0) {
+                document.getElementById('inpPrecioVehiculo').value = precio.toFixed(2);
+                document.getElementById('inpMontoInicial').value = (precio * 0.20).toFixed(2);
+            }
+        }
+        actualizarCalculos();
+    }
+
+    function autoCompletarFinanciera() {
+        var sel = document.getElementById('selFinanciera');
+        var opt = sel.options[sel.selectedIndex];
+        if (opt && opt.text) {
+            // Parsear tasa mensual del texto del dropdown ej: "(Tasa: 1.30%/mes - Max 60m)"
+            var matchTasa = opt.text.match(/Tasa:\s*([0-9.]+)/);
+            if (matchTasa && matchTasa[1]) {
+                document.getElementById('inpTasaMensual').value = parseFloat(matchTasa[1]).toFixed(2);
+            }
+            var matchPlazo = opt.text.match(/Max\s*([0-9]+)/);
+            if (matchPlazo && matchPlazo[1]) {
+                document.getElementById('selPlazo').value = matchPlazo[1];
+            }
+        }
+        actualizarCalculos();
+    }
+
+    function actualizarCalculos() {
+        var precio = parseFloat(document.getElementById('inpPrecioVehiculo').value) || 0;
+        var inicial = parseFloat(document.getElementById('inpMontoInicial').value) || 0;
+        var financiado = Math.max(0, precio - inicial);
+        var tasaMensual = parseFloat(document.getElementById('inpTasaMensual').value) || 1.30;
+        var plazo = parseInt(document.getElementById('selPlazo').value) || 48;
+        var ingresos = parseFloat(document.getElementById('inpIngresos').value) || 0;
+        var metodo = document.querySelector('input[name="MetodoCalculo"]:checked')?.value || 'Frances';
+
+        // Porcentajes
+        var porcInicial = precio > 0 ? ((inicial / precio) * 100) : 0;
+        var porcFinanciado = precio > 0 ? ((financiado / precio) * 100) : 0;
+
+        // Cuota
+        var cuota = 0;
+        if (plazo > 0 && financiado > 0) {
+            if (metodo === 'Flat') {
+                var interesMensual = financiado * (tasaMensual / 100);
+                var capitalMensual = financiado / plazo;
+                cuota = capitalMensual + interesMensual;
+            } else {
+                var i = tasaMensual / 100;
+                var factor = Math.pow(1 + i, plazo);
+                cuota = financiado * (i * factor) / (factor - 1);
+            }
+        }
+
+        var totalPagar = cuota * plazo;
+        var totalIntereses = Math.max(0, totalPagar - financiado);
+        var dti = (ingresos > 0) ? ((cuota / ingresos) * 100) : 0;
+
+        // Actualizar Tiles
+        document.getElementById('tilePrecioVehiculo').innerText = 'RD$ ' + precio.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('tileMontoInicial').innerText = 'RD$ ' + inicial.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('tilePorcInicial').innerText = porcInicial.toFixed(1) + '% del valor total';
+        document.getElementById('tileMontoFinanciar').innerText = 'RD$ ' + financiado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('tilePorcFinanciado').innerText = porcFinanciado.toFixed(1) + '% del valor total';
+        document.getElementById('tileCuotaMensual').innerText = 'RD$ ' + cuota.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('tilePlazoTasa').innerText = plazo + ' Meses • ' + tasaMensual.toFixed(2) + '% mensual';
+
+        // Barra de progreso
+        document.getElementById('barInicial').style.width = porcInicial + '%';
+        document.getElementById('barFinanciado').style.width = porcFinanciado + '%';
+        document.getElementById('lblProporcionFinanciamiento').innerText = 'Inicial: ' + porcInicial.toFixed(1) + '% | Financiado: ' + porcFinanciado.toFixed(1) + '%';
+        document.getElementById('lblTasaAnualEquivalente').innerText = 'Equivalente a ' + (tasaMensual * 12).toFixed(2) + '% anual';
+
+        document.getElementById('lblTotalIntereses').innerText = 'RD$ ' + totalIntereses.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('lblTotalPagar').innerText = 'RD$ ' + totalPagar.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        // Viabilidad
+        var box = document.getElementById('boxViabilidad');
+        var badge = document.getElementById('badgeDti');
+        badge.innerText = 'DTI: ' + dti.toFixed(1) + '%';
+
+        if (dti <= 35 && porcInicial >= 15) {
+            box.style.backgroundColor = '#ecfdf5';
+            box.style.borderColor = '#10b981';
+            document.getElementById('lblViabilidadTitulo').className = 'mb-0 text-success fw-bold';
+            document.getElementById('lblViabilidadTitulo').innerText = 'Excelente Viabilidad';
+            badge.className = 'badge bg-success fs-6';
+        } else if (dti <= 45 && porcInicial >= 10) {
+            box.style.backgroundColor = '#fffbeb';
+            box.style.borderColor = '#f59e0b';
+            document.getElementById('lblViabilidadTitulo').className = 'mb-0 text-warning-emphasis fw-bold';
+            document.getElementById('lblViabilidadTitulo').innerText = 'Viabilidad Aceptable (Requiere Aval o Ajuste)';
+            badge.className = 'badge bg-warning text-dark fs-6';
+        } else {
+            box.style.backgroundColor = '#fef2f2';
+            box.style.borderColor = '#ef4444';
+            document.getElementById('lblViabilidadTitulo').className = 'mb-0 text-danger fw-bold';
+            document.getElementById('lblViabilidadTitulo').innerText = 'Riesgo Alto (Aumentar Inicial o Extender Plazo)';
+            badge.className = 'badge bg-danger fs-6';
+        }
+    }
+
+    function despacharAccion(accion) {
+        document.getElementById('inpAccion').value = accion;
+        document.getElementById('formPreEvaluacion').submit();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        actualizarCalculos();
+    });
+</script>

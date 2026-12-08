@@ -1,0 +1,206 @@
+@model Facturapro.Models.ViewModels.CotizacionEnvioViewModel
+@{
+    ViewData["Title"] = $"Compartir cotización {Model.NumeroCotizacion}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">
+                    <i class="ri-share-forward-line me-2"></i>
+                    Compartir cotización @Model.NumeroCotizacion
+                </h2>
+                <p class="text-muted mb-0">
+                    Envíe la cotización por <strong>Email</strong> o <strong>WhatsApp</strong>.
+                    Si no hay SMTP/API configurados, generaremos un enlace <code>mailto:</code>
+                    o <code>wa.me</code> para que pueda abrir su cliente con el mensaje pre-armado.
+                </p>
+            </div>
+            <div class="col-auto">
+                <a href="@Url.Action("Details", new { id = Model.CotizacionId })" class="btn btn-link">
+                    <i class="ri-arrow-left-line"></i> Volver al detalle
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Datos del envío</h3>
+                    </div>
+                    <div class="card-body">
+
+                        @if (!string.IsNullOrEmpty(Model.MensajeResultado))
+                        {
+                            <div class="alert @(Model.Exito ? "alert-success" : "alert-warning") alert-dismissible fade show">
+                                @Model.MensajeResultado
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+
+                        <ul class="nav nav-pills mb-3" role="tablist">
+                            <li class="nav-item">
+                                <button class="nav-link @(Model.Canal == "email" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-email" type="button">
+                                    <i class="ri-mail-line me-1"></i> Email
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link @(Model.Canal == "whatsapp" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-whatsapp" type="button">
+                                    <i class="ri-whatsapp-line me-1"></i> WhatsApp
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <!-- TAB EMAIL -->
+                            <div class="tab-pane fade @(Model.Canal == "email" ? "show active" : "")" id="tab-email">
+                                <form asp-action="EnviarEmail" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" asp-for="CotizacionId" />
+                                    <input type="hidden" asp-for="NumeroCotizacion" />
+                                    <input type="hidden" asp-for="MontoTotal" />
+                                    <input type="hidden" asp-for="Moneda" />
+                                    <input type="hidden" asp-for="Canal" value="email" />
+
+                                    <div class="mb-3">
+                                        <label asp-for="DestinatarioNombre" class="form-label"></label>
+                                        <input asp-for="DestinatarioNombre" class="form-control" />
+                                        <span asp-validation-for="DestinatarioNombre" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label asp-for="DestinatarioEmail" class="form-label"></label>
+                                        <input asp-for="DestinatarioEmail" type="email" class="form-control" />
+                                        <span asp-validation-for="DestinatarioEmail" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label asp-for="Mensaje" class="form-label"></label>
+                                        <textarea asp-for="Mensaje" class="form-control" rows="3"></textarea>
+                                    </div>
+
+                                    <div class="form-check mb-3">
+                                        <input asp-for="AdjuntarPdf" class="form-check-input" />
+                                        <label asp-for="AdjuntarPdf" class="form-check-label"></label>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="ri-mail-send-line me-1"></i> Enviar por Email
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- TAB WHATSAPP -->
+                            <div class="tab-pane fade @(Model.Canal == "whatsapp" ? "show active" : "")" id="tab-whatsapp">
+                                <form asp-action="EnviarWhatsApp" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" asp-for="CotizacionId" />
+                                    <input type="hidden" asp-for="NumeroCotizacion" />
+                                    <input type="hidden" asp-for="MontoTotal" />
+                                    <input type="hidden" asp-for="Moneda" />
+                                    <input type="hidden" asp-for="Canal" value="whatsapp" />
+
+                                    <div class="mb-3">
+                                        <label asp-for="DestinatarioNombre" class="form-label"></label>
+                                        <input asp-for="DestinatarioNombre" class="form-control" />
+                                        <span asp-validation-for="DestinatarioNombre" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label asp-for="DestinatarioTelefono" class="form-label"></label>
+                                        <input asp-for="DestinatarioTelefono" type="tel" class="form-control" placeholder="8095551234" />
+                                        <span asp-validation-for="DestinatarioTelefono" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label asp-for="Mensaje" class="form-label"></label>
+                                        <textarea asp-for="Mensaje" class="form-control" rows="3"></textarea>
+                                    </div>
+
+                                    <div class="form-check mb-3">
+                                        <input asp-for="AdjuntarPdf" class="form-check-input" />
+                                        <label asp-for="AdjuntarPdf" class="form-check-label"></label>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="ri-whatsapp-line me-1"></i> Enviar por WhatsApp
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.LinkFallback))
+                        {
+                            <div class="alert alert-info mt-3">
+                                <strong>Enlace generado:</strong>
+                                <div class="input-group mt-2">
+                                    <input type="text" class="form-control" readonly value="@Model.LinkFallback" />
+                                    <a href="@Model.LinkFallback" target="_blank" class="btn btn-outline-info">
+                                        <i class="ri-external-link-line"></i> Abrir
+                                    </a>
+                                </div>
+                                <small class="text-muted d-block mt-1">
+                                    Si el envío automático no está disponible, copie y use este enlace.
+                                </small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Resumen</h3>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-5">Cotización</dt>
+                            <dd class="col-7"><strong>@Model.NumeroCotizacion</strong></dd>
+                            <dt class="col-5">Cliente</dt>
+                            <dd class="col-7">@(Model.ClienteNombre ?? "Prospecto libre")</dd>
+                            @if (Model.ClienteId.HasValue)
+                            {
+                                <dt class="col-5">Email cliente</dt>
+                                <dd class="col-7">@(Model.ClienteEmail ?? "—")</dd>
+                                <dt class="col-5">Teléfono cliente</dt>
+                                <dd class="col-7">@(Model.ClienteTelefono ?? "—")</dd>
+                            }
+                            <dt class="col-5">Monto</dt>
+                            <dd class="col-7"><strong>@Model.MontoTotal.ToString("C2", cultura)</strong></dd>
+                            <dt class="col-5">Moneda</dt>
+                            <dd class="col-7">@Model.Moneda</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Otras opciones</h5>
+                        <a href="@Url.Action("DescargarPDF", new { id = Model.CotizacionId })" class="btn btn-soft-danger w-100 mb-2">
+                            <i class="ri-file-pdf-line"></i> Descargar PDF
+                        </a>
+                        <small class="text-muted d-block">
+                            <i class="ri-information-line"></i>
+                            Si el envío por Email/WhatsApp no está configurado, el sistema
+                            generará un enlace <code>mailto:</code> o <code>wa.me</code> que podrá
+                            abrir desde su cliente habitual. Configure SMTP y WhatsApp API en
+                            <a href="@Url.Action("Integraciones", "Configuracion")">Configuración &rarr; Integraciones</a>.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

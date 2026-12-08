@@ -1,0 +1,68 @@
+@model Facturapro.Models.Entities.Compra
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Eliminar Compra";
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-delete-bin-line me-1 text-danger"></i>
+                Eliminar Compra
+            </h4>
+            <p class="text-muted mb-0">Confirme la eliminación de la compra</p>
+        </div>
+        <a href="@Url.Action("Index")" class="btn btn-soft-secondary">
+            <i class="ri-arrow-left-line me-1"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger-subtle">
+                <h5 class="card-title text-danger mb-0">
+                    <i class="ri-alert-line me-1"></i>
+                    Esta acción no se puede deshacer
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning border-0">
+                    <p class="mb-1">Está a punto de eliminar la siguiente compra:</p>
+                    <ul class="mb-0">
+                        <li><strong>Número:</strong> @Model.NumeroFactura</li>
+                        <li><strong>Proveedor:</strong> @(Model.Proveedor?.Nombre ?? "—")</li>
+                        <li><strong>Fecha:</strong> @Model.FechaCompra.ToString("dd/MM/yyyy")</li>
+                        <li><strong>Total:</strong> @Model.Total.ToString("C2", cultura)</li>
+                        <li><strong>Estado:</strong> @Model.Estado</li>
+                    </ul>
+                </div>
+
+                @if (Model.Estado == EstadoCompra.Recibida)
+                {
+                    <div class="alert alert-danger border-0">
+                        <i class="ri-error-warning-line me-1"></i>
+                        Esta compra ya fue recibida. Debe cancelarla primero antes de eliminarla.
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="Delete" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="ri-delete-bin-line me-1"></i> Confirmar Eliminación
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-soft-secondary">Volver</a>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

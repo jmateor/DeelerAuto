@@ -1,0 +1,373 @@
+/* ============================================================================
+   AutoDealer Pro - Estilos del Módulo de Vehículos
+   ============================================================================ */
+
+/* ---- Tarjetas de vehículos en patio ---- */
+.vehiculo-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #e3e6f0;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.vehiculo-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+}
+
+.vehiculo-card .vehiculo-thumb {
+    height: 120px;
+    background: linear-gradient(135deg, #e3e6f0 0%, #d1d5db 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: #6c757d;
+}
+
+.vehiculo-card .vehiculo-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vehiculo-card .estado-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
+/* ---- Mapa de patio (filas/posiciones) ---- */
+.patio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+}
+
+.patio-cell {
+    border: 2px dashed #d1d5db;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    text-align: center;
+    background-color: #fafbfc;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+}
+
+.patio-cell.occupied {
+    border-style: solid;
+    border-color: #405189;
+    background-color: #e8eaf6;
+    color: #1e2a4a;
+    cursor: pointer;
+}
+
+.patio-cell.occupied:hover {
+    background-color: #d5d9f0;
+}
+
+.patio-cell.highlight {
+    border-color: #f7b84b;
+    background-color: #fff8e6;
+}
+
+.patio-row-label {
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+}
+
+/* ---- Timeline de eventos ---- */
+.timeline {
+    position: relative;
+    padding-left: 2.5rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #e3e6f0;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2rem;
+    top: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background-color: #405189;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    box-shadow: 0 0 0 4px #fff;
+}
+
+.timeline-content {
+    background-color: #f8f9fc;
+    border: 1px solid #e3e6f0;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+
+.timeline-content strong {
+    color: #1e2a4a;
+}
+
+/* ---- Galería de fotos (expediente) ---- */
+.foto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+}
+
+.foto-item {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: #f1f3f7;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.foto-item:hover {
+    transform: scale(1.02);
+}
+
+.foto-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.foto-item .foto-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0.5rem;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.7) 100%);
+    color: #fff;
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.foto-item .foto-portada {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background-color: #f7b84b;
+    color: #1e2a4a;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+/* ---- Subida de archivos con drag & drop ---- */
+.dropzone {
+    border: 2px dashed #d1d5db;
+    border-radius: 0.5rem;
+    padding: 2rem;
+    text-align: center;
+    background-color: #fafbfc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.dropzone:hover,
+.dropzone.dragover {
+    border-color: #405189;
+    background-color: #e8eaf6;
+}
+
+.dropzone .dropzone-icon {
+    font-size: 2.5rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+}
+
+/* ---- Stat-tile de inventario vehicular ---- */
+.vehiculo-stat {
+    background: linear-gradient(135deg, #405189 0%, #299cdb 100%);
+    color: #fff;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.vehiculo-stat i.stat-icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 3rem;
+    opacity: 0.25;
+}
+
+.vehiculo-stat h2 {
+    margin: 0.25rem 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.vehiculo-stat h6 {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    opacity: 0.85;
+    margin: 0;
+    letter-spacing: 0.05em;
+}
+
+/* ---- Alerta de antigüedad (>90 días) ---- */
+.vehiculo-antiguedad {
+    border-left: 4px solid #f06548;
+    background-color: #fff5f3;
+}
+
+.vehiculo-antiguedad-warning {
+    border-left-color: #f7b84b;
+    background-color: #fff8e6;
+}
+
+.vehiculo-antiguedad-ok {
+    border-left-color: #0ab39c;
+    background-color: #e6faf6;
+}
+
+/* ---- Estados del vehículo (badges) ---- */
+.estado-Recibido { background-color: #6c757d; }
+.estado-EnCustodia { background-color: #299cdb; }
+.estado-EnPreparacion { background-color: #f7b84b; }
+.estado-ListoParaVenta { background-color: #0ab39c; }
+.estado-Disponible { background-color: #0ab39c; }
+.estado-Reservado { background-color: #f7b84b; }
+.estado-EnNegociacion { background-color: #405189; }
+.estado-Vendido { background-color: #1e2a4a; }
+.estado-Entregado { background-color: #0ab39c; }
+.estado-Baja { background-color: #f06548; }
+
+/* ---- Tokens placeholder en plantillas ---- */
+.token-marker {
+    background-color: #fff8e6;
+    color: #b58105;
+    padding: 0 0.25rem;
+    border-radius: 0.25rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85em;
+}
+
+/* ---- Form steps (contratos) ---- */
+.form-step {
+    display: none;
+}
+
+.form-step.active {
+    display: block;
+}
+
+.form-step-indicator {
+    display: flex;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.form-step-indicator .step {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background-color: #e3e6f0;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    margin-right: 0.5rem;
+}
+
+.form-step-indicator .step.active {
+    background-color: #405189;
+    color: #fff;
+}
+
+.form-step-indicator .step.done {
+    background-color: #0ab39c;
+    color: #fff;
+}
+
+.form-step-indicator .step-line {
+    flex: 1;
+    height: 2px;
+    background-color: #e3e6f0;
+    margin: 0 0.5rem;
+}
+
+.form-step-indicator .step-line.done {
+    background-color: #0ab39c;
+}
+
+/* ---- Precio destacado ---- */
+.precio-destacado {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0ab39c;
+}
+
+.precio-anterior {
+    text-decoration: line-through;
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin-left: 0.5rem;
+}
+
+.precio-promocion {
+    background-color: #f06548;
+    color: #fff;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+/* ---- Mobile responsive ---- */
+@media (max-width: 768px) {
+    .patio-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+    .foto-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    }
+    .timeline {
+        padding-left: 2rem;
+    }
+    .timeline-marker {
+        width: 2rem;
+        height: 2rem;
+        left: -1.75rem;
+        font-size: 0.85rem;
+    }
+}

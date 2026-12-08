@@ -1,0 +1,199 @@
+@model Facturapro.Services.Vehiculos.ReporteDocumentalViewModel
+@{
+    ViewData["Title"] = "Reporte Documental";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-file-list-3-line me-2"></i>Reporte Documental de Expedientes</h2>
+                <p class="text-muted">Consulta y exporta documentos generados por período, tipo y vehículo.</p>
+            </div>
+            <div class="col-auto">
+                <a asp-action="ExportarDocumentalCsv"
+                   asp-route-desde="@Model.Desde"
+                   asp-route-hasta="@Model.Hasta"
+                   asp-route-tipoDocumento="@Model.TipoDocumento"
+                   asp-route-vehiculoId="@Model.VehiculoId"
+                   asp-route-sucursalId="@Model.SucursalId"
+                   class="btn btn-success">
+                    <i class="ri-file-excel-line"></i> Exportar CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <!-- Filtros -->
+        <form method="get" class="card mb-4">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-2">
+                        <label class="form-label">Desde</label>
+                        <input type="date" name="desde" class="form-control" value="@(Model.Desde?.ToString("yyyy-MM-dd"))" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Hasta</label>
+                        <input type="date" name="hasta" class="form-control" value="@(Model.Hasta?.ToString("yyyy-MM-dd"))" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Tipo de Documento</label>
+                        <select name="tipoDocumento" class="form-select">
+                            <option value="">Todos</option>
+                            @foreach (var td in Model.TiposDocumento)
+                            {
+                                <option value="@td.Value" selected="@(Model.TipoDocumento == td.Value)">@td.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Vehículo</label>
+                        <select name="vehiculoId" class="form-select">
+                            <option value="">Todos</option>
+                            @foreach (var v in Model.Vehiculos)
+                            {
+                                <option value="@v.Value" selected="@(Model.VehiculoId?.ToString() == v.Value)">@v.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Sucursal</label>
+                        <select name="sucursalId" class="form-select">
+                            <option value="">Todas</option>
+                            @foreach (var s in Model.Sucursales)
+                            {
+                                <option value="@s.Value" selected="@(Model.SucursalId?.ToString() == s.Value)">@s.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ri-search-line"></i> Filtrar
+                        </button>
+                        <a asp-action="Documental" class="btn btn-secondary">
+                            <i class="ri-refresh-line"></i> Limpiar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Tarjetas de totales -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="subheader">Total Documentos</div>
+                        </div>
+                        <div class="h1 mb-0">@Model.TotalDocumentos</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="subheader">Actos de Venta</div>
+                        </div>
+                        <div class="h1 mb-0 text-success">@Model.TotalActosVenta</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="subheader">Contratos</div>
+                        </div>
+                        <div class="h1 mb-0 text-primary">@Model.TotalContratos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de documentos -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Documentos</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-centered">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Vehículo</th>
+                            <th>Tipo</th>
+                            <th>Nombre Archivo</th>
+                            <th>Origen</th>
+                            <th>Subido Por</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Documentos.Any())
+                        {
+                            @foreach (var doc in Model.Documentos)
+                            {
+                                <tr>
+                                    <td>@doc.FechaSubida.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        @if (doc.Vehiculo != null)
+                                        {
+                                            <span>@doc.Vehiculo.Marca?.Nombre @doc.Vehiculo.Modelo?.Nombre</span>
+                                            <br />
+                                            <small class="text-muted"><code>@doc.Vehiculo.VIN</code></small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">N/A</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @{
+                                            var badgeClass = doc.TipoDocumento switch
+                                            {
+                                                "ActoVenta" => "bg-success",
+                                                "ContratoCompraventa" => "bg-primary",
+                                                "CartaRuta" => "bg-warning",
+                                                "CartaCompromiso" => "bg-purple",
+                                                "AcuerdoPago" => "bg-info",
+                                                _ => "bg-secondary"
+                                            };
+                                        }
+                                        <span class="badge @badgeClass">@doc.TipoDocumento</span>
+                                    </td>
+                                    <td>@doc.NombreArchivo</td>
+                                    <td><span class="badge bg-soft">@doc.Origen</span></td>
+                                    <td>@(doc.SubidoPor?.Email ?? "N/A")</td>
+                                    <td>
+                                        <a asp-controller="VehiculosExpediente"
+                                           asp-action="DescargarDocumento"
+                                           asp-route-id="@doc.Id"
+                                           class="btn btn-sm btn-primary"
+                                           title="Descargar">
+                                            <i class="ri-download-line"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-5">
+                                    <i class="ri-file-list-3-line ri-3x mb-3"></i>
+                                    <p>No hay documentos en el período seleccionado</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

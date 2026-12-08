@@ -1,0 +1,96 @@
+@model Facturapro.Models.ViewModels.BalanzaComprobacionViewModel
+
+@{
+    ViewData["Title"] = $"Balanza {Model.Periodo}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header-title">
+    <h4 class="page-title">
+        <i class="ri-scales-2-line me-1"></i>
+        Balanza de Comprobación — @Model.Periodo
+    </h4>
+    <p class="text-muted">Suma de débitos y créditos por cuenta en el período seleccionado.</p>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between mb-3">
+            <a asp-action="Index" class="btn btn-light btn-sm">
+                <i class="ri-arrow-left-line"></i> Volver
+            </a>
+            @if (Model.Cuadra)
+            {
+                <span class="badge bg-success-subtle text-success fs-6">
+                    <i class="ri-check-double-line"></i> Cuadra: Débitos = Créditos
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-danger-subtle text-danger fs-6">
+                    <i class="ri-error-warning-line"></i> Diferencia: RD$ @((Model.TotalDebito - Model.TotalCredito).ToString("N2", cultura))
+                </span>
+            }
+        </div>
+
+        @if (Model.Cuentas.Count == 0)
+        {
+            <div class="alert alert-info">
+                <i class="ri-information-line me-1"></i>
+                No hay asientos registrados en este período.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Cuenta</th>
+                            <th>Tipo</th>
+                            <th class="text-end">Débitos</th>
+                            <th class="text-end">Créditos</th>
+                            <th class="text-end">Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Cuentas)
+                        {
+                            <tr>
+                                <td><span class="font-monospace">@c.Codigo</span></td>
+                                <td>@c.Nombre</td>
+                                <td>
+                                    @switch (c.Tipo)
+                                    {
+                                        case "1":
+                                        case "Activo": <span class="badge bg-primary-subtle text-primary">Activo</span> break;
+                                        case "2":
+                                        case "Pasivo": <span class="badge bg-danger-subtle text-danger">Pasivo</span> break;
+                                        case "3":
+                                        case "Patrimonio": <span class="badge bg-info-subtle text-info">Patrimonio</span> break;
+                                        case "4":
+                                        case "Ingreso": <span class="badge bg-success-subtle text-success">Ingreso</span> break;
+                                        case "5":
+                                        case "Gasto": <span class="badge bg-warning-subtle text-warning">Gasto</span> break;
+                                    }
+                                </td>
+                                <td class="text-end">@c.Debito.ToString("C2", cultura)</td>
+                                <td class="text-end">@c.Credito.ToString("C2", cultura)</td>
+                                <td class="text-end fw-bold">@c.Saldo.ToString("C2", cultura)</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="3" class="text-end">TOTALES</th>
+                            <th class="text-end">@Model.TotalDebito.ToString("C2", cultura)</th>
+                            <th class="text-end">@Model.TotalCredito.ToString("C2", cultura)</th>
+                            <th class="text-end">@((Model.TotalDebito - Model.TotalCredito).ToString("C2", cultura))</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    </div>
+</div>

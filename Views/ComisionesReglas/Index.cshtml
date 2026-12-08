@@ -1,0 +1,129 @@
+@model Facturapro.Models.ViewModels.ComisionReglaListViewModel
+@{
+    ViewData["Title"] = "Reglas de Comisión";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-settings-3-line me-2"></i>Reglas de Comisión</h2>
+                <p class="text-muted">Porcentaje global de comisión por vendedor. Solo Admin puede crear/editar.</p>
+            </div>
+            <div class="col-auto">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="@Url.Action("Create", "ComisionesReglas")" class="btn btn-primary">
+                        <i class="ri-add-line"></i> Nueva Regla
+                    </a>
+                }
+                <a href="@Url.Action("Configuracion", "ComisionesReglas")" class="btn btn-outline-secondary">
+                    <i class="ri-tools-line"></i> Configuración Global
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Reglas Vigentes</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Vendedor</th>
+                            <th>%</th>
+                            <th>Vigente Desde</th>
+                            <th>Vigente Hasta</th>
+                            <th>Activo</th>
+                            <th>Notas</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.ReglasVigentes.Any())
+                        {
+                            foreach (var r in Model.ReglasVigentes)
+                            {
+                                <tr>
+                                    <td>@r.NombreVendedor</td>
+                                    <td><span class="badge bg-primary">@r.Porcentaje.ToString("F2")%</span></td>
+                                    <td>@r.VigenteDesde.ToString("dd/MM/yyyy")</td>
+                                    <td>@(r.VigenteHasta?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                    <td>@(r.Activo ? "Sí" : "No")</td>
+                                    <td class="text-muted small">@r.Notas</td>
+                                    <td>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a href="@Url.Action("Edit", "ComisionesReglas", new { id = r.Id })" class="btn btn-sm btn-outline-primary"><i class="ri-edit-line"></i></a>
+                                            <form method="post" action="@Url.Action("Delete", "ComisionesReglas", new { id = r.Id })" class="d-inline" onsubmit="return confirm('¿Cerrar esta regla? Se marcará como histórica.');">
+                                                @Html.AntiForgeryToken()
+                                                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="ri-close-line"></i></button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="7" class="text-center text-muted py-4">No hay reglas vigentes. Si un vendedor no tiene regla, se usa el % global por defecto.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header"><h3 class="card-title">Histórico</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Vendedor</th>
+                            <th>%</th>
+                            <th>Vigente Desde</th>
+                            <th>Vigente Hasta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.ReglasHistoricas.Any())
+                        {
+                            foreach (var r in Model.ReglasHistoricas)
+                            {
+                                <tr>
+                                    <td>@r.NombreVendedor</td>
+                                    <td>@r.Porcentaje.ToString("F2")%</td>
+                                    <td>@r.VigenteDesde.ToString("dd/MM/yyyy")</td>
+                                    <td>@(r.VigenteHasta?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">Sin reglas históricas.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

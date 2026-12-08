@@ -1,0 +1,146 @@
+@model Facturapro.Models.Entities.Cliente
+
+@{
+    var c = Model;
+    var esJuridica = c.TipoPersona == Facturapro.Models.Entities.Enums.TipoPersonaCliente.PersonaJuridica;
+}
+
+<h6 class="text-muted text-uppercase small mb-3">
+    <i class="ri-user-line me-1"></i>@(esJuridica ? "Datos de la Persona Jurídica" : "Datos de la Persona Natural")
+</h6>
+
+@if (!esJuridica)
+{
+    <div class="row">
+        <div class="col-md-6">
+            <dl class="row">
+                <dt class="col-sm-5">Nombre</dt>
+                <dd class="col-sm-7">@(c.Nombre ?? "-")</dd>
+
+                <dt class="col-sm-5">Apellido</dt>
+                <dd class="col-sm-7">@(c.Apellido ?? "-")</dd>
+
+                <dt class="col-sm-5">Fecha de nacimiento</dt>
+                <dd class="col-sm-7">
+                    @(c.FechaNacimiento?.ToString("dd/MM/yyyy") ?? "-")
+                    @if (c.FechaNacimiento.HasValue)
+                    {
+                        <span class="badge bg-soft-secondary text-secondary ms-1">@c.Edad años</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-5">Estado civil</dt>
+                <dd class="col-sm-7">@(c.EstadoCivil?.ToString() ?? "-")</dd>
+
+                <dt class="col-sm-5">Género</dt>
+                <dd class="col-sm-7">@(c.Genero?.ToString() ?? "-")</dd>
+            </dl>
+        </div>
+        <div class="col-md-6">
+            <dl class="row">
+                <dt class="col-sm-5">Nacionalidad</dt>
+                <dd class="col-sm-7">@(c.Nacionalidad ?? "-")</dd>
+
+                <dt class="col-sm-5">Profesión / Oficio</dt>
+                <dd class="col-sm-7">@(c.ProfesionOficio ?? "-")</dd>
+            </dl>
+
+            <h6 class="text-muted text-uppercase small mb-2 mt-3">Contacto de emergencia</h6>
+            <dl class="row">
+                <dt class="col-sm-5">Nombre</dt>
+                <dd class="col-sm-7">@(c.NombreContactoEmergencia ?? "-")</dd>
+
+                <dt class="col-sm-5">Teléfono</dt>
+                <dd class="col-sm-7">@(c.TelefonoContactoEmergencia ?? "-")</dd>
+
+                <dt class="col-sm-5">Relación</dt>
+                <dd class="col-sm-7">@(c.RelacionContactoEmergencia ?? "-")</dd>
+            </dl>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <dl class="row">
+                <dt class="col-sm-5">Razón social</dt>
+                <dd class="col-sm-7">@(c.RazonSocial ?? c.Nombre)</dd>
+
+                <dt class="col-sm-5">RNC</dt>
+                <dd class="col-sm-7">@(c.RNC ?? "-")</dd>
+
+                <dt class="col-sm-5">Registro Mercantil</dt>
+                <dd class="col-sm-7">@(c.RegistroMercantil ?? "-")</dd>
+            </dl>
+        </div>
+        <div class="col-md-6">
+            <h6 class="text-muted text-uppercase small mb-2">Representante Legal</h6>
+            <dl class="row">
+                <dt class="col-sm-5">Nombre</dt>
+                <dd class="col-sm-7">@(c.NombreRepresentanteLegal ?? "-")</dd>
+
+                <dt class="col-sm-5">RNC / Cédula</dt>
+                <dd class="col-sm-7">@(c.RNCRepresentanteLegal ?? "-")</dd>
+
+                <dt class="col-sm-5">Teléfono</dt>
+                <dd class="col-sm-7">@(c.TelefonoRepresentante ?? "-")</dd>
+
+                <dt class="col-sm-5">Email</dt>
+                <dd class="col-sm-7">@(c.EmailRepresentante ?? "-")</dd>
+            </dl>
+        </div>
+    </div>
+}
+
+<h6 class="text-muted text-uppercase small mb-2 mt-3">Perfil de riesgo</h6>
+<dl class="row">
+    <dt class="col-sm-3">Score crediticio</dt>
+    <dd class="col-sm-9">
+        @if (c.ScoreCrediticio.HasValue)
+        {
+            var scoreClass = c.ScoreCrediticio >= 700 ? "text-success" : c.ScoreCrediticio >= 500 ? "text-warning" : "text-danger";
+            <strong class="@scoreClass">@c.ScoreCrediticio</strong>
+        }
+        else
+        {
+            <span class="text-muted">No evaluado</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Perfil de riesgo</dt>
+    <dd class="col-sm-9">
+        @if (c.PerfilRiesgo.HasValue)
+        {
+            var riesgoClass = c.PerfilRiesgo switch
+            {
+                Facturapro.Models.Entities.Enums.PerfilRiesgoCliente.Bajo => "bg-success-soft text-success",
+                Facturapro.Models.Entities.Enums.PerfilRiesgoCliente.Medio => "bg-warning-soft text-warning",
+                Facturapro.Models.Entities.Enums.PerfilRiesgoCliente.Alto => "bg-danger-soft text-danger",
+                Facturapro.Models.Entities.Enums.PerfilRiesgoCliente.Critico => "bg-dark text-white",
+                _ => "bg-secondary-soft text-secondary"
+            };
+            <span class="badge @riesgoClass">@c.PerfilRiesgo</span>
+        }
+        else
+        {
+            <span class="text-muted">Sin clasificar</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">En lista de riesgo</dt>
+    <dd class="col-sm-9">
+        @if (c.ListaRiesgo)
+        {
+            <span class="badge bg-danger"><i class="ri-alert-fill me-1"></i>SÍ — Escalar a Gerencia</span>
+            @if (!string.IsNullOrEmpty(c.NotasRiesgo))
+            {
+                <div class="text-muted small mt-1">@c.NotasRiesgo</div>
+            }
+        }
+        else
+        {
+            <span class="text-muted">No</span>
+        }
+    </dd>
+</dl>

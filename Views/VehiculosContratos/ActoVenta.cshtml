@@ -1,0 +1,78 @@
+@model Facturapro.Models.ViewModels.VehiculoContratoViewModel
+@{
+    ViewData["Title"] = "Acto de Venta";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-file-shield-2-line me-2"></i>Acto de Venta</h2>
+                <p class="text-muted">Genera el documento legal de venta con los datos del cliente y vehículo.</p>
+            </div>
+            <div class="col-auto"><a asp-controller="Vehiculos" asp-action="Details" asp-route-id="@Model.VehiculoId" class="btn btn-link">--  Volver al vehículo</a></div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <form asp-action="ActoVenta" method="post">
+            <input type="hidden" asp-for="VehiculoId" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Datos del Cliente</h3></div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">Cliente</label>
+                                    <select asp-for="ClienteId" class="form-select" required>
+                                        <option value="">Seleccione...</option>
+                                        @foreach (var c in Model.Clientes)
+                                        {
+                                            <option value="@c.Id">@c.Nombre @(!string.IsNullOrEmpty(c.RNC) ? $"({c.RNC})" : "")</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Observaciones</label>
+                                    <textarea asp-for="Observaciones" class="form-control" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Datos del Vehículo</h3></div>
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-4">Vehículo</dt><dd class="col-sm-8">@Model.VehiculoResumen</dd>
+                                <dt class="col-sm-4">VIN</dt><dd class="col-sm-8"><code>@Model.VIN</code></dd>
+                                <dt class="col-sm-4">Placa</dt><dd class="col-sm-8">@Model.Placa</dd>
+                                <dt class="col-sm-4">Año</dt><dd class="col-sm-8">@Model.Anio</dd>
+                                <dt class="col-sm-4">Color</dt><dd class="col-sm-8">@Model.Color</dd>
+                            </dl>
+                            <div class="mt-3">
+                                <label class="form-label">Precio venta</label>
+                                <input asp-for="PrecioVenta" type="number" step="0.01" class="form-control" required />
+                                <small class="form-text text-muted">@Model.PrecioVenta.ToString("C2", cultura)</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-5">
+                <div class="card-body d-flex gap-2">
+                    <button class="btn btn-primary"><i class="ri-file-word-line"></i> Generar Word</button>
+                    <button class="btn btn-success" name="formato" value="pdf"><i class="ri-file-pdf-line"></i> Generar PDF</button>
+                    <a asp-action="Historial" class="btn btn-link ms-auto">Ver historial de contratos</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,287 @@
+@model Facturapro.Models.Entities.VehiculoInspeccion
+@{
+    ViewData["Title"] = $"Acta de Inspección #{Model.Id} — {Model.Vehiculo?.VIN}";
+    var tipoInfo = Facturapro.Models.Entities.TiposInspeccionVehiculo.Catalogo.ContainsKey(Model.TipoInspeccion)
+        ? Facturapro.Models.Entities.TiposInspeccionVehiculo.Catalogo[Model.TipoInspeccion]
+        : (Nombre: Model.TipoInspeccion, Icono: "ri-clipboard-line", Color: "primary");
+
+    var resInfo = Facturapro.Models.Entities.ResultadosInspeccionVehiculo.Catalogo.ContainsKey(Model.ResultadoAprobacion)
+        ? Facturapro.Models.Entities.ResultadosInspeccionVehiculo.Catalogo[Model.ResultadoAprobacion]
+        : (Nombre: Model.ResultadoAprobacion, BadgeClass: "bg-secondary text-white");
+}
+
+<div class="page-header d-print-none mb-3">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-controller="VehiculosExpediente" asp-action="Index">Inventario</a></li>
+                        <li class="breadcrumb-item"><a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@Model.VehiculoId">@Model.Vehiculo?.Marca?.Nombre @Model.Vehiculo?.Modelo?.Nombre</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Acta de Inspección #@Model.Id</li>
+                    </ol>
+                </nav>
+                <h2 class="page-title text-primary">
+                    <i class="@tipoInfo.Icono me-2"></i>@tipoInfo.Nombre
+                </h2>
+                <p class="text-muted mb-0">
+                    Vehículo: <strong>@Model.Vehiculo?.Marca?.Nombre @Model.Vehiculo?.Modelo?.Nombre @Model.Vehiculo?.Anio</strong> &bull; VIN: <code>@Model.Vehiculo?.VIN</code> &bull; Placa: <strong>@(Model.Vehiculo?.Placa ?? "Sin Placa")</strong>
+                </p>
+            </div>
+            <div class="col-auto">
+                <div class="btn-list">
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                        <i class="ri-printer-line me-1"></i> Imprimir Acta
+                    </button>
+                    <a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@Model.VehiculoId" class="btn btn-primary">
+                        <i class="ri-folders-line me-1"></i> Expediente Digital
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Diagrama SVG con Pines de Daños Renderizados -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0"><i class="ri-car-line me-2 text-primary"></i>Diagrama de Peritaje de Carrocería</h4>
+                    <span class="badge bg-primary-subtle text-primary">Mapeo Digital de Daños</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="border rounded p-3 bg-white text-center">
+                        <svg id="carDiagramViewSvg" viewBox="0 0 800 450" class="img-fluid" style="max-height: 400px;">
+                            <rect width="800" height="450" fill="#f8fafc" rx="8" />
+
+                            <!-- VISTA SUPERIOR / PLANTA -->
+                            <g transform="translate(260, 40)">
+                                <rect x="0" y="0" width="280" height="150" rx="30" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+                                <path d="M 40 25 L 80 40 L 80 110 L 40 125 Z" fill="#94a3b8" />
+                                <path d="M 240 25 L 200 40 L 200 110 L 240 125 Z" fill="#94a3b8" />
+                                <rect x="90" y="30" width="100" height="90" rx="10" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="3,3" />
+                                <rect x="40" y="-12" width="40" height="12" rx="3" fill="#1e293b" />
+                                <rect x="200" y="-12" width="40" height="12" rx="3" fill="#1e293b" />
+                                <rect x="40" y="150" width="40" height="12" rx="3" fill="#1e293b" />
+                                <rect x="200" y="150" width="40" height="12" rx="3" fill="#1e293b" />
+                                <text x="140" y="80" text-anchor="middle" fill="#475569" font-size="12" font-weight="bold">TECHO / CAPÓ</text>
+                            </g>
+
+                            <!-- VISTA FRONTAL -->
+                            <g transform="translate(40, 50)">
+                                <path d="M 20 50 Q 20 20 90 15 Q 160 20 160 50 L 165 90 L 15 90 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+                                <rect x="40" y="25" width="100" height="35" rx="5" fill="#94a3b8" />
+                                <polygon points="25,60 45,55 45,70 25,70" fill="#fef08a" stroke="#ca8a04" />
+                                <polygon points="155,60 135,55 135,70 155,70" fill="#fef08a" stroke="#ca8a04" />
+                                <rect x="65" y="65" width="50" height="20" fill="#334155" rx="3" />
+                                <text x="90" y="115" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">FRENTE</text>
+                            </g>
+
+                            <!-- VISTA POSTERIOR -->
+                            <g transform="translate(580, 50)">
+                                <path d="M 20 50 Q 20 20 90 15 Q 160 20 160 50 L 165 90 L 15 90 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+                                <rect x="40" y="25" width="100" height="35" rx="5" fill="#94a3b8" />
+                                <polygon points="25,58 50,58 50,72 25,72" fill="#ef4444" stroke="#991b1b" />
+                                <polygon points="155,58 130,58 130,72 155,72" fill="#ef4444" stroke="#991b1b" />
+                                <rect x="65" y="65" width="50" height="15" fill="#e2e8f0" stroke="#64748b" rx="2" />
+                                <text x="90" y="115" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">POSTERIOR</text>
+                            </g>
+
+                            <!-- VISTA LATERAL -->
+                            <g transform="translate(180, 240)">
+                                <path d="M 20 80 L 70 80 L 120 40 L 320 40 L 390 70 L 420 80 L 420 110 L 20 110 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+                                <polygon points="125,45 220,45 220,75 80,75" fill="#94a3b8" />
+                                <polygon points="230,45 315,45 370,75 230,75" fill="#94a3b8" />
+                                <circle cx="90" cy="110" r="28" fill="#1e293b" stroke="#64748b" stroke-width="3" />
+                                <circle cx="90" cy="110" r="14" fill="#94a3b8" />
+                                <circle cx="350" cy="110" r="28" fill="#1e293b" stroke="#64748b" stroke-width="3" />
+                                <circle cx="350" cy="110" r="14" fill="#94a3b8" />
+                                <text x="220" y="160" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">LATERAL / COSTADO</text>
+                            </g>
+
+                            <g id="gDanosMarcadoresView"></g>
+                        </svg>
+                    </div>
+
+                    <!-- Lista de Hallazgos -->
+                    <div class="mt-4">
+                        <h5 class="fw-bold mb-2">Detalle de Hallazgos y Daños Registrados</h5>
+                        <div id="listaDanosViewContainer" class="list-group list-group-flush border rounded"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equipamiento Verificado -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h4 class="card-title mb-0"><i class="ri-checkbox-multiple-line me-2 text-primary"></i>Checklist de Equipamiento y Accesorios</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center">
+                                <i class="@(Model.TieneGatoYHerramientas ? "ri-checkbox-circle-fill text-success" : "ri-close-circle-fill text-danger") fs-4 me-2"></i>
+                                <span>Gato Hidráulico y Herramientas</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center">
+                                <i class="@(Model.TieneGomaRepuesto ? "ri-checkbox-circle-fill text-success" : "ri-close-circle-fill text-danger") fs-4 me-2"></i>
+                                <span>Neumático de Repuesto</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center">
+                                <i class="@(Model.TieneBotiquinYTriangulo ? "ri-checkbox-circle-fill text-success" : "ri-close-circle-fill text-danger") fs-4 me-2"></i>
+                                <span>Botiquín y Triángulo Reflectivo</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center">
+                                <i class="@(Model.TieneManualesYDosLlaves ? "ri-checkbox-circle-fill text-success" : "ri-close-circle-fill text-danger") fs-4 me-2"></i>
+                                <span>Manuales y 2 Juegos de Llaves</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center">
+                                <i class="@(Model.TieneAlfombrasOriginales ? "ri-checkbox-circle-fill text-success" : "ri-close-circle-fill text-danger") fs-4 me-2"></i>
+                                <span>Alfombras Originales</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center">
+                                <i class="@(Model.TieneTuercaSeguridad ? "ri-checkbox-circle-fill text-success" : "ri-close-circle-fill text-danger") fs-4 me-2"></i>
+                                <span>Tuerca de Seguridad</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Puntuación y Dictamen -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0"><i class="ri-award-line me-2 text-primary"></i>Calificación General</h5>
+                </div>
+                <div class="card-body text-center p-4">
+                    <div class="mb-2">
+                        <span class="badge @resInfo.BadgeClass fs-6 py-2 px-3">
+                            @resInfo.Nombre
+                        </span>
+                    </div>
+                    <div class="display-4 fw-bold text-primary my-3">
+                        @Model.PuntuacionGeneral<span class="fs-4 text-muted">/100</span>
+                    </div>
+                    <p class="text-muted small">Puntuación pericial otorgada según el estado estético y mecánico.</p>
+                </div>
+            </div>
+
+            <!-- Datos Técnicos al Momento de Inspección -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0"><i class="ri-dashboard-3-line me-2 text-primary"></i>Estado Técnico</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-vcenter mb-0">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted">Fecha Inspección</td>
+                                <td class="text-end fw-semibold">@Model.FechaInspeccion.ToString("dd/MM/yyyy HH:mm")</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Kilometraje</td>
+                                <td class="text-end font-monospace fw-bold">@Model.Kilometraje.ToString("N0") km</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Combustible</td>
+                                <td class="text-end fw-semibold">@Model.NivelCombustible Tanque</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Batería</td>
+                                <td class="text-end fw-semibold">@Model.BateriaEstado</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Neumáticos</td>
+                                <td class="text-end fw-semibold">@Model.NeumaticosEstado</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Inspector</td>
+                                <td class="text-end fw-semibold">@(Model.InspectorUsuario?.NombreCompleto ?? "Inspector de Patio")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Observaciones -->
+            @if (!string.IsNullOrEmpty(Model.ObservacionesGenerales))
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-light">
+                        <h5 class="card-title mb-0"><i class="ri-chat-1-line me-2 text-primary"></i>Dictamen y Observaciones</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-0">@Model.ObservacionesGenerales</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var rawJson = '@Html.Raw(Model.DiagramaDanosJson ?? "[]")';
+        var danos = [];
+        try {
+            danos = JSON.parse(rawJson);
+        } catch(e) { danos = []; }
+
+        var g = document.getElementById('gDanosMarcadoresView');
+        var container = document.getElementById('listaDanosViewContainer');
+
+        if (!danos || danos.length === 0) {
+            container.innerHTML = '<div class="p-3 text-center text-muted small">No se registraron daños durante la inspección.</div>';
+            return;
+        }
+
+        danos.forEach(function(d, index) {
+            var color = '#eab308';
+            if (d.Severidad === 'Moderado') color = '#f97316';
+            if (d.Severidad === 'Grave') color = '#ef4444';
+
+            var circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', d.X);
+            circle.setAttribute('cy', d.Y);
+            circle.setAttribute('r', '11');
+            circle.setAttribute('fill', color);
+            circle.setAttribute('stroke', '#ffffff');
+            circle.setAttribute('stroke-width', '2');
+            g.appendChild(circle);
+
+            var text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', d.X);
+            text.setAttribute('y', d.Y + 4);
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('fill', '#ffffff');
+            text.setAttribute('font-size', '10');
+            text.setAttribute('font-weight', 'bold');
+            text.textContent = (index + 1).toString();
+            g.appendChild(text);
+
+            var item = document.createElement('div');
+            item.className = 'list-group-item d-flex justify-content-between align-items-center p-2';
+            item.innerHTML = `
+                <div>
+                    <span class="badge rounded-circle text-white me-2" style="background-color: ${color}; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;">${index + 1}</span>
+                    <strong>${d.TipoDano}</strong> <span class="text-muted small">(${d.Severidad})</span>: ${d.Descripcion || ''}
+                </div>
+            `;
+            container.appendChild(item);
+        });
+    });
+</script>

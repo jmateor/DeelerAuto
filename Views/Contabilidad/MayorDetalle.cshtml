@@ -1,0 +1,91 @@
+@model IEnumerable<Facturapro.Models.Entities.CuentaContable>
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Mayor Detalle";
+    var cuenta = ViewBag.Cuenta as Facturapro.Models.Entities.CuentaContable;
+    var lineasConSaldo = ViewBag.LineasConSaldo as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-bar-chart-grouped-line me-1"></i>
+                Mayor — @cuenta?.Codigo
+            </h4>
+            <p class="text-muted mb-0">@cuenta?.Nombre — Tipo: @cuenta?.Tipo</p>
+        </div>
+        <a href="@Url.Action("Mayor")" class="btn btn-soft-secondary">
+            <i class="ri-arrow-left-line me-1"></i> Volver al Resumen
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <input type="hidden" name="cuentaId" value="@cuenta?.Id" />
+            <div class="col-md-4">
+                <label class="form-label">Desde</label>
+                <input type="date" name="desde" class="form-control" value="@ViewBag.Desde" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="hasta" class="form-control" value="@ViewBag.Hasta" />
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ri-filter-3-line me-1"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Asiento</th>
+                        <th>Descripción</th>
+                        <th class="text-end">Débito</th>
+                        <th class="text-end">Crédito</th>
+                        <th class="text-end">Saldo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="table-light fw-bold">
+                        <td colspan="5">Saldo Inicial</td>
+                        <td class="text-end">@(((decimal)ViewBag.SaldoInicial).ToString("C2", cultura))</td>
+                    </tr>
+                    @foreach (var item in lineasConSaldo)
+                    {
+                        var linea = item.Linea as Facturapro.Models.Entities.AsientoContableLinea;
+                        var saldo = (decimal)item.Saldo;
+                        <tr>
+                            <td>@(linea?.AsientoContable?.Fecha.ToString("dd/MM/yyyy") ?? "—")</td>
+                            <td><span class="fw-bold">@(linea?.AsientoContable?.NumeroAsiento ?? "—")</span></td>
+                            <td>@(linea?.Descripcion ?? "—")</td>
+                            <td class="text-end">@(linea?.Debito > 0 ? linea.Debito.ToString("C2", cultura) : "—")</td>
+                            <td class="text-end">@(linea?.Credito > 0 ? linea.Credito.ToString("C2", cultura) : "—")</td>
+                            <td class="text-end fw-bold">@saldo.ToString("C2", cultura)</td>
+                        </tr>
+                    }
+                    @if (!lineasConSaldo.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                No hay movimientos para esta cuenta en el período seleccionado.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

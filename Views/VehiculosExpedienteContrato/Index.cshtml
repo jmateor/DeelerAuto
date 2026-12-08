@@ -1,0 +1,118 @@
+@{
+    ViewData["Title"] = "Contratos Compra-Venta";
+    var slug = ViewData["Slug"] as string ?? "ContratoCompraventa";
+    var nombre = ViewData["NombreCategoria"] as string ?? "Contrato Compra-Venta";
+    var icono = ViewData["Icono"] as string ?? "ri-contract-line";
+    var color = ViewData["Color"] as string ?? "primary";
+    var documentos = ViewData["Documentos"] as List<Facturapro.Models.Entities.VehiculoDocumento> ?? new();
+    var vehiculoId = ViewData["VehiculoId"] as int?;
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="@icono me-2"></i>@nombre</h2>
+                <p class="text-muted">Contratos completos de compraventa con reserva, saldo y fecha de entrega.</p>
+            </div>
+            <div class="col-auto">
+                <div class="btn-list">
+                    <a asp-controller="VehiculosExpediente" asp-action="Index" class="btn btn-link">
+                        <i class="ri-folders-line me-1"></i> Dashboard
+                    </a>
+                    <a asp-action="Generar" asp-route-vehiculoId="@vehiculoId" class="btn btn-@color">
+                        <i class="ri-add-line me-1"></i> Nuevo Contrato
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible">
+                <i class="ri-checkbox-circle-line me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible">
+                <i class="ri-error-warning-line me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Documentos generados (@documentos.Count)</h3>
+            </div>
+            @if (documentos.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Vehículo</th>
+                                <th>VIN</th>
+                                <th>Archivo</th>
+                                <th class="w-1">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in documentos)
+                            {
+                                <tr>
+                                    <td><span class="text-muted small">@d.FechaSubida.ToString("dd/MM/yyyy HH:mm")</span></td>
+                                    <td>
+                                        @if (d.Vehiculo != null)
+                                        {
+                                            <a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@d.VehiculoId">
+                                                <strong>@d.Vehiculo.Marca?.Nombre @d.Vehiculo.Modelo?.Nombre @d.Vehiculo.Anio</strong>
+                                            </a>
+                                        }
+                                    </td>
+                                    <td><code class="small">@d.Vehiculo?.VIN</code></td>
+                                    <td><i class="ri-file-word-line text-primary me-1"></i>@d.NombreArchivo</td>
+                                    <td>
+                                        <div class="btn-list flex-nowrap">
+                                            <a asp-action="Imprimir" asp-route-id="@d.Id" class="btn btn-sm btn-icon btn-light-success" title="Ver / Imprimir">
+                                                <i class="ri-printer-line"></i>
+                                            </a>
+                                            <a asp-action="Descargar" asp-route-documentoId="@d.Id" class="btn btn-sm btn-icon btn-light-primary" title="Descargar Word">
+                                                <i class="ri-download-line"></i>
+                                            </a>
+                                            <form asp-action="Eliminar" asp-route-documentoId="@d.Id" method="post" class="d-inline"
+                                                  onsubmit="return confirm('¿Eliminar este documento?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-icon btn-light-danger" title="Eliminar">
+                                                    <i class="ri-delete-bin-line"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="card-body text-center py-5">
+                    <i class="ri-file-unknow-line" style="font-size: 3rem; color: #adb5bd;"></i>
+                    <h4 class="text-muted mt-3">Sin contratos aún</h4>
+                    <p class="text-muted">Genera el primer @nombre para verlo aquí.</p>
+                    <a asp-action="Generar" class="btn btn-@color">
+                        <i class="ri-add-line me-1"></i> Crear primer contrato
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

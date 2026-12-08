@@ -1,0 +1,125 @@
+@model Facturapro.Models.Entities.AsientoContable
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Detalle de Asiento";
+    var tipoBadge = Model.Tipo switch
+    {
+        Facturapro.Models.Entities.TipoAsientoContable.Venta => "bg-success",
+        Facturapro.Models.Entities.TipoAsientoContable.Compra => "bg-primary",
+        Facturapro.Models.Entities.TipoAsientoContable.Pago => "bg-danger",
+        Facturapro.Models.Entities.TipoAsientoContable.Cobro => "bg-info",
+        Facturapro.Models.Entities.TipoAsientoContable.Ajuste => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-book-open-line me-1"></i>
+                Asiento @Model.NumeroAsiento
+            </h4>
+            <p class="text-muted mb-0">
+                <span class="badge @tipoBadge">@Model.Tipo</span>
+                <span class="ms-2">Fecha: @Model.Fecha.ToString("dd/MM/yyyy")</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            @if (Model.Tipo == Facturapro.Models.Entities.TipoAsientoContable.Manual)
+            {
+                <a href="@Url.Action("AsientoEdit", new { id = Model.Id })" class="btn btn-soft-warning">
+                    <i class="ri-pencil-line me-1"></i> Editar
+                </a>
+            }
+            <a href="@Url.Action("Diario")" class="btn btn-soft-secondary">
+                <i class="ri-arrow-left-line me-1"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Concepto</label>
+                        <p class="fw-bold">@Model.Concepto</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label text-muted">Fecha Creación</label>
+                        <p class="fw-bold">@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label text-muted">Documento</label>
+                        <p class="fw-bold">@(Model.TipoDocumento ?? "N/A") #@(Model.DocumentoId?.ToString() ?? "—")</p>
+                    </div>
+                </div>
+
+                <h5 class="card-title mb-3">Líneas</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Cuenta</th>
+                                <th>Descripción</th>
+                                <th class="text-end">Débito</th>
+                                <th class="text-end">Crédito</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Lineas != null)
+                            {
+                                foreach (var linea in Model.Lineas)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="fw-bold">@(linea.CuentaContable?.Codigo ?? "—")</span>
+                                            <span class="text-muted ms-1">@(linea.CuentaContable?.Nombre ?? "—")</span>
+                                        </td>
+                                        <td>@linea.Descripcion</td>
+                                        <td class="text-end">@(linea.Debito > 0 ? linea.Debito.ToString("C2", cultura) : "—")</td>
+                                        <td class="text-end">@(linea.Credito > 0 ? linea.Credito.ToString("C2", cultura) : "—")</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot class="table-primary fw-bold">
+                            <tr>
+                                <td colspan="2" class="text-end">Totales:</td>
+                                <td class="text-end">@Model.TotalDebito.ToString("C2", cultura)</td>
+                                <td class="text-end">@Model.TotalCredito.ToString("C2", cultura)</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Totales</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Total Débito</span>
+                    <span class="fw-bold text-success">@Model.TotalDebito.ToString("C2", cultura)</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Total Crédito</span>
+                    <span class="fw-bold text-danger">@Model.TotalCredito.ToString("C2", cultura)</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <span class="fs-5">Diferencia</span>
+                    <span class="fs-5 fw-bold @(Model.TotalDebito == Model.TotalCredito ? "text-success" : "text-danger")">
+                        @(Model.TotalDebito == Model.TotalCredito ? "Cuadrado" : "Descuadre")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

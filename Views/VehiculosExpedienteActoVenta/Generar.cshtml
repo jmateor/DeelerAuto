@@ -1,0 +1,379 @@
+@model Facturapro.Models.ViewModels.VehiculoContratoViewModel
+@{
+    ViewData["Title"] = "Nuevo Acto de Venta";
+    var slug = ViewData["Slug"] as string ?? "ActoVenta";
+    var nombre = ViewData["NombreCategoria"] as string ?? "Acto de Venta";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var checklist = ViewData["KycChecklist"] as Facturapro.Models.ViewModels.KycChecklistViewModel;
+    var kycBloqueante = checklist != null && !checklist.EsValido;
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-file-shield-2-line me-2 text-success"></i>Nuevo @nombre</h2>
+                <p class="text-muted">Documento legal que formaliza el traspaso de propiedad entre el vendedor y el comprador.</p>
+            </div>
+            <div class="col-auto">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line me-1"></i> Volver al listado
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <form asp-action="Generar" method="post" id="formGenerar">
+            <input type="hidden" name="forzarKyc" value="true" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div id="kycChecklistWrapper">
+                @if (checklist != null)
+                {
+                    <div class="row">
+                        <div class="col-12">
+                            @await Html.PartialAsync("~/Views/Clientes/_KycChecklist.cshtml", checklist)
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="row">
+                <!-- PANEL CLIENTE -->
+                <div class="col-lg-5">
+                    <div class="card mb-3 shadow-sm border-0">
+                        <div class="card-header bg-light">
+                            <h3 class="card-title text-primary"><i class="ri-user-3-line me-1"></i> 1. Seleccionar Cliente</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">Cliente / Comprador <span class="text-danger">*</span></label>
+                                    <select asp-for="ClienteId" id="ClienteId" class="form-select" required>
+                                        <option value="">-- Seleccione un Cliente --</option>
+                                        @foreach (var c in Model.Clientes)
+                                        {
+                                            <option value="@c.Id" selected="@(Model.ClienteId == c.Id ? "selected" : null)">
+                                                @c.Nombre @(!string.IsNullOrEmpty(c.RNC) ? $"[RNC/Cédula: {c.RNC}]" : (!string.IsNullOrEmpty(c.NIF) ? $"[Cédula: {c.NIF}]" : ""))
+                                            </option>
+                                        }
+                                    </select>
+                                    <small class="text-muted">Al seleccionar el cliente, se cargarán automáticamente sus vehículos comprados o registrados.</small>
+                                </div>
+
+                                <div class="col-12">
+                                    <div id="clienteAvisoVehiculos"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Observaciones / Notas del Contrato</label>
+                                    <textarea asp-for="Observaciones" class="form-control" rows="3" placeholder="Detalles particulares, garantías o acuerdos adicionales..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL VEHÍCULO -->
+                <div class="col-lg-7">
+                    <div class="card mb-3 shadow-sm border-0">
+                        <div class="card-header bg-light">
+                            <h3 class="card-title text-success"><i class="ri-car-line me-1"></i> 2. Vehículo y Condiciones Comerciales</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Vehículo Objeto del Acto <span class="text-danger">*</span></label>
+                                <select asp-for="VehiculoId" id="VehiculoId" class="form-select" required>
+                                    <option value="">-- Seleccione un Vehículo --</option>
+                                    @{
+                                        var preciosVehiculos = ViewData["PreciosVehiculos"] as Dictionary<int, (decimal Precio, string MetodoPago)>;
+                                    }
+                                    @foreach (var v in Model.Vehiculos)
+                                    {
+                                        var desc = $"{v.Marca?.Nombre} {v.Modelo?.Nombre} {v.Anio}".Trim();
+                                        var vin = v.NumeroChasis ?? v.VIN ?? "S/N";
+                                        var placa = string.IsNullOrWhiteSpace(v.Placa) ? "En Trámite" : v.Placa;
+                                        var col = v.Color?.Nombre ?? "N/A";
+                                        var (prc, met) = (preciosVehiculos != null && preciosVehiculos.TryGetValue(v.Id, out var pm))
+                                            ? pm
+                                            : (v.PrecioVentaPublico ?? v.PrecioLista ?? 0m, "Contado");
+                                        var alm = v.Almacen != null ? $"{v.Almacen.Nombre} (Fila: {v.Fila ?? "-"}, Pos: {v.Posicion ?? "-"})" : "Patio Central";
+                                        <option value="@v.Id"
+                                                selected="@(Model.VehiculoId == v.Id ? "selected" : null)"
+                                                data-descripcion="@desc"
+                                                data-vin="@vin"
+                                                data-placa="@placa"
+                                                data-color="@col"
+                                                data-anio="@v.Anio"
+                                                data-precio="@prc"
+                                                data-metodo-pago="@met"
+                                                data-almacen="@alm"
+                                                data-estado="@v.Estado">
+                                            🚘 @desc | VIN: @vin | Placa: @placa [@v.Estado]
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Ficha de Datos del Vehículo Seleccionado -->
+                            <div id="vehiculoDetalleCard" class="p-3 mb-3 bg-light rounded border @(Model.VehiculoSeleccionado == null ? "d-none" : "")">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <h5 class="mb-0 text-primary" id="vCardTitulo">
+                                        <i class="ri-car-fill me-1"></i> @(Model.VehiculoResumen ?? "Detalles del Vehículo")
+                                    </h5>
+                                    <span class="badge bg-secondary" id="vCardEstado">@(Model.VehiculoSeleccionado?.Estado ?? "Inventario")</span>
+                                </div>
+                                <div class="row g-2 small">
+                                    <div class="col-sm-6">
+                                        <strong>VIN / Chasis:</strong> <code id="vCardVin">@(Model.VIN ?? "-")</code>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <strong>Placa:</strong> <span id="vCardPlaca">@(Model.Placa ?? "En Trámite")</span>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <strong>Año / Color:</strong> <span id="vCardAnioColor">@Model.Anio / @(Model.Color ?? "-")</span>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <strong>Almacén / Parqueo:</strong> <span id="vCardAlmacen" class="text-info fw-semibold">
+                                            @(Model.VehiculoSeleccionado?.Almacen != null ? $"{Model.VehiculoSeleccionado.Almacen.Nombre} (Fila: {Model.VehiculoSeleccionado.Fila ?? "-"}, Pos: {Model.VehiculoSeleccionado.Posicion ?? "-"})" : "Patio Central")
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Precio de Venta (RD$) <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">RD$</span>
+                                        <input asp-for="PrecioVenta" id="PrecioVenta" type="number" step="0.01" class="form-control" required />
+                                    </div>
+                                    <small class="form-text text-muted" id="lblPrecioFormateado">@Model.PrecioVenta.ToString("C2", cultura)</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Método de Pago</label>
+                                    <select asp-for="MetodoPago" class="form-select">
+                                        <option value="Contado">Contado</option>
+                                        <option value="Financiado">Financiado (Bancario / Financiera)</option>
+                                        <option value="Mixto">Mixto (Inicial + Financiamiento)</option>
+                                        <option value="Transferencia">Transferencia Bancaria</option>
+                                        <option value="Cheque">Cheque Certificado</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTONES DE ACCIÓN -->
+            <div class="card mb-5 shadow-sm border-0">
+                <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                    <button type="submit" class="btn btn-success btn-lg px-4 shadow-sm" id="btnGenerarDoc">
+                        <i class="ri-file-word-line me-1"></i> Generar Acto de Venta (.docx)
+                    </button>
+                    @if (kycBloqueante)
+                    {
+                        <span class="text-warning small align-self-center" id="lblKycBloqueante">
+                            <i class="ri-information-line me-1"></i>Se generará el documento con los datos disponibles. Puede completar los recaudos KYC luego en el expediente del cliente.
+                        </span>
+                    }
+                    <a asp-action="Index" class="btn btn-link text-muted ms-auto">Cancelar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/css/clientes-kyc.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const clienteSelect = document.getElementById('ClienteId');
+            const vehiculoSelect = document.getElementById('VehiculoId');
+            const avisoBox = document.getElementById('clienteAvisoVehiculos');
+            const precioInput = document.getElementById('PrecioVenta');
+            const lblPrecio = document.getElementById('lblPrecioFormateado');
+            const vDetalleCard = document.getElementById('vehiculoDetalleCard');
+            const vCardTitulo = document.getElementById('vCardTitulo');
+            const vCardEstado = document.getElementById('vCardEstado');
+            const vCardVin = document.getElementById('vCardVin');
+            const vCardPlaca = document.getElementById('vCardPlaca');
+            const vCardAnioColor = document.getElementById('vCardAnioColor');
+            const vCardAlmacen = document.getElementById('vCardAlmacen');
+
+            function actualizarFichaVehiculo(opt) {
+                if (!opt || !opt.value) {
+                    if (vDetalleCard) vDetalleCard.classList.add('d-none');
+                    return;
+                }
+                const desc = opt.dataset.descripcion || 'Vehículo';
+                const vin = opt.dataset.vin || '-';
+                const placa = opt.dataset.placa || 'En Trámite';
+                const color = opt.dataset.color || '-';
+                const anio = opt.dataset.anio || '-';
+                const precio = parseFloat(opt.dataset.precio || '0');
+                const metodo = opt.dataset.metodoPago || '';
+                const almacen = opt.dataset.almacen || 'Patio Central';
+                const estado = opt.dataset.estado || 'Disponible';
+
+                if (vCardTitulo) vCardTitulo.innerHTML = `<i class="ri-car-fill me-1"></i> ${desc}`;
+                if (vCardEstado) vCardEstado.textContent = estado;
+                if (vCardVin) vCardVin.textContent = vin;
+                if (vCardPlaca) vCardPlaca.textContent = placa;
+                if (vCardAnioColor) vCardAnioColor.textContent = `${anio} / ${color}`;
+                if (vCardAlmacen) vCardAlmacen.textContent = almacen;
+                if (vDetalleCard) vDetalleCard.classList.remove('d-none');
+
+                if (precioInput && (precio > 0 || !precioInput.value || parseFloat(precioInput.value) <= 0 || precioInput.dataset.manual !== 'true')) {
+                    precioInput.value = precio.toFixed(2);
+                    if (lblPrecio) {
+                        lblPrecio.textContent = new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(precio);
+                    }
+                }
+
+                const metodoSelect = document.getElementById('MetodoPago');
+                if (metodoSelect && metodo && (!metodoSelect.value || metodoSelect.dataset.manual !== 'true')) {
+                    for (let i = 0; i < metodoSelect.options.length; i++) {
+                        if (metodoSelect.options[i].value.toLowerCase() === metodo.toLowerCase()) {
+                            metodoSelect.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            async function onClienteChange() {
+                const clienteId = clienteSelect.value;
+                if (!clienteId) {
+                    avisoBox.innerHTML = '';
+                    return;
+                }
+
+                avisoBox.innerHTML = `<div class="text-muted small py-1"><i class="ri-loader-4-line ri-spin me-1"></i> Verificando historial y vehículos del cliente...</div>`;
+
+                try {
+                    const resp = await fetch(`/Clientes/ObtenerVehiculosPorCliente?clienteId=${clienteId}`);
+                    if (!resp.ok) return;
+                    const data = await resp.json();
+
+                    if (data.tieneVehiculos) {
+                        avisoBox.innerHTML = `
+                            <div class="alert alert-success d-flex align-items-center py-2 px-3 mb-2 shadow-sm">
+                                <i class="ri-checkbox-circle-fill fs-18 text-success me-2"></i>
+                                <div class="small fw-semibold">${data.mensaje}</div>
+                            </div>`;
+                    } else {
+                        avisoBox.innerHTML = `
+                            <div class="alert alert-warning d-flex align-items-center py-2 px-3 mb-2 shadow-sm">
+                                <i class="ri-alert-fill fs-18 text-warning me-2"></i>
+                                <div class="small"><strong>Aviso:</strong> ${data.mensaje}</div>
+                            </div>`;
+                    }
+
+                    // Actualizar opciones del select de vehículos
+                    if (data.vehiculos && data.vehiculos.length > 0) {
+                        const vehiculoActualId = vehiculoSelect.value;
+                        vehiculoSelect.innerHTML = '<option value="">-- Seleccione un Vehículo --</option>';
+
+                        data.vehiculos.forEach(v => {
+                            const opt = document.createElement('option');
+                            opt.value = v.id;
+                            opt.dataset.descripcion = v.descripcion;
+                            opt.dataset.vin = v.vin;
+                            opt.dataset.placa = v.placa;
+                            opt.dataset.color = v.color;
+                            opt.dataset.anio = v.anio;
+                            opt.dataset.precio = v.precioVenta;
+                            opt.dataset.metodoPago = v.metodoPago || 'Contado';
+                            opt.dataset.almacen = v.almacen;
+                            opt.dataset.estado = v.estado;
+
+                            const icon = v.esCompraCliente ? '🚘 [Comprado]' : '🚗 [Inventario]';
+                            opt.textContent = `${icon} ${v.descripcion} | VIN: ${v.vin} | Placa: ${v.placa} [${v.estado}]`;
+                            vehiculoSelect.appendChild(opt);
+                        });
+
+                        // Si el cliente tiene un vehículo comprado y solo es 1, auto-seleccionarlo
+                        if (data.tieneVehiculos && data.vehiculos.length === 1) {
+                            vehiculoSelect.value = data.vehiculos[0].id;
+                        } else if (vehiculoActualId && Array.from(vehiculoSelect.options).some(o => o.value == vehiculoActualId)) {
+                            vehiculoSelect.value = vehiculoActualId;
+                        } else if (data.vehiculos && data.vehiculos.length > 0 && (!vehiculoSelect.value || vehiculoSelect.value === '')) {
+                            vehiculoSelect.selectedIndex = 1;
+                        }
+
+                        const selectedOpt = vehiculoSelect.options[vehiculoSelect.selectedIndex];
+                        actualizarFichaVehiculo(selectedOpt);
+                    }
+
+                    await recargarChecklist();
+                } catch (err) {
+                    console.error('Error al cargar vehículos del cliente:', err);
+                    avisoBox.innerHTML = '';
+                }
+            }
+
+            async function recargarChecklist() {
+                const clienteId = clienteSelect.value;
+                const vehiculoId = vehiculoSelect.value;
+                if (!clienteId || !vehiculoId) return;
+
+                try {
+                    const resp = await fetch(`/Clientes/ObtenerChecklistHtml?clienteId=${clienteId}&vehiculoId=${vehiculoId}&tipoDocumento=ActoVenta`);
+                    if (!resp.ok) return;
+                    const html = await resp.text();
+                    const wrapper = document.getElementById('kycChecklistWrapper');
+                    if (wrapper) wrapper.innerHTML = html;
+
+                    const btn = document.getElementById('btnGenerarDoc');
+                    if (btn) {
+                        btn.disabled = false;
+                        const nuevoCard = document.getElementById('kycChecklistCard');
+                        const bloqueante = nuevoCard && nuevoCard.classList.contains('border-danger');
+                        const lblBloq = document.getElementById('lblKycBloqueante');
+                        if (lblBloq) lblBloq.style.display = bloqueante ? 'inline' : 'none';
+                    }
+                } catch (err) {
+                    console.error('Error recargando KYC:', err);
+                }
+            }
+
+            if (clienteSelect) {
+                clienteSelect.addEventListener('change', onClienteChange);
+            }
+
+            if (vehiculoSelect) {
+                vehiculoSelect.addEventListener('change', function () {
+                    const opt = vehiculoSelect.options[vehiculoSelect.selectedIndex];
+                    actualizarFichaVehiculo(opt);
+                    recargarChecklist();
+                });
+            }
+
+            if (precioInput) {
+                precioInput.addEventListener('input', function () {
+                    precioInput.dataset.manual = 'true';
+                    const val = parseFloat(precioInput.value || '0');
+                    if (lblPrecio) {
+                        lblPrecio.textContent = new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(val);
+                    }
+                });
+            }
+
+            // Ejecutar al cargar si ya hay cliente pre-seleccionado
+            if (clienteSelect && clienteSelect.value && (!vehiculoSelect || !vehiculoSelect.value)) {
+                onClienteChange();
+            } else if (vehiculoSelect && vehiculoSelect.value) {
+                const opt = vehiculoSelect.options[vehiculoSelect.selectedIndex];
+                actualizarFichaVehiculo(opt);
+            }
+        })();
+    </script>
+}

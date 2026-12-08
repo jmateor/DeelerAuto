@@ -1,0 +1,90 @@
+@model Facturapro.Models.Entities.CuentaContable
+
+@{
+    ViewData["Title"] = "Editar Cuenta Contable";
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-account-book-line me-1"></i>
+                Editar Cuenta Contable
+            </h4>
+            <p class="text-muted mb-0">@Model.Codigo — @Model.Nombre</p>
+        </div>
+        <a href="@Url.Action("PlanCuentas")" class="btn btn-soft-secondary">
+            <i class="ri-arrow-left-line me-1"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="EditCuenta" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Codigo" class="form-label">Código</label>
+                            <input asp-for="Codigo" class="form-control" />
+                            <span asp-validation-for="Codigo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="Nombre" class="form-label">Nombre</label>
+                            <input asp-for="Nombre" class="form-control" />
+                            <span asp-validation-for="Nombre" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Tipo" class="form-label">Tipo</label>
+                            <select asp-for="Tipo" class="form-select" asp-items="Html.GetEnumSelectList<Facturapro.Models.Entities.TipoCuentaContable>()"></select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Nivel" class="form-label">Nivel</label>
+                            <select asp-for="Nivel" class="form-select">
+                                <option value="1">Mayor</option>
+                                <option value="2">Subcuenta</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="CuentaPadreId" class="form-label">Cuenta Padre</label>
+                            <select asp-for="CuentaPadreId" class="form-select" asp-items="ViewBag.CuentaPadreId">
+                                <option value="">-- Ninguna --</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Saldo" class="form-label">Saldo</label>
+                            <input asp-for="Saldo" type="number" step="0.01" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4 mb-3 d-flex align-items-end">
+                            <div class="form-check">
+                                <input asp-for="Activo" class="form-check-input" />
+                                <label asp-for="Activo" class="form-check-label">Activa</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ri-save-line me-1"></i> Guardar Cambios
+                        </button>
+                        <a href="@Url.Action("PlanCuentas")" class="btn btn-soft-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

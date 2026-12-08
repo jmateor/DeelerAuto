@@ -1,0 +1,212 @@
+@model List<Facturapro.Models.Entities.VehiculoCustodiaRegistro>
+@{
+    ViewData["Title"] = "Reporte de Vehículos en Custodia & Financieras";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var financieras = ViewBag.Financieras as List<Facturapro.Models.Entities.Financiera> ?? new();
+    int? financieraId = ViewBag.FinancieraId;
+    DateTime? desde = ViewBag.Desde;
+    DateTime? hasta = ViewBag.Hasta;
+    string? estado = ViewBag.Estado;
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <div class="avatar-md bg-purple text-white rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="background: linear-gradient(135deg, #6f42c1 0%, #0d6efd 100%); width: 48px; height: 48px;">
+                <i class="ri-file-chart-fill fs-24"></i>
+            </div>
+            <div>
+                <h3 class="mb-0 fw-bold text-dark">Reporte de Flota en Custodia</h3>
+                <p class="text-muted mb-0 small">Auditoría de vehículos reposeídos por financieras, estadía en patio y control de plazos</p>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button onclick="window.print();" class="btn btn-outline-secondary">
+                <i class="ri-printer-line me-1"></i> Imprimir Reporte
+            </button>
+            <a asp-controller="VehiculosCustodia" asp-action="Index" class="btn btn-primary">
+                <i class="ri-parking-box-line me-1"></i> Ir a Tablero de Custodia
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4 no-print">
+        <div class="card-body p-3">
+            <form method="get" asp-action="Custodia" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fs-12 fw-bold text-muted mb-1">Financiera</label>
+                    <select name="financieraId" class="form-select">
+                        <option value="">Todas las financieras</option>
+                        @foreach (var f in financieras)
+                        {
+                            <option value="@f.Id" selected="@(financieraId == f.Id)">@f.Nombre</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fs-12 fw-bold text-muted mb-1">Fecha Desde</label>
+                    <input type="date" name="desde" value="@(desde?.ToString("yyyy-MM-dd"))" class="form-control" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fs-12 fw-bold text-muted mb-1">Fecha Hasta</label>
+                    <input type="date" name="hasta" value="@(hasta?.ToString("yyyy-MM-dd"))" class="form-control" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fs-12 fw-bold text-muted mb-1">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="Todos" selected="@(estado == "Todos" || string.IsNullOrEmpty(estado))">Todos los estados</option>
+                        <option value="EnCustodia" selected="@(estado == "EnCustodia")">🟢 Vigentes (En Plazo)</option>
+                        <option value="PorVencer" selected="@(estado == "PorVencer")">🟡 Por Vencer (≤5d)</option>
+                        <option value="VencidoListoParaVenta" selected="@(estado == "VencidoListoParaVenta")">🔴 Vencidos (Pase a Venta)</option>
+                        <option value="DevueltoACliente" selected="@(estado == "DevueltoACliente")">🔵 Devueltos</option>
+                        <option value="ComercializadoEnVenta" selected="@(estado == "ComercializadoEnVenta")">🏷️ Puestos a la Venta</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="ri-filter-3-line me-1"></i> Filtrar
+                    </button>
+                    <a asp-action="Custodia" class="btn btn-light" title="Limpiar">
+                        <i class="ri-refresh-line"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resumen de Métricas del Reporte -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-light text-center">
+                <span class="text-muted fs-12 fw-semibold">TOTAL REGISTROS</span>
+                <h3 class="mb-0 fw-bold text-dark mt-1">@Model.Count</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-light text-center">
+                <span class="text-muted fs-12 fw-semibold">ACTIVOS EN PATIO</span>
+                <h3 class="mb-0 fw-bold text-primary mt-1">@Model.Count(c => c.EstadoCustodia == "EnCustodia" || c.EstadoCustodia == "PorVencer" || c.EstadoCustodia == "VencidoListoParaVenta")</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-light text-center">
+                <span class="text-muted fs-12 fw-semibold">VENCIDOS / LISTOS VENTA</span>
+                <h3 class="mb-0 fw-bold text-danger mt-1">@Model.Count(c => c.EstaVencido)</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-light text-center">
+                <span class="text-muted fs-12 fw-semibold">TOTAL PARQUEO ACUMULADO</span>
+                <h3 class="mb-0 fw-bold text-success mt-1">@Model.Sum(c => c.MontoAcumuladoParqueo).ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla del Reporte -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Financiera & Caso</th>
+                        <th>Deudor / Titular</th>
+                        <th>Vehículo & VIN</th>
+                        <th>Mecánica & Motor</th>
+                        <th>Ingreso / Límite</th>
+                        <th>Estadía</th>
+                        <th>Patio</th>
+                        <th>Estado</th>
+                        <th class="text-end no-print">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center py-4 text-muted">
+                                No se encontraron registros de custodia con los filtros aplicados.
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var c in Model)
+                    {
+                        var veh = c.Vehiculo;
+                        <tr>
+                            <td><strong>#@c.Id</strong></td>
+                            <td>
+                                <div class="fw-bold text-dark">@(c.Financiera?.Nombre ?? "Financiera")</div>
+                                <small class="text-muted"><code>@(c.NumeroCasoExpediente ?? "S/N")</code></small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@c.ClienteDeudorNombre</div>
+                                <small class="text-muted">@(c.ClienteDeudorRncCedula ?? "Sin Cédula")</small>
+                            </td>
+                            <td>
+                                <div>@veh?.Marca?.Nombre @veh?.Modelo?.Nombre @veh?.Anio</div>
+                                <small class="text-muted font-monospace">@veh?.VIN</small>
+                            </td>
+                            <td>
+                                @if (c.MotorEnciende)
+                                {
+                                    <span class="badge bg-success-subtle text-success"><i class="ri-check-line"></i> Prende</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger"><i class="ri-close-line"></i> No prende</span>
+                                }
+                                <div class="fs-11 text-muted">@c.KilometrajeEntrada.ToString("N0") km</div>
+                            </td>
+                            <td>
+                                <div class="fs-12">@c.FechaIngreso.ToString("dd/MM/yyyy")</div>
+                                <small class="fw-bold @(c.EstaVencido ? "text-danger" : "text-dark")">
+                                    Vence: @c.FechaVencimientoGracia.ToString("dd/MM/yyyy")
+                                </small>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">@c.DiasTranscurridos días</span>
+                            </td>
+                            <td>
+                                <div class="fs-12">@(c.Almacen?.Nombre ?? "Patio")</div>
+                                <small class="text-muted">Fila @(c.Fila ?? "-") / Pos @(c.Posicion ?? "-")</small>
+                            </td>
+                            <td>
+                                @if (c.EstadoCustodia == "EnCustodia")
+                                {
+                                    <span class="badge bg-success">Vigente</span>
+                                }
+                                else if (c.EstadoCustodia == "PorVencer")
+                                {
+                                    <span class="badge bg-warning text-dark">Por Vencer</span>
+                                }
+                                else if (c.EstadoCustodia == "VencidoListoParaVenta")
+                                {
+                                    <span class="badge bg-danger">Vencido (Venta)</span>
+                                }
+                                else if (c.EstadoCustodia == "DevueltoACliente")
+                                {
+                                    <span class="badge bg-info">Devuelto</span>
+                                }
+                                else if (c.EstadoCustodia == "ComercializadoEnVenta")
+                                {
+                                    <span class="badge bg-secondary">Puesto a Venta</span>
+                                }
+                            </td>
+                            <td class="text-end no-print">
+                                <a asp-controller="VehiculosCustodia" asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary" title="Ver Ficha">
+                                    <i class="ri-eye-line"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

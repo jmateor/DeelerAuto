@@ -1,0 +1,96 @@
+@model Facturapro.Models.ViewModels.VehiculoHistorialPreciosViewModel
+@{
+    ViewData["Title"] = "Historial de Precios";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <a asp-action="Precios" asp-route-id="@Model.VehiculoId" class="btn btn-light btn-sm rounded-circle p-2 shadow-sm" style="width: 38px; height: 38px;">
+                <i class="ri-arrow-left-line fs-18"></i>
+            </a>
+            <div>
+                <h3 class="mb-0 fw-bold text-dark"><i class="ri-history-line text-info me-2"></i>Historial de Precios</h3>
+                <p class="text-muted mb-0 small">@Model.VehiculoResumen</p>
+            </div>
+        </div>
+        <div>
+            <a asp-action="Precios" asp-route-id="@Model.VehiculoId" class="btn btn-primary">
+                <i class="ri-price-tag-3-line me-1"></i> Modificar Precios
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-centered mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Fecha & Hora</th>
+                            <th>Tipo de Precio</th>
+                            <th>Precio Anterior</th>
+                            <th>Precio Nuevo</th>
+                            <th>Variación</th>
+                            <th>Motivo</th>
+                            <th>Usuario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Historial.Any())
+                        {
+                            @foreach (var h in Model.Historial)
+                            {
+                                var diff = (h.PrecioNuevo) - (h.PrecioAnterior ?? 0);
+                                <tr>
+                                    <td class="ps-3">
+                                        <i class="ri-calendar-line text-muted me-1"></i>
+                                        @h.FechaCambio.ToString("dd/MM/yyyy hh:mm tt")
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-soft-info text-info border border-info px-2 py-1">@h.TipoPrecio</span>
+                                    </td>
+                                    <td>@(h.PrecioAnterior?.ToString("C2", cultura) ?? "—")</td>
+                                    <td><strong class="text-dark">@h.PrecioNuevo.ToString("C2", cultura)</strong></td>
+                                    <td>
+                                        @if (h.PrecioAnterior.HasValue)
+                                        {
+                                            if (diff > 0)
+                                            {
+                                                <span class="text-success fw-semibold"><i class="ri-arrow-up-line"></i> +@diff.ToString("C2", cultura)</span>
+                                            }
+                                            else if (diff < 0)
+                                            {
+                                                <span class="text-danger fw-semibold"><i class="ri-arrow-down-line"></i> @diff.ToString("C2", cultura)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">—</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-muted">Inicial</span>
+                                        }
+                                    </td>
+                                    <td>@(string.IsNullOrWhiteSpace(h.Motivo) ? "—" : h.Motivo)</td>
+                                    <td><small class="text-muted"><i class="ri-user-line me-1"></i>@(h.Usuario?.NombreCompleto ?? h.Usuario?.UserName ?? h.UsuarioId ?? "Sistema")</small></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="ri-price-tag-3-line fs-36 d-block text-secondary opacity-50 mb-2"></i>
+                                    No se han registrado modificaciones de precio para este vehículo todavía.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

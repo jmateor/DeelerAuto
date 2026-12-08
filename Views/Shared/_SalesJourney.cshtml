@@ -1,0 +1,28 @@
+@{
+    var controller = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+    var stage = controller switch {
+        "Clientes" => 1,
+        "VehiculosComercializacion" => 2,
+        "Vehiculos" when action == "Presentar" => 2,
+        "Cotizaciones" or "VehiculosSeparacion" or "SolicitudesFinanciamiento" => 3,
+        "Facturas" => 4,
+        "VehiculosVenta" when action == "Cerrar" => 4,
+        "VehiculosVenta" when action == "Exito" => 5,
+        _ when controller.StartsWith("VehiculosExpediente") => 5,
+        _ => 0
+    };
+    var steps = new[] { ("Clientes", "Cliente"), ("VehiculosComercializacion", "Vehículo"), ("VehiculosSeparacion", "Acuerdo"), ("Facturas", "Venta"), ("VehiculosExpediente", "Entrega") };
+}
+@if (stage > 0)
+{
+    <nav class="sales-journey d-print-none" aria-label="Etapas del proceso de venta">
+        <a asp-controller="VehiculosVenta" asp-action="Index" class="sales-journey-guide"><i class="ri-route-line" aria-hidden="true"></i> Guía de venta</a>
+        <ol>
+            @for (var i = 0; i < steps.Length; i++)
+            {
+                <li><a href="@Url.Action("Index", steps[i].Item1)" class="@(stage == i + 1 ? "is-current" : "")" aria-current="@(stage == i + 1 ? "step" : null)"><span class="sales-step-number">@(i + 1)</span>@steps[i].Item2</a></li>
+            }
+        </ol>
+    </nav>
+}

@@ -1,0 +1,68 @@
+@model Facturapro.Models.ViewModels.VehiculoContratoViewModel
+@{
+    ViewData["Title"] = "Contrato de Compra-Venta";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-contract-line me-2"></i>Contrato de Compra-Venta</h2>
+                <p class="text-muted">Genera el contrato legal de compra-venta con cláusulas completas.</p>
+            </div>
+            <div class="col-auto"><a asp-controller="Vehiculos" asp-action="Details" asp-route-id="@Model.VehiculoId" class="btn btn-link">--  Volver al vehículo</a></div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <form asp-action="ContratoCompraventa" method="post">
+            <input type="hidden" asp-for="VehiculoId" />
+            <input type="hidden" asp-for="ClienteId" />
+            <input type="hidden" asp-for="Observaciones" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Comprador</h3></div>
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">@Model.ClienteNombre</dd>
+                                <dt class="col-sm-4">RNC/Cédula</dt><dd class="col-sm-8">@Model.ClienteRncCedula</dd>
+                                <dt class="col-sm-4">Dirección</dt><dd class="col-sm-8">@Model.ClienteDireccion</dd>
+                                <dt class="col-sm-4">Teléfono</dt><dd class="col-sm-8">@Model.ClienteTelefono</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Vehículo</h3></div>
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-4">Vehículo</dt><dd class="col-sm-8">@Model.VehiculoResumen</dd>
+                                <dt class="col-sm-4">VIN</dt><dd class="col-sm-8"><code>@Model.VIN</code></dd>
+                                <dt class="col-sm-4">Placa</dt><dd class="col-sm-8">@Model.Placa</dd>
+                                <dt class="col-sm-4">Año</dt><dd class="col-sm-8">@Model.Anio</dd>
+                            </dl>
+                            <div class="mt-3">
+                                <label class="form-label">Precio de venta (RD$)</label>
+                                <input asp-for="PrecioVenta" type="number" step="0.01" class="form-control" required />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-5">
+                <div class="card-body d-flex gap-2">
+                    <button class="btn btn-primary"><i class="ri-file-word-line"></i> Generar Contrato Word</button>
+                    <button class="btn btn-success" name="formato" value="pdf"><i class="ri-file-pdf-line"></i> Generar Contrato PDF</button>
+                    <a asp-action="Historial" class="btn btn-link ms-auto">Ver historial</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

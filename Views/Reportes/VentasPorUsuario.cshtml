@@ -1,0 +1,132 @@
+@model List<Facturapro.Models.ViewModels.Reportes.ReportePorUsuarioViewModel>
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Ventas por Usuario";
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-user-line me-1"></i>
+                Ventas por Usuario
+            </h4>
+            <p class="text-muted mb-0">Desglose de ventas por vendedor y método de pago</p>
+        </div>
+        <a href="@Url.Action("DescargarVentasPorUsuarioPDF", new { usuarioId = Context.Request.Query["usuarioId"], desde = Context.Request.Query["desde"], hasta = Context.Request.Query["hasta"] })" class="btn btn-soft-danger">
+            <i class="ri-file-pdf-line me-1"></i> Descargar PDF
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Usuario</label>
+                <select name="usuarioId" class="form-select" asp-items="ViewBag.Usuarios">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Desde</label>
+                <input type="date" name="desde" class="form-control" value="@(Context.Request.Query["desde"])" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="hasta" class="form-control" value="@(Context.Request.Query["hasta"])" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ri-filter-3-line me-1"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- KPIs -->
+@{
+    var totalFacturas = Model.Sum(m => m.CantidadFacturas);
+    var totalVentas = Model.Sum(m => m.TotalVentas);
+}
+<div class="row mt-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Usuarios</h6>
+                <h3 class="text-primary">@Model.Count</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Facturas</h6>
+                <h3 class="text-success">@totalFacturas.ToString("N0")</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Ventas</h6>
+                <h3 class="text-info">@totalVentas.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla -->
+<div class="card mt-3">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Usuario</th>
+                        <th class="text-center">Facturas</th>
+                        <th class="text-end">Ventas</th>
+                        <th class="text-end">Efectivo</th>
+                        <th class="text-end">Tarjeta</th>
+                        <th class="text-end">Transferencia</th>
+                        <th class="text-end">Cheque</th>
+                        <th class="text-end">Crédito</th>
+                        <th class="text-end">Promedio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@item.NombreUsuario</td>
+                            <td class="text-center">@item.CantidadFacturas</td>
+                            <td class="text-end fw-bold">@item.TotalVentas.ToString("C2", cultura)</td>
+                            <td class="text-end">@item.TotalEfectivo.ToString("C2", cultura)</td>
+                            <td class="text-end">@item.TotalTarjeta.ToString("C2", cultura)</td>
+                            <td class="text-end">@item.TotalTransferencia.ToString("C2", cultura)</td>
+                            <td class="text-end">@item.TotalCheque.ToString("C2", cultura)</td>
+                            <td class="text-end">@item.TotalCredito.ToString("C2", cultura)</td>
+                            <td class="text-end">@item.PromedioFactura.ToString("C2", cultura)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td>TOTALES</td>
+                        <td class="text-center">@totalFacturas.ToString("N0")</td>
+                        <td class="text-end">@totalVentas.ToString("C2", cultura)</td>
+                        <td class="text-end">@Model.Sum(m => m.TotalEfectivo).ToString("C2", cultura)</td>
+                        <td class="text-end">@Model.Sum(m => m.TotalTarjeta).ToString("C2", cultura)</td>
+                        <td class="text-end">@Model.Sum(m => m.TotalTransferencia).ToString("C2", cultura)</td>
+                        <td class="text-end">@Model.Sum(m => m.TotalCheque).ToString("C2", cultura)</td>
+                        <td class="text-end">@Model.Sum(m => m.TotalCredito).ToString("C2", cultura)</td>
+                        <td class="text-end">@(totalFacturas > 0 ? totalVentas / totalFacturas : 0).ToString("C2", cultura)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

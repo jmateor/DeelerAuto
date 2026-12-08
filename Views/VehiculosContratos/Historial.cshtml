@@ -1,0 +1,52 @@
+@model IEnumerable<Facturapro.Models.Entities.VehiculoDocumento>
+@{
+    ViewData["Title"] = "Historial de Contratos";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-file-list-3-line me-2"></i>Historial de Contratos</h2>
+                <p class="text-muted">Documentos legales generados (Actos de Venta, Contratos Compra-Venta).</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover table-centered">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Vehículo</th>
+                            <th>Tipo</th>
+                            <th>Archivo</th>
+                            <th>Tamaño</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model)
+                        {
+                            <tr>
+                                <td>@d.FechaSubida.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@d.Vehiculo?.VIN</td>
+                                <td><span class="badge bg-info">@d.TipoDocumento</span></td>
+                                <td>@d.NombreArchivo</td>
+                                <td>@((d.TamanoBytes / 1024.0).ToString("0.0")) KB</td>
+                                <td>
+                                    <a asp-action="Descargar" asp-route-documentoId="@d.Id" class="btn btn-sm btn-primary"><i class="ri-download-line"></i></a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

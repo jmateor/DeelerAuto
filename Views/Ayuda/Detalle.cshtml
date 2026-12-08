@@ -1,0 +1,155 @@
+@model Facturapro.Models.ViewModels.AyudaTarjetaViewModel
+@{
+    ViewData["Title"] = Model.Titulo;
+    var pasosCount = Model.Pasos.Count;
+    var faqCount = Model.PreguntasFrecuentes.Count;
+}
+
+<div class="ayuda-detalle">
+    <!-- Migas de pan -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index")" class="text-decoration-none">
+                    <i class="ri-customer-service-2-line me-1"></i> Centro de Ayuda
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index", new { categoria = Model.CategoriaSlug })" class="text-decoration-none">
+                    @Model.Categoria
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Titulo</li>
+        </ol>
+    </nav>
+
+    <!-- Header de la tarjeta -->
+    <div class="ayuda-detalle-header">
+        <div class="ayuda-detalle-icon ayuda-icon-@Model.ColorAcento">
+            <i class="@Model.Icono"></i>
+        </div>
+        <div class="flex-grow-1">
+            <span class="ayuda-card-category">@Model.Categoria</span>
+            <h2 class="mb-2 fw-bold">@Model.Titulo</h2>
+            <p class="text-muted mb-3">@Model.DescripcionCorta</p>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="ayuda-tag">
+                    <i class="ri-time-line"></i> @Model.TiempoEstimadoMinutos min
+                </span>
+                <span class="ayuda-tag">
+                    <i class="ri-bar-chart-line"></i> Nivel @Model.Nivel
+                </span>
+                <span class="ayuda-tag">
+                    <i class="ri-list-check-3"></i> @pasosCount pasos
+                </span>
+                @if (faqCount > 0)
+                {
+                    <span class="ayuda-tag">
+                        <i class="ri-question-line"></i> @faqCount preguntas frecuentes
+                    </span>
+                }
+            </div>
+        </div>
+        <a href="@Url.Action(Model.AccionDestino, Model.ControladorDestino)"
+           class="btn btn-@Model.ColorAcento btn-lg ayuda-detalle-cta">
+            <i class="ri-rocket-line me-2"></i> Ir al módulo
+        </a>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <!-- Pasos -->
+        <div class="col-lg-8">
+            <div class="ayuda-section">
+                <h4 class="ayuda-section-title">
+                    <i class="ri-route-line me-2"></i> Paso a paso
+                </h4>
+
+                <ol class="ayuda-timeline">
+                    @foreach (var paso in Model.Pasos)
+                    {
+                        <li class="ayuda-timeline-item">
+                            <div class="ayuda-timeline-marker ayuda-marker-@Model.ColorAcento">
+                                @paso.Numero
+                            </div>
+                            <div class="ayuda-timeline-content">
+                                <h5 class="ayuda-timeline-title">@paso.Titulo</h5>
+                                <p class="ayuda-timeline-desc">@paso.Descripcion</p>
+                                @if (!string.IsNullOrWhiteSpace(paso.Tip))
+                                {
+                                    <div class="ayuda-tip">
+                                        <i class="ri-lightbulb-flash-line"></i>
+                                        <div>
+                                            <strong>Tip:</strong> @paso.Tip
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ol>
+            </div>
+        </div>
+
+        <!-- Sidebar: FAQ + Tips -->
+        <div class="col-lg-4">
+            @if (Model.PreguntasFrecuentes.Any())
+            {
+                <div class="ayuda-section ayuda-section-sidebar">
+                    <h4 class="ayuda-section-title">
+                        <i class="ri-question-answer-line me-2"></i> Preguntas frecuentes
+                    </h4>
+
+                    <div class="ayuda-faq">
+                        @foreach (var faq in Model.PreguntasFrecuentes)
+                        {
+                            <details class="ayuda-faq-item">
+                                <summary class="ayuda-faq-q">
+                                    <i class="ri-question-line me-2"></i>
+                                    <span>@faq.Pregunta</span>
+                                    <i class="ri-arrow-down-s-line ayuda-faq-arrow"></i>
+                                </summary>
+                                <div class="ayuda-faq-a">@faq.Respuesta</div>
+                            </details>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (Model.Etiquetas.Any())
+            {
+                <div class="ayuda-section ayuda-section-sidebar">
+                    <h4 class="ayuda-section-title">
+                        <i class="ri-price-tag-3-line me-2"></i> Etiquetas
+                    </h4>
+                    <div class="ayuda-tags">
+                        @foreach (var tag in Model.Etiquetas)
+                        {
+                            <span class="ayuda-tag-mini">@tag</span>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Call to action lateral -->
+            <div class="ayuda-section ayuda-cta-card ayuda-cta-@Model.ColorAcento">
+                <i class="ri-rocket-2-line ayuda-cta-icon"></i>
+                <h5 class="fw-bold">¿Listo para probarlo?</h5>
+                <p class="small mb-3 opacity-75">Accede directamente al módulo y sigue el flujo en tiempo real.</p>
+                <a href="@Url.Action(Model.AccionDestino, Model.ControladorDestino)"
+                   class="btn btn-@Model.ColorAcento btn-sm w-100 fw-semibold">
+                    <i class="ri-external-link-line me-1"></i> Abrir @Model.ModuloDestino
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navegación inferior -->
+    <div class="d-flex justify-content-between align-items-center mt-5 pt-4 border-top">
+        <a href="@Url.Action("Index")" class="btn btn-soft-secondary">
+            <i class="ri-arrow-left-line me-1"></i> Volver al Centro de Ayuda
+        </a>
+        <a href="@Url.Action("Index", new { categoria = Model.CategoriaSlug })" class="btn btn-soft-@Model.ColorAcento">
+            Ver más guías de @Model.Categoria <i class="ri-arrow-right-line ms-1"></i>
+        </a>
+    </div>
+</div>

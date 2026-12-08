@@ -1,0 +1,177 @@
+@model List<Facturapro.Models.Entities.VehiculoGarantia>
+@{
+    ViewData["Title"] = "Garantías & Servicio Post-Venta";
+    var totalVigentes = (int)(ViewBag.TotalVigentes ?? 0);
+    var totalEnReclamo = (int)(ViewBag.TotalEnReclamo ?? 0);
+    var totalVencidas = (int)(ViewBag.TotalVencidas ?? 0);
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="mb-0 fw-bold text-dark">
+                <i class="ri-shield-check-fill text-primary me-2 fs-24"></i>
+                Garantías & Servicio Post-Venta
+            </h3>
+            <p class="text-muted mb-0 small">Emisión de pólizas notariales, control de vigencia y órdenes de reparación de taller.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Reclamos" class="btn btn-outline-warning">
+                <i class="ri-tools-line me-1"></i> Órdenes de Taller / Reclamos
+            </a>
+            <a asp-action="Emitir" class="btn btn-primary fw-semibold">
+                <i class="ri-add-circle-line me-1"></i> Emitir Certificado de Garantía
+            </a>
+        </div>
+    </div>
+
+    <!-- Tablero Bento Métricas -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-4">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-light">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted fs-12 fw-semibold">PÓLIZAS VIGENTES</span>
+                        <h3 class="mb-0 fw-bold text-success mt-1">@totalVigentes</h3>
+                    </div>
+                    <div class="avatar-sm bg-soft-success rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background-color: rgba(40, 167, 69, 0.15);">
+                        <i class="ri-shield-check-line text-success fs-22"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-light">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted fs-12 fw-semibold">EN TALLER / RECLAMO</span>
+                        <h3 class="mb-0 fw-bold text-warning mt-1">@totalEnReclamo</h3>
+                    </div>
+                    <div class="avatar-sm bg-soft-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background-color: rgba(255, 193, 7, 0.15);">
+                        <i class="ri-tools-fill text-warning fs-22"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-light">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted fs-12 fw-semibold">GARANTÍAS VENCIDAS</span>
+                        <h3 class="mb-0 fw-bold text-muted mt-1">@totalVencidas</h3>
+                    </div>
+                    <div class="avatar-sm bg-soft-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background-color: rgba(108, 117, 125, 0.15);">
+                        <i class="ri-time-line text-secondary fs-22"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros de Estado -->
+    <div class="card border-0 shadow-sm rounded-3 mb-3">
+        <div class="card-body p-3">
+            <div class="d-flex gap-2 flex-wrap">
+                <a asp-action="Index" class="btn btn-sm @(string.IsNullOrEmpty(ViewBag.Estado as string) ? "btn-dark" : "btn-light")">Todas</a>
+                <a asp-action="Index" asp-route-estado="Vigente" class="btn btn-sm @(ViewBag.Estado as string == "Vigente" ? "btn-success" : "btn-light")">Vigentes</a>
+                <a asp-action="Index" asp-route-estado="EnReclamo" class="btn btn-sm @(ViewBag.Estado as string == "EnReclamo" ? "btn-warning" : "btn-light")">En Reclamo / Taller</a>
+                <a asp-action="Index" asp-route-estado="Vencida" class="btn btn-sm @(ViewBag.Estado as string == "Vencida" ? "btn-secondary" : "btn-light")">Vencidas</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Garantías -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-centered mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">No. Certificado</th>
+                            <th>Vehículo</th>
+                            <th>Beneficiario</th>
+                            <th>Cobertura</th>
+                            <th>Plazo / Límite</th>
+                            <th>Vencimiento</th>
+                            <th>Estado</th>
+                            <th class="text-end pe-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            @foreach (var g in Model)
+                            {
+                                var vencida = g.FechaVencimiento < DateTime.Today;
+                                <tr>
+                                    <td class="ps-3">
+                                        <a asp-action="Certificado" asp-route-id="@g.Id" class="fw-bold text-primary">
+                                            @g.NumeroCertificado
+                                        </a>
+                                        <small class="d-block text-muted">@g.FechaInicio.ToString("dd/MM/yyyy")</small>
+                                    </td>
+                                    <td>
+                                        <strong>@g.Vehiculo?.Marca?.Nombre @g.Vehiculo?.Modelo?.Nombre @g.Vehiculo?.Anio</strong>
+                                        <small class="d-block text-muted">VIN: <code>@g.Vehiculo?.VIN</code></small>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold text-dark">@g.Cliente?.Nombre</span>
+                                        <small class="d-block text-muted">Tel: @(g.Cliente?.Telefono ?? "—")</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-soft-info text-info border border-info px-2 py-1">
+                                            <i class="ri-shield-line me-1"></i> @g.TipoCobertura
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark">@g.MesesGarantia meses</span>
+                                        <small class="d-block text-muted">o @g.KilometrajeLimite.ToString("N0") km</small>
+                                    </td>
+                                    <td>
+                                        <span class="@(vencida ? "text-danger fw-bold" : "text-muted")">
+                                            @g.FechaVencimiento.ToString("dd/MM/yyyy")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (g.Estado == "Vigente" && !vencida)
+                                        {
+                                            <span class="badge bg-success">Vigente</span>
+                                        }
+                                        else if (g.Estado == "EnReclamo")
+                                        {
+                                            <span class="badge bg-warning text-dark">En Taller (@g.Reclamos.Count)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Vencida</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <div class="btn-group">
+                                            <a asp-action="Certificado" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary" title="Ver / Imprimir Certificado">
+                                                <i class="ri-file-shield-2-line me-1"></i> Certificado
+                                            </a>
+                                            <a asp-action="Reclamos" asp-route-garantiaId="@g.Id" class="btn btn-sm btn-outline-warning" title="Historial de Reclamos">
+                                                <i class="ri-tools-line"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="ri-shield-cross-line fs-36 d-block text-secondary opacity-50 mb-2"></i>
+                                    No se encontraron pólizas de garantía registradas.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

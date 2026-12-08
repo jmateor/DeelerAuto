@@ -1,0 +1,61 @@
+@model Facturapro.Models.Entities.Marca
+@{ ViewData["Title"] = "Detalles de Marca"; }
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col"><h2 class="page-title">@Model.Nombre</h2></div>
+            <div class="col-auto"><a asp-action="Index" class="btn btn-link">--  Volver</a></div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Información</h3></div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Nombre)</dt>
+                            <dd class="col-sm-8">@Model.Nombre</dd>
+                            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.PaisOrigen)</dt>
+                            <dd class="col-sm-8">@Model.PaisOrigen</dd>
+                            <dt class="col-sm-4">Modelos</dt>
+                            <dd class="col-sm-8"><span class="badge bg-info">@Model.Modelos.Count</span></dd>
+                            <dt class="col-sm-4">Vehículos</dt>
+                            <dd class="col-sm-8"><span class="badge bg-secondary">@Model.Vehiculos.Count</span></dd>
+                            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Activo)</dt>
+                            <dd class="col-sm-8">@(Model.Activo ? "Sí" : "No")</dd>
+                        </dl>
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning"><i class="ri-edit-line"></i> Editar</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Modelos</h3></div>
+                    <div class="card-body">
+                        @if (Model.Modelos.Any())
+                        {
+                            <ul class="list-group">
+                                @foreach (var m in Model.Modelos.OrderBy(x => x.Nombre))
+                                {
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>@m.Nombre</span>
+                                        <span class="badge bg-secondary">@(m.AnioInicio)-@(m.AnioFin?.ToString() ?? "actual")</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted">Sin modelos registrados.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

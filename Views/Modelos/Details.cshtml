@@ -1,0 +1,18 @@
+@model Facturapro.Models.Entities.Modelo
+@{ ViewData["Title"] = "Detalles Modelo"; }
+<div class="page-header"><div class="container-xl"><h2 class="page-title">@Model.Nombre</h2></div></div>
+<div class="page-body">
+    <div class="container-xl">
+        <div class="card"><div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Marca</dt><dd class="col-sm-9">@Model.Marca?.Nombre</dd>
+                <dt class="col-sm-3">Modelo</dt><dd class="col-sm-9">@Model.Nombre</dd>
+                <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9">@Model.CategoriaVehiculo?.Nombre</dd>
+                <dt class="col-sm-3">Años</dt><dd class="col-sm-9">@(Model.AnioInicio)-@(Model.AnioFin?.ToString() ?? "actual")</dd>
+                <dt class="col-sm-3">Activo</dt><dd class="col-sm-9">@(Model.Activo ? "Sí" : "No")</dd>
+            </dl>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning"><i class="ri-edit-line"></i> Editar</a>
+            <a asp-action="Index" class="btn btn-link">--  Volver</a>
+        </div></div>
+    </div>
+</div>

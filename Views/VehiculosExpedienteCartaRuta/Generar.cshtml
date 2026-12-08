@@ -1,0 +1,323 @@
+@model Facturapro.Models.ViewModels.VehiculoCartaRutaViewModel
+@{
+    ViewData["Title"] = "Nueva Carta de Ruta";
+    var checklist = ViewData["KycChecklist"] as Facturapro.Models.ViewModels.KycChecklistViewModel;
+    var kycBloqueante = checklist != null && !checklist.EsValido;
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-route-line me-2 text-warning"></i>Nueva Carta de Ruta</h2>
+                <p class="text-muted">Documento de autorización de traslado y circulación de vehículo entre localidades.</p>
+            </div>
+            <div class="col-auto">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line me-1"></i> Volver al listado
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <form asp-action="Generar" method="post" id="formGenerar">
+            <input type="hidden" name="forzarKyc" value="true" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div id="kycChecklistWrapper">
+                @if (checklist != null)
+                {
+                    <div class="row">
+                        <div class="col-12">
+                            @await Html.PartialAsync("~/Views/Clientes/_KycChecklist.cshtml", checklist)
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="row">
+                <!-- CONDUCTOR / CLIENTE -->
+                <div class="col-lg-5">
+                    <div class="card mb-3 shadow-sm border-0">
+                        <div class="card-header bg-light"><h3 class="card-title text-primary"><i class="ri-user-3-line me-1"></i> 1. Conductor / Responsable</h3></div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">Conductor / Cliente Responsable <span class="text-danger">*</span></label>
+                                    <select asp-for="ClienteId" id="ClienteId" class="form-select" required>
+                                        <option value="">-- Seleccione un Cliente / Conductor --</option>
+                                        @foreach (var c in Model.Clientes)
+                                        {
+                                            <option value="@c.Id" selected="@(Model.ClienteId == c.Id ? "selected" : null)">
+                                                @c.Nombre @(!string.IsNullOrEmpty(c.RNC) ? $"[RNC: {c.RNC}]" : (!string.IsNullOrEmpty(c.NIF) ? $"[Cédula: {c.NIF}]" : ""))
+                                            </option>
+                                        }
+                                    </select>
+                                    <small class="text-muted">Se cargarán los vehículos vinculados al cliente o disponibles en patio.</small>
+                                </div>
+
+                                <div class="col-12">
+                                    <div id="clienteAvisoVehiculos"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">Fecha de Emisión</label>
+                                    <input asp-for="Fecha" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VEHÍCULO -->
+                <div class="col-lg-7">
+                    <div class="card mb-3 shadow-sm border-0">
+                        <div class="card-header bg-light"><h3 class="card-title text-success"><i class="ri-car-line me-1"></i> 2. Vehículo y Ubicación</h3></div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Vehículo Autorizado <span class="text-danger">*</span></label>
+                                <select asp-for="VehiculoId" id="VehiculoId" class="form-select" required>
+                                    <option value="">-- Seleccione un Vehículo --</option>
+                                    @foreach (var v in Model.Vehiculos)
+                                    {
+                                        var desc = $"{v.Marca?.Nombre} {v.Modelo?.Nombre} {v.Anio}".Trim();
+                                        var vin = v.NumeroChasis ?? v.VIN ?? "S/N";
+                                        var placa = string.IsNullOrWhiteSpace(v.Placa) ? "En Trámite" : v.Placa;
+                                        var col = v.Color?.Nombre ?? "N/A";
+                                        var alm = v.Almacen != null ? $"{v.Almacen.Nombre} (Fila: {v.Fila ?? "-"}, Pos: {v.Posicion ?? "-"})" : "Patio Central";
+                                        <option value="@v.Id"
+                                                selected="@(Model.VehiculoId == v.Id ? "selected" : null)"
+                                                data-descripcion="@desc"
+                                                data-vin="@vin"
+                                                data-placa="@placa"
+                                                data-color="@col"
+                                                data-anio="@v.Anio"
+                                                data-almacen="@alm"
+                                                data-estado="@v.Estado">
+                                            🚘 @desc | VIN: @vin | Placa: @placa [@v.Estado]
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Ficha de Datos del Vehículo Seleccionado -->
+                            <div id="vehiculoDetalleCard" class="p-3 mb-3 bg-light rounded border @(Model.VehiculoId <= 0 ? "d-none" : "")">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <h5 class="mb-0 text-primary" id="vCardTitulo"><i class="ri-car-fill me-1"></i> Datos del Vehículo</h5>
+                                    <span class="badge bg-secondary" id="vCardEstado">Disponible</span>
+                                </div>
+                                <div class="row g-2 small">
+                                    <div class="col-sm-6"><strong>VIN / Chasis:</strong> <code id="vCardVin">-</code></div>
+                                    <div class="col-sm-6"><strong>Placa:</strong> <span id="vCardPlaca">-</span></div>
+                                    <div class="col-sm-6"><strong>Año / Color:</strong> <span id="vCardAnioColor">-</span></div>
+                                    <div class="col-sm-6"><strong>Almacén / Parqueo:</strong> <span id="vCardAlmacen" class="text-info fw-semibold">-</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ITINERARIO Y RUTA -->
+            <div class="card mb-3 shadow-sm border-0">
+                <div class="card-header bg-light"><h3 class="card-title text-info"><i class="ri-map-pin-line me-1"></i> 3. Datos del Itinerario y Trayecto</h3></div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Descripción de la Ruta <span class="text-danger">*</span></label>
+                            <textarea asp-for="RutaDescripcion" class="form-control" rows="2" required
+                                      placeholder="Ej: Santo Domingo → Santiago, vía Autopista Duarte"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Paradas Autorizadas</label>
+                            <textarea asp-for="Paradas" class="form-control" rows="2"
+                                      placeholder="Una por línea. Ej: Bonao, La Vega, Santiago"></textarea>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Km Salida (Odómetro)</label>
+                            <input asp-for="KmSalida" type="number" class="form-control" placeholder="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Km Llegada Estimada</label>
+                            <input asp-for="KmLlegada" type="number" class="form-control" placeholder="0" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Notas Especiales</label>
+                            <input asp-for="Nota" class="form-control" placeholder="Observaciones adicionales para la carta de ruta" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-5 shadow-sm border-0">
+                <div class="card-body d-flex flex-wrap gap-3 align-items-center">
+                    <button class="btn btn-warning btn-lg px-4 shadow-sm" id="btnGenerarDoc">
+                        <i class="ri-file-word-line me-1"></i> Generar Carta de Ruta (.docx)
+                    </button>
+                    @if (kycBloqueante)
+                    {
+                        <span class="text-warning small align-self-center" id="lblKycBloqueante">
+                            <i class="ri-information-line me-1"></i>Se generará el documento con los datos disponibles. Puede completar los recaudos KYC luego en el expediente del cliente.
+                        </span>
+                    }
+                    <a asp-action="Index" class="btn btn-link text-muted ms-auto">Cancelar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/css/clientes-kyc.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const clienteSelect = document.getElementById('ClienteId');
+            const vehiculoSelect = document.getElementById('VehiculoId');
+            const avisoBox = document.getElementById('clienteAvisoVehiculos');
+            const vDetalleCard = document.getElementById('vehiculoDetalleCard');
+            const vCardTitulo = document.getElementById('vCardTitulo');
+            const vCardEstado = document.getElementById('vCardEstado');
+            const vCardVin = document.getElementById('vCardVin');
+            const vCardPlaca = document.getElementById('vCardPlaca');
+            const vCardAnioColor = document.getElementById('vCardAnioColor');
+            const vCardAlmacen = document.getElementById('vCardAlmacen');
+
+            function actualizarFichaVehiculo(opt) {
+                if (!opt || !opt.value) {
+                    if (vDetalleCard) vDetalleCard.classList.add('d-none');
+                    return;
+                }
+                const desc = opt.dataset.descripcion || 'Vehículo';
+                const vin = opt.dataset.vin || '-';
+                const placa = opt.dataset.placa || 'En Trámite';
+                const color = opt.dataset.color || '-';
+                const anio = opt.dataset.anio || '-';
+                const almacen = opt.dataset.almacen || 'Patio Central';
+                const estado = opt.dataset.estado || 'Disponible';
+
+                if (vCardTitulo) vCardTitulo.innerHTML = `<i class="ri-car-fill me-1"></i> ${desc}`;
+                if (vCardEstado) vCardEstado.textContent = estado;
+                if (vCardVin) vCardVin.textContent = vin;
+                if (vCardPlaca) vCardPlaca.textContent = placa;
+                if (vCardAnioColor) vCardAnioColor.textContent = `${anio} / ${color}`;
+                if (vCardAlmacen) vCardAlmacen.textContent = almacen;
+                if (vDetalleCard) vDetalleCard.classList.remove('d-none');
+            }
+
+            async function onClienteChange() {
+                const clienteId = clienteSelect.value;
+                if (!clienteId) {
+                    avisoBox.innerHTML = '';
+                    return;
+                }
+
+                avisoBox.innerHTML = `<div class="text-muted small py-1"><i class="ri-loader-4-line ri-spin me-1"></i> Verificando vehículos asociados al cliente...</div>`;
+
+                try {
+                    const resp = await fetch(`/Clientes/ObtenerVehiculosPorCliente?clienteId=${clienteId}`);
+                    if (!resp.ok) return;
+                    const data = await resp.json();
+
+                    if (data.tieneVehiculos) {
+                        avisoBox.innerHTML = `
+                            <div class="alert alert-success d-flex align-items-center py-2 px-3 mb-2 shadow-sm">
+                                <i class="ri-checkbox-circle-fill fs-18 text-success me-2"></i>
+                                <div class="small fw-semibold">${data.mensaje}</div>
+                            </div>`;
+                    } else {
+                        avisoBox.innerHTML = `
+                            <div class="alert alert-warning d-flex align-items-center py-2 px-3 mb-2 shadow-sm">
+                                <i class="ri-alert-fill fs-18 text-warning me-2"></i>
+                                <div class="small"><strong>Aviso:</strong> ${data.mensaje}</div>
+                            </div>`;
+                    }
+
+                    if (data.vehiculos && data.vehiculos.length > 0) {
+                        const vehiculoActualId = vehiculoSelect.value;
+                        vehiculoSelect.innerHTML = '<option value="">-- Seleccione un Vehículo --</option>';
+
+                        data.vehiculos.forEach(v => {
+                            const opt = document.createElement('option');
+                            opt.value = v.id;
+                            opt.dataset.descripcion = v.descripcion;
+                            opt.dataset.vin = v.vin;
+                            opt.dataset.placa = v.placa;
+                            opt.dataset.color = v.color;
+                            opt.dataset.anio = v.anio;
+                            opt.dataset.precio = v.precioVenta;
+                            opt.dataset.almacen = v.almacen;
+                            opt.dataset.estado = v.estado;
+
+                            const icon = v.esCompraCliente ? '🚘 [Comprado]' : '🚗 [Inventario]';
+                            opt.textContent = `${icon} ${v.descripcion} | VIN: ${v.vin} | Placa: ${v.placa} [${v.estado}]`;
+                            vehiculoSelect.appendChild(opt);
+                        });
+
+                        if (data.tieneVehiculos && data.vehiculos.length === 1) {
+                            vehiculoSelect.value = data.vehiculos[0].id;
+                        } else if (vehiculoActualId && Array.from(vehiculoSelect.options).some(o => o.value == vehiculoActualId)) {
+                            vehiculoSelect.value = vehiculoActualId;
+                        } else if (data.vehiculos && data.vehiculos.length > 0 && (!vehiculoSelect.value || vehiculoSelect.value === '')) {
+                            vehiculoSelect.selectedIndex = 1;
+                        }
+
+                        const selectedOpt = vehiculoSelect.options[vehiculoSelect.selectedIndex];
+                        actualizarFichaVehiculo(selectedOpt);
+                    }
+
+                    await recargarChecklist();
+                } catch (err) {
+                    console.error('Error al cargar vehículos:', err);
+                    avisoBox.innerHTML = '';
+                }
+            }
+
+            async function recargarChecklist() {
+                const clienteId = clienteSelect.value;
+                const vehiculoId = vehiculoSelect.value;
+                if (!clienteId || !vehiculoId) return;
+
+                try {
+                    const resp = await fetch(`/Clientes/ObtenerChecklistHtml?clienteId=${clienteId}&vehiculoId=${vehiculoId}&tipoDocumento=CartaRuta`);
+                    if (!resp.ok) return;
+                    const html = await resp.text();
+                    const wrapper = document.getElementById('kycChecklistWrapper');
+                    if (wrapper) wrapper.innerHTML = html;
+
+                    const btn = document.getElementById('btnGenerarDoc');
+                    if (btn) {
+                        btn.disabled = false;
+                        const nuevoCard = document.getElementById('kycChecklistCard');
+                        const bloqueante = nuevoCard && nuevoCard.classList.contains('border-danger');
+                        const lblBloq = document.getElementById('lblKycBloqueante');
+                        if (lblBloq) lblBloq.style.display = bloqueante ? 'inline' : 'none';
+                    }
+                } catch (err) {
+                    console.error('Error recargando KYC:', err);
+                }
+            }
+
+            if (clienteSelect) clienteSelect.addEventListener('change', onClienteChange);
+            if (vehiculoSelect) {
+                vehiculoSelect.addEventListener('change', function () {
+                    const opt = vehiculoSelect.options[vehiculoSelect.selectedIndex];
+                    actualizarFichaVehiculo(opt);
+                    recargarChecklist();
+                });
+            }
+
+            if (clienteSelect && clienteSelect.value && (!vehiculoSelect || !vehiculoSelect.value)) {
+                onClienteChange();
+            } else if (vehiculoSelect && vehiculoSelect.value) {
+                const opt = vehiculoSelect.options[vehiculoSelect.selectedIndex];
+                actualizarFichaVehiculo(opt);
+            }
+        })();
+    </script>
+}

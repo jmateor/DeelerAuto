@@ -1,0 +1,165 @@
+@model Facturapro.Models.ViewModels.FinancieraIndexViewModel
+@{
+    ViewData["Title"] = "Financieras";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var totalPaginas = (int)Math.Ceiling((double)Model.Total / Model.TamanoPagina);
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">
+                    <i class="ri-bank-line me-2"></i>Financieras
+                </h2>
+                <p class="text-muted">Catálogo de instituciones financieras con las que se gestionan solicitudes de financiamiento vehicular.</p>
+            </div>
+            <div class="col-auto">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="@Url.Action("Create", "Financieras")" class="btn btn-primary">
+                        <i class="ri-add-line"></i> Nueva Financiera
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <form method="get" class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">Búsqueda</label>
+                        <input type="text" name="busqueda" value="@Model.Busqueda" class="form-control"
+                               placeholder="Nombre, RNC o persona de contacto" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Estado</label>
+                        <select name="soloActivas" class="form-select">
+                            <option value="true" selected="@(Model.SoloActivas == true)">Solo activas</option>
+                            <option value="false" selected="@(Model.SoloActivas == false)">Todas (incluir inactivas)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100" type="submit">
+                            <i class="ri-search-line"></i> Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">@Model.Total financiera(s)</h3>
+                <div class="text-muted small">
+                    Página @Model.Pagina de @(totalPaginas == 0 ? 1 : totalPaginas)
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>RNC</th>
+                            <th>Contacto</th>
+                            <th>Email</th>
+                            <th class="text-center">Solicitudes</th>
+                            <th class="text-center">Activa</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Financieras.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <i class="ri-bank-line fs-1 d-block mb-2 opacity-50"></i>
+                                    No hay financieras registradas.
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a href="@Url.Action("Create", "Financieras")" class="d-block mt-2">Crear la primera</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var f in Model.Financieras)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@f.Nombre</div>
+                                        @if (!string.IsNullOrEmpty(f.Telefono))
+                                        {
+                                            <div class="text-muted small">@f.Telefono</div>
+                                        }
+                                    </td>
+                                    <td>@(f.RNC ?? "—")</td>
+                                    <td>@(f.Contacto ?? "—")</td>
+                                    <td>@(f.EmailContacto ?? f.Email ?? "—")</td>
+                                    <td class="text-center">
+                                        <a href="@Url.Action("Index", "SolicitudesFinanciamiento", new { financieraId = f.Id })"
+                                           class="badge bg-info-lt text-decoration-none">
+                                            @f.TotalSolicitudes
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (f.Activo)
+                                        {
+                                            <span class="badge bg-success">Activa</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Inactiva</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a href="@Url.Action("Edit", "Financieras", new { id = f.Id })"
+                                               class="btn btn-sm btn-outline-primary" title="Editar">
+                                                <i class="ri-edit-line"></i>
+                                            </a>
+                                            if (f.Activo)
+                                            {
+                                                <form method="post" action="@Url.Action("Delete", "Financieras", new { id = f.Id })"
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('¿Desactivar @f.Nombre? Las solicitudes existentes se conservan.');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Desactivar">
+                                                        <i class="ri-close-line"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (totalPaginas > 1)
+            {
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">@Model.Total resultados</div>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            @for (int p = 1; p <= totalPaginas; p++)
+                            {
+                                <li class="page-item @(p == Model.Pagina ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", "Financieras", new { busqueda = Model.Busqueda, soloActivas = Model.SoloActivas, pagina = p })">@p</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            }
+        </div>
+    </div>
+</div>

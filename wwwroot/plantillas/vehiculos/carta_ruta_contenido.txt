@@ -1,0 +1,51 @@
+CARTA DE RUTA — {{Vehiculo_Marca}} {{Vehiculo_Modelo}} {{Vehiculo_Anio}}
+
+En la ciudad de {{Sucursal_Ciudad}}, República Dominicana, a los {{Fecha}}; por medio de la presente {{Empresa_Nombre}} (RNC {{Empresa_RNC}}), en su calidad de propietario del vehículo descrito, AUTORIZA al portador del mismo a realizar el traslado que se detalla a continuación:
+
+DATOS DEL VEHÍCULO
+Marca / Modelo / Año: {{Vehiculo_Marca}} {{Vehiculo_Modelo}} {{Vehiculo_Anio}}
+VIN: {{Vehiculo_VIN}}
+Placa: {{Vehiculo_Placa}}
+Color: {{Vehiculo_Color}}
+Motor No.: {{Vehiculo_Motor}}
+Chasis No.: {{Vehiculo_Chasis}}
+
+CONDUCTOR / RESPONSABLE
+{{Cliente_Nombre}}
+Cédula/RNC: {{Cliente_RNC}}
+Licencia No.: {{Licencia_Numero}} — Categoría: {{Licencia_Categoria}} — Vigente: {{Licencia_Vigente}}
+Teléfono: {{Cliente_Telefono}}
+Domicilio: {{Cliente_Direccion}}
+
+DESCRIPCIÓN DE LA RUTA
+{{Ruta_Descripcion}}
+
+PARADAS AUTORIZADAS
+{{Paradas}}
+
+KILOMETRAJE
+Salida: {{Km_Salida}} km
+Llegada estimada: {{Km_Llegada}} km
+Total: {{Km_Total}} km
+
+PRIMERO: {{NOTA_LEGAL:Cláusula de responsabilidad. El transportista/conductor declara que realiza el traslado del vehículo descrito bajo su exclusiva responsabilidad, exonerando a {{Empresa_Nombre}} de cualquier daño o siniestro ocurrido durante el trayecto, salvo que se demuestre dolo o culpa atribuible al propietario.}}
+
+SEGUNDO: {{NOTA_LEGAL:Cláusula de seguro. El responsable del traslado declara que el vehículo cuenta con la póliza de seguros vigente (cuando aplique) que cubre los riesgos propios del transporte, y exonera a {{Empresa_Nombre}} de responsabilidad por daños no cubiertos o fuera del período de cobertura.}}
+
+TERCERO: {{NOTA_LEGAL:Cláusula de inspección. Las partes reconocen el estado del vehículo al momento de la salida y se comprometen a verificar el mismo a la entrega, dejando constancia de cualquier novedad. La inspección inicial y final se documenta mediante inspección visual y, cuando proceda, mediante registro fotográfico.}}
+
+CUARTO: {{NOTA_LEGAL:Cláusula de jurisdicción. Para todo litigio derivado del presente documento, las partes se someten a la jurisdicción de los tribunales competentes de {{Sucursal_Ciudad}}, República Dominicana, renunciando expresamente a cualquier otro fuero que pudiera corresponderles.}}
+
+QUINTO: {{NOTA_LEGAL:Cláusula de fuerza mayor. Ninguna de las partes será responsable por incumplimiento derivado de caso fortuito o fuerza mayor, incluyendo pero no limitado a: fenómenos naturales, disturbios civiles, disposiciones gubernamentales, o cierres de vías.}}
+
+SEXTO: La presente Carta de Ruta es personal e intransferible. Cualquier cambio de conductor, ruta o paradas requiere autorización escrita y firmada por {{Empresa_Nombre}} antes de iniciar el traslado.
+
+Emitida en {{Sucursal_Ciudad}}, República Dominicana, a los {{Fecha}}.
+
+
+______________________________          ______________________________
+{{Vendedor_Nombre}}                      {{Cliente_Nombre}}
+Por {{Empresa_Nombre}}                   CONDUCTOR / RESPONSABLE
+RNC {{Empresa_RNC}}                      Cédula/RNC {{Cliente_RNC}}
+
+{{NOTA_MODELO}}

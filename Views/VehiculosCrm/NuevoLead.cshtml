@@ -1,0 +1,176 @@
+@model Facturapro.Models.Entities.LeadVehiculo
+@{
+    ViewData["Title"] = "Nuevo Prospecto (Lead)";
+    var vehiculos = ViewBag.Vehiculos as List<Facturapro.Models.Entities.Vehiculo> ?? new();
+    var vendedores = ViewBag.Vendedores as List<Facturapro.Models.ApplicationUser> ?? new();
+}
+
+<div class="page-header d-print-none mb-3">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-action="Index">CRM Automotriz</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Nuevo Prospecto</li>
+                    </ol>
+                </nav>
+                <h2 class="page-title text-primary">
+                    <i class="ri-user-add-line me-2"></i>Registrar Nuevo Prospecto Comercial (Lead)
+                </h2>
+            </div>
+            <div class="col-auto">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line me-1"></i> Volver al Pipeline
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <form asp-action="NuevoLead" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Datos Personales y Contacto -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-user-line me-2 text-primary"></i>Datos del Contacto</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required">Nombres</label>
+                                <input type="text" asp-for="Nombre" class="form-control" placeholder="Ej: Carlos Manuel" required />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Apellidos</label>
+                                <input type="text" asp-for="Apellido" class="form-control" placeholder="Ej: Tavárez Gómez" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Teléfono / WhatsApp</label>
+                                <input type="text" asp-for="Telefono" class="form-control" placeholder="809-555-0188" required />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Correo Electrónico</label>
+                                <input type="email" asp-for="Email" class="form-control" placeholder="prospecto@email.com" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Cédula o RNC (Opcional)</label>
+                                <input type="text" asp-for="RncCedula" class="form-control" placeholder="001-0000000-0" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Canal de Origen</label>
+                                <select asp-for="CanalOrigen" class="form-select" required>
+                                    @foreach (var c in Facturapro.Models.Entities.CanalesOrigenLead.Catalogo)
+                                    {
+                                        <option value="@c.Key" selected="@(c.Key == Model.CanalOrigen)">@c.Value.Nombre</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interés Vehicular y Presupuesto -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-car-line me-2 text-primary"></i>Interés Vehicular y Presupuesto</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Vehículo de Interés en Inventario</label>
+                                <select asp-for="VehiculoInteresId" class="form-select select2">
+                                    <option value="">-- Seleccionar vehículo del inventario (opcional) --</option>
+                                    @foreach (var v in vehiculos)
+                                    {
+                                        <option value="@v.Id" selected="@(v.Id == Model.VehiculoInteresId)">
+                                            @v.Marca?.Nombre @v.Modelo?.Nombre @v.Anio &mdash; VIN: @v.VIN &bull; RD$ @((v.PrecioVentaPublico ?? 0m).ToString("N2"))
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Marca Buscada (Genérica)</label>
+                                <input type="text" asp-for="MarcaInteres" class="form-control" placeholder="Ej: Hyundai" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Modelo Buscado</label>
+                                <input type="text" asp-for="ModeloInteres" class="form-control" placeholder="Ej: Santa Fe" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Presupuesto Máximo (RD$)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" min="0" asp-for="PresupuestoMaximo" class="form-control font-monospace" placeholder="0.00" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Notas y Requisitos Especiales</label>
+                                <textarea asp-for="Notas" class="form-control" rows="3" placeholder="Color preferido, opciones de financiamiento, si tiene trade-in, etc."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Asignación Comercial y Próxima Acción -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="card-title mb-0 text-white"><i class="ri-user-follow-line me-2"></i>Asignación y Plan de Acción</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label required">Asesor Comercial Asignado</label>
+                            <select asp-for="VendedorAsignadoId" class="form-select" required>
+                                @foreach (var v in vendedores)
+                                {
+                                    <option value="@v.Id" selected="@(v.Id == Model.VendedorAsignadoId)">@v.NombreCompleto</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label required">Etapa Inicial del Embudo</label>
+                            <select asp-for="EtapaPipeline" class="form-select" required>
+                                @foreach (var e in Facturapro.Models.Entities.EtapasPipelineLead.Catalogo)
+                                {
+                                    <option value="@e.Key" selected="@(e.Key == Model.EtapaPipeline)">@e.Value.Nombre</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Próxima Acción</label>
+                            <input type="date" asp-for="ProximaAccionFecha" class="form-control" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Detalle de Próxima Acción</label>
+                            <input type="text" asp-for="ProximaAccionDetalle" class="form-control" placeholder="Llamar para confirmar visita..." />
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold">
+                                <i class="ri-save-line me-2"></i> Registrar en el Pipeline
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

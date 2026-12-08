@@ -1,0 +1,215 @@
+/* ============================================================================
+ * Módulo Clientes + KYC — Estilos específicos
+ * ============================================================================ */
+
+.kyc-card {
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    transition: all 0.2s ease;
+}
+.kyc-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    transform: translateY(-1px);
+}
+
+.kyc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.kyc-status.kyc-completo {
+    background: rgba(25, 135, 84, 0.1);
+    color: #198754;
+}
+
+.kyc-status.kyc-parcial {
+    background: rgba(255, 193, 7, 0.15);
+    color: #b48908;
+}
+
+.kyc-status.kyc-incompleto {
+    background: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+}
+
+.kyc-status.kyc-riesgo {
+    background: rgba(220, 53, 69, 0.12);
+    color: #dc3545;
+    animation: pulse-riesgo 2s ease-in-out infinite;
+}
+
+@keyframes pulse-riesgo {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.kyc-progress {
+    height: 6px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+.kyc-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #198754 0%, #20c997 100%);
+    transition: width 0.3s ease;
+}
+
+.kyc-progress-bar.warning {
+    background: linear-gradient(90deg, #ffc107 0%, #fd7e14 100%);
+}
+
+.kyc-progress-bar.danger {
+    background: linear-gradient(90deg, #dc3545 0%, #c82333 100%);
+}
+
+.kyc-section-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 2px solid #dee2e6;
+    padding: 0.75rem 1rem;
+    border-radius: 8px 8px 0 0;
+    margin-bottom: 1rem;
+}
+
+.kyc-documento-card {
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background: #fff;
+    transition: all 0.15s ease;
+}
+
+.kyc-documento-card:hover {
+    border-color: #0d6efd;
+    background: #f8f9ff;
+}
+
+.kyc-documento-card.vencido {
+    border-color: #dc3545;
+    background: rgba(220, 53, 69, 0.04);
+}
+
+.kyc-documento-card.por-vencer {
+    border-color: #ffc107;
+    background: rgba(255, 193, 7, 0.04);
+}
+
+.kyc-timeline {
+    list-style: none;
+    padding: 0;
+    position: relative;
+}
+
+.kyc-timeline::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.kyc-timeline-item {
+    position: relative;
+    padding-left: 50px;
+    margin-bottom: 1.5rem;
+}
+
+.kyc-timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #0d6efd;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #0d6efd;
+}
+
+.kyc-timeline-item.evento-alta::before { background: #198754; box-shadow: 0 0 0 2px #198754; }
+.kyc-timeline-item.evento-modificacion::before { background: #0dcaf0; box-shadow: 0 0 0 2px #0dcaf0; }
+.kyc-timeline-item.evento-documento::before { background: #6f42c1; box-shadow: 0 0 0 2px #6f42c1; }
+.kyc-timeline-item.evento-riesgo::before { background: #dc3545; box-shadow: 0 0 0 2px #dc3545; }
+.kyc-timeline-item.evento-venta::before { background: #fd7e14; box-shadow: 0 0 0 2px #fd7e14; }
+
+#ocrCameraVideo {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    border-radius: 8px;
+    background: #000;
+}
+
+#ocrCameraCanvas {
+    display: none;
+}
+
+.ocr-progress {
+    margin-top: 1rem;
+}
+
+.ocr-progress-bar {
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.ocr-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0d6efd 0%, #6610f2 100%);
+    width: 0;
+    transition: width 0.3s ease;
+}
+
+.kyc-licencia-fields input {
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.05em;
+}
+
+.kyc-risc-badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.kyc-risc-badge.bajo { background: #d1e7dd; color: #0a3622; }
+.kyc-risc-badge.medio { background: #fff3cd; color: #664d03; }
+.kyc-risc-badge.alto { background: #f8d7da; color: #58151c; }
+.kyc-risc-badge.critico { background: #212529; color: #fff; }
+
+.kyc-alerta-licencia {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+    border: 1px solid #ffe69c;
+    border-left: 4px solid #ffc107;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0;
+    font-size: 0.875rem;
+}
+
+.kyc-alerta-licencia i {
+    color: #b48908;
+    margin-right: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .kyc-timeline::before { left: 12px; }
+    .kyc-timeline-item { padding-left: 36px; }
+    .kyc-timeline-item::before { left: 6px; }
+}

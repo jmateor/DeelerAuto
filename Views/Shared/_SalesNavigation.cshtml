@@ -1,0 +1,53 @@
+@{
+    var controller = ViewContext.RouteData.Values["Controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["Action"]?.ToString();
+    var canFinance = User.IsInRole("Admin") || User.IsInRole("Gerente");
+}
+<li class="side-nav-item">
+    <a asp-controller="Home" asp-action="Index" class="side-nav-link @(controller == "Home" ? "active" : "")"><i class="ri-home-4-line" aria-hidden="true"></i><span>Inicio y resumen</span></a>
+</li>
+<li class="side-nav-item sales-start-item">
+    <a asp-controller="VehiculosVenta" asp-action="Index" class="side-nav-link sales-start-link @(controller == "VehiculosVenta" && action == "Index" ? "active" : "")"><i class="ri-add-circle-line" aria-hidden="true"></i><span>Nueva venta · paso a paso</span></a>
+</li>
+<li class="side-nav-title">INVENTARIO Y RECEPCIÓN</li>
+<li class="side-nav-item"><a asp-controller="Vehiculos" asp-action="Index" class="side-nav-link @(controller == "Vehiculos" && action != "Recibir" && action != "Ingresos" ? "active" : "")"><i class="ri-car-line" aria-hidden="true"></i><span>Mis vehículos · fotos y estados</span></a></li>
+<li class="side-nav-item"><a asp-controller="Vehiculos" asp-action="Ingresos" class="side-nav-link @(controller == "Vehiculos" && (action == "Recibir" || action == "Ingresos") ? "active" : "")"><i class="ri-add-circle-line" aria-hidden="true"></i><span>Ingresar un vehículo</span></a></li>
+<li class="side-nav-item"><a asp-controller="VehiculosCustodia" asp-action="Index" class="side-nav-link @(controller == "VehiculosCustodia" ? "active" : "")"><i class="ri-bank-line" aria-hidden="true"></i><span>Custodia de financieras</span></a></li>
+<li class="side-nav-title">PROCESO DE VENTA</li>
+<li class="side-nav-item">
+    <a asp-controller="Clientes" asp-action="Index" class="side-nav-link @(controller == "Clientes" ? "active" : "")"><i class="ri-user-3-line" aria-hidden="true"></i><span>1. Cliente y expediente</span></a>
+</li>
+<li class="side-nav-item">
+    <a asp-controller="VehiculosComercializacion" asp-action="Index" class="side-nav-link @(controller == "VehiculosComercializacion" ? "active" : "")"><i class="ri-car-line" aria-hidden="true"></i><span>2. Elegir y mostrar vehículo</span></a>
+</li>
+<li class="side-nav-item">
+    <a data-bs-toggle="collapse" href="#sidebarAcuerdoVenta" aria-expanded="false" aria-controls="sidebarAcuerdoVenta" class="side-nav-link"><i class="ri-hand-coin-line" aria-hidden="true"></i><span>3. Acordar la compra</span><span class="menu-arrow"></span></a>
+    <div class="collapse" id="sidebarAcuerdoVenta">
+        <ul class="side-nav-second-level">
+            <li><a asp-controller="Cotizaciones" asp-action="Index" class="@(controller == "Cotizaciones" ? "active" : "")">Cotizaciones</a></li>
+            <li><a asp-controller="VehiculosSeparacion" asp-action="Index" class="@(controller == "VehiculosSeparacion" ? "active" : "")">Reservas y anticipos</a></li>
+            @if (canFinance)
+            {
+                <li><a asp-controller="SolicitudesFinanciamiento" asp-action="PreEvaluacion" class="@(controller == "SolicitudesFinanciamiento" ? "active" : "")">Evaluar financiamiento</a></li>
+            }
+        </ul>
+    </div>
+</li>
+<li class="side-nav-item">
+    <a asp-controller="Facturas" asp-action="Index" class="side-nav-link @(controller == "Facturas" || (controller == "VehiculosVenta" && action == "Cerrar") ? "active" : "")"><i class="ri-bill-line" aria-hidden="true"></i><span>4. Ventas y facturas</span></a>
+</li>
+<li class="side-nav-item">
+    <a asp-controller="VehiculosExpediente" asp-action="Index" class="side-nav-link @(controller?.StartsWith("VehiculosExpediente") == true || (controller == "VehiculosVenta" && action == "Exito") ? "active" : "")"><i class="ri-file-list-3-line" aria-hidden="true"></i><span>5. Documentos y entrega</span></a>
+</li>
+<li class="side-nav-title">SEGUIMIENTO Y POSVENTA</li>
+@foreach (var item in new[] {
+    ("VehiculosCrm", "Prospectos y pruebas de manejo", "ri-user-star-line"),
+    ("VehiculosGarantia", "Garantías y reclamaciones", "ri-shield-check-line"),
+    ("VehiculosGestoria", "Traspasos y trámites", "ri-government-line"),
+    ("VentasLeaderboard", "Metas del equipo", "ri-bar-chart-line"),
+    ("VehiculosSindicacion", "Publicación y precios de mercado", "ri-radar-line") })
+{
+    <li class="side-nav-item"><a href="@Url.Action("Index", item.Item1)" class="side-nav-link @(controller == item.Item1 ? "active" : "")"><i class="@item.Item3" aria-hidden="true"></i><span>@item.Item2</span></a></li>
+}
+<li class="side-nav-title">OPERACIÓN Y ADMINISTRACIÓN</li>
+<li class="side-nav-item"><a asp-controller="POS" asp-action="Index" class="side-nav-link @(controller == "POS" ? "active" : "")"><i class="ri-shopping-cart-2-line" aria-hidden="true"></i><span>Venta de repuestos · POS</span></a></li>

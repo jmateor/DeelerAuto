@@ -1,0 +1,71 @@
+@model Facturapro.Models.ViewModels.FlujoEfectivoViewModel
+
+@{
+    ViewData["Title"] = $"Flujo de Efectivo {Model.Periodo}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var neto = Model.FlujoOperativo + Model.FlujoInversion + Model.FlujoFinanciamiento;
+}
+
+<div class="page-header-title">
+    <h4 class="page-page-title">
+        <i class="ri-exchange-dollar-line me-1"></i>
+        Flujo de Efectivo — @Model.Periodo
+    </h4>
+    <p class="text-muted">Método indirecto: utilidad neta + ajustes + variación de capital de trabajo.</p>
+</div>
+
+<a asp-action="Index" class="btn btn-light btn-sm mb-3">
+    <i class="ri-arrow-left-line"></i> Volver
+</a>
+
+<div class="row g-3">
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 bg-soft-success">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Utilidad Neta</p>
+                <h3 class="mb-0 text-success-emphasis">@Model.UtilidadNeta.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 bg-soft-primary">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Flujo Operativo</p>
+                <h3 class="mb-0 text-primary-emphasis">@Model.FlujoOperativo.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 bg-soft-warning">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Flujo Inversión</p>
+                <h3 class="mb-0 text-warning-emphasis">@Model.FlujoInversion.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card border-0 bg-soft-info">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Flujo Financiamiento</p>
+                <h3 class="mb-0 text-info-emphasis">@Model.FlujoFinanciamiento.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-body">
+        <h5 class="card-title">
+            <i class="ri-bank-card-line"></i> Variación neta de caja
+        </h5>
+        <p class="mb-1">Operativo + Inversión + Financiamiento = <strong>@neto.ToString("C2", cultura)</strong></p>
+        <p class="text-muted small mb-0">Verificación: variación real de Caja/Banco en el período = <strong>@Model.VariacionCaja.ToString("C2", cultura)</strong></p>
+        @if (Math.Abs(neto - Model.VariacionCaja) > 0.01m)
+        {
+            <div class="alert alert-warning mt-3 mb-0">
+                <i class="ri-error-warning-line me-1"></i>
+                Diferencia: RD$ @((neto - Model.VariacionCaja).ToString("N2", cultura)) — puede indicar asientos manuales sin clasificar.
+            </div>
+        }
+    </div>
+</div>

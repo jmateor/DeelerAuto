@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Vehículo sin fotografía</title>
+  <desc id="desc">Imagen temporal para un vehículo que todavía no tiene fotografías.</desc>
+  <rect width="1200" height="675" fill="#eef2f7"/>
+  <path d="M312 405h576l-54-126c-13-31-43-51-77-51H443c-34 0-64 20-77 51l-54 126Z" fill="#94a3b8"/>
+  <rect x="252" y="392" width="696" height="132" rx="42" fill="#64748b"/>
+  <circle cx="390" cy="524" r="62" fill="#334155"/>
+  <circle cx="810" cy="524" r="62" fill="#334155"/>
+  <circle cx="390" cy="524" r="28" fill="#cbd5e1"/>
+  <circle cx="810" cy="524" r="28" fill="#cbd5e1"/>
+  <path d="M423 278h354l34 98H389l34-98Z" fill="#dbeafe"/>
+  <text x="600" y="610" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" fill="#475569">Fotografía no disponible</text>
+</svg>

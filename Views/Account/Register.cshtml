@@ -1,0 +1,90 @@
+@model Facturapro.Controllers.RegisterViewModel
+@{
+    ViewData["Title"] = "Registro";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>Registro - AutoDealer Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="AutoDealer Pro" />
+    <link rel="shortcut icon" href="~/velonic/images/favicon.ico">
+    <link href="~/velonic/css/app.min.css" rel="stylesheet" />
+    <link href="~/velonic/css/icons.min.css" rel="stylesheet" />
+    <link href="~/css/custom-velonic.css" rel="stylesheet" />
+</head>
+<body class="authentication-bg">
+    <div class="account-pages pt-2 pt-sm-5 pb-4 pb-sm-5 px-3">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-xxl-5 col-lg-6">
+                    <div class="card">
+                        <div class="card-header bg-primary text-center text-white py-4">
+                            <h2 class="text-white text-uppercase fw-bold mb-0">
+                                <i class="ri-car-line me-1"></i> AutoDealer Pro
+                            </h2>
+                            <p class="text-white-50 mb-0 mt-1 small">Crear cuenta nueva</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <form asp-action="Register" method="post">
+                                @Html.AntiForgeryToken()
+                                <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="Nombre" class="form-label">Nombre</label>
+                                        <input asp-for="Nombre" class="form-control" />
+                                        <span asp-validation-for="Nombre" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="Apellido" class="form-label">Apellido</label>
+                                        <input asp-for="Apellido" class="form-control" />
+                                        <span asp-validation-for="Apellido" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12">
+                                        <label asp-for="Email" class="form-label">Correo electrónico</label>
+                                        <input asp-for="Email" class="form-control" type="email" />
+                                        <span asp-validation-for="Email" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="Password" class="form-label">Contraseña</label>
+                                        <input asp-for="Password" class="form-control" type="password" />
+                                        <span asp-validation-for="Password" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="ConfirmPassword" class="form-label">Confirmar</label>
+                                        <input asp-for="ConfirmPassword" class="form-control" type="password" />
+                                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12">
+                                        <button class="btn btn-primary w-100" type="submit">
+                                            <i class="ri-user-add-line me-1"></i> Registrarme
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <div class="text-center mt-3">
+                                <a href="@Url.Action("Login", "Account")" class="text-muted small">
+                                    <i class="ri-arrow-left-line me-1"></i>¿Ya tienes cuenta? Inicia sesión
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center text-muted small mt-3">
+                        é @DateTime.Now.Year AutoDealer Pro
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/velonic/js/vendor.min.js"></script>
+    <script src="~/velonic/js/app.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

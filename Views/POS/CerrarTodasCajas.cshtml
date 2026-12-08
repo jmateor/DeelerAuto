@@ -1,0 +1,93 @@
+
+    Layout = null;
+    ViewData["Title"] = "Cerrar Todas las Cajas";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AUTODEALER PRO</title>
+    <link href="~/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/lib/remixicon/remixicon.css" rel="stylesheet" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <i class="ri-lock-2-line" style="font-size: 3rem; color: #dc3545;"></i>
+                            <h4 class="mt-3">Cerrar Todas las Cajas</h4>
+                            <p class="text-muted">Esta acción cerrará todas las sesiones de caja activas</p>
+                        </div>
+
+                        <form id="formCerrarTodas">
+                            @Html.AntiForgeryToken()
+                            <div class="alert alert-warning d-none" id="alertaConfirmacion">
+                                <i class="ri-alert-line me-2"></i>
+                                <span id="mensajeAlerta"></span>
+                            </div>
+
+                            <div class="d-grid gap-2 mb-3">
+                                <button type="button" class="btn btn-danger" onclick="cerrarTodasCajas()">
+                                    <i class="ri-check-double-line me-2"></i> Confirmar Cierre
+                                </button>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-soft-secondary" onclick="location.href='@Url.Action("Index", "POS")'">
+                                    <i class="ri-arrow-left-line me-2"></i> Volver al POS
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function cerrarTodasCajas() {
+            const token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                url: '@Url.Action("CerrarTodasCajas", "POS")',
+                method: 'GET',
+                headers: {
+                    'RequestVerificationToken': token
+                },
+                success: function(data) {
+                    if (data.success) {
+                        alert(data.message);
+                        window.location.href = '@Url.Action("Index", "POS")';
+                    } else {
+                        $('#mensajeAlerta').text(data.message);
+                        $('#alertaConfirmacion').removeClass('d-none');
+                    }
+                },
+                error: function() {
+                    alert('Error al cerrar cajas');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

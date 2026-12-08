@@ -1,0 +1,132 @@
+@model List<Facturapro.Models.ViewModels.Reportes.ReportePorProductoViewModel>
+
+@{
+    ViewData["Title"] = "Ventas por Producto";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-box-3-line me-1"></i>
+                Ventas por Producto
+            </h4>
+            <p class="text-muted mb-0">Análisis de productos más vendidos y stock actual</p>
+        </div>
+        <a href="@Url.Action("DescargarVentasPorProductoPDF", new { productoId = Context.Request.Query["productoId"], categoriaId = Context.Request.Query["categoriaId"], desde = Context.Request.Query["desde"], hasta = Context.Request.Query["hasta"] })" class="btn btn-soft-danger">
+            <i class="ri-file-pdf-line me-1"></i> Descargar PDF
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Categoría</label>
+                <select name="categoriaId" class="form-select" asp-items="ViewBag.Categorias">
+                    <option value="">Todas</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Producto</label>
+                <select name="productoId" class="form-select" asp-items="ViewBag.Productos">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Desde</label>
+                <input type="date" name="desde" class="form-control" value="@(Context.Request.Query["desde"])" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="hasta" class="form-control" value="@(Context.Request.Query["hasta"])" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ri-filter-3-line me-1"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- KPIs -->
+@{
+    var totalCantidad = Model.Sum(m => m.CantidadVendida);
+    var totalVentas = Model.Sum(m => m.TotalVentas);
+}
+<div class="row mt-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Productos Vendidos</h6>
+                <h3 class="text-primary">@Model.Count</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Cantidad Total</h6>
+                <h3 class="text-success">@totalCantidad.ToString("N2")</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Ventas</h6>
+                <h3 class="text-info">@totalVentas.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla -->
+<div class="card mt-3">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Producto</th>
+                        <th>Código</th>
+                        <th class="text-end">Cantidad</th>
+                        <th class="text-end">Ventas</th>
+                        <th class="text-end">ITBIS</th>
+                        <th class="text-center">Facturas</th>
+                        <th class="text-end">Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var stockClass = item.StockActual <= 10 ? "text-danger fw-bold" : "";
+                        <tr>
+                            <td class="fw-bold">@item.Nombre</td>
+                            <td>@(item.Codigo ?? "—")</td>
+                            <td class="text-end">@item.CantidadVendida.ToString("N2")</td>
+                            <td class="text-end fw-bold">@item.TotalVentas.ToString("C2", cultura)</td>
+                            <td class="text-end">@item.TotalITBIS.ToString("C2", cultura)</td>
+                            <td class="text-center">@item.CantidadFacturas</td>
+                            <td class="text-end @stockClass">@item.StockActual.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td colspan="2">TOTALES</td>
+                        <td class="text-end">@totalCantidad.ToString("N2")</td>
+                        <td class="text-end">@totalVentas.ToString("C2", cultura)</td>
+                        <td class="text-end">@Model.Sum(m => m.TotalITBIS).ToString("C2", cultura)</td>
+                        <td class="text-center">—</td>
+                        <td class="text-end">—</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

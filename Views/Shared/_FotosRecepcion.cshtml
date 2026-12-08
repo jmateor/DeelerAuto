@@ -1,0 +1,20 @@
+@model Facturapro.Models.ViewModels.FotosRecepcionViewModel
+<section class="card mb-3">
+    <div class="card-header"><h3 class="card-title mb-0">Fotos de las condiciones de recepción</h3></div>
+    <div class="card-body">
+        <p>Documenta cómo llega el vehículo: exterior, interior y motor. Las siete fotos son obligatorias y quedarán en su expediente.</p>
+        <p class="small text-muted">JPG, PNG o WEBP. Máximo 5 MB por foto. Incluye daños visibles y el kilometraje en la foto del tablero.</p>
+        <div class="row g-3">
+            @foreach (var foto in Model.Archivos())
+            {
+                var campo = ViewData.TemplateInfo.GetFullHtmlFieldName(foto.Campo);
+                var inputId = campo.Replace('.', '_');
+                <div class="col-md-6">
+                    <label for="@inputId" class="form-label">@foto.Descripcion.Replace("Recepción · ", "") <span class="text-danger">*</span></label>
+                    <input id="@inputId" name="@campo" type="file" class="form-control foto-recepcion" accept=".jpg,.jpeg,.png,.webp" required aria-describedby="@(inputId)_error" />
+                    <span id="@(inputId)_error" class="text-danger small">@Html.ValidationMessage(foto.Campo)</span>
+                </div>
+            }
+        </div>
+    </div>
+</section>

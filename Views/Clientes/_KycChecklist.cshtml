@@ -1,0 +1,73 @@
+@model Facturapro.Models.ViewModels.KycChecklistViewModel
+@{
+    var tieneFaltantes = (Model.Faltantes?.Any() ?? false);
+    var tieneAdvertencias = (Model.Advertencias?.Any() ?? false);
+    var todoVacio = !tieneFaltantes && !tieneAdvertencias;
+    var headerClass = tieneFaltantes ? "border-warning" : (tieneAdvertencias ? "border-info" : "border-success");
+    var statusClass = tieneFaltantes ? "kyc-parcial" : (tieneAdvertencias ? "kyc-parcial" : "kyc-completo");
+    var statusIcon = tieneFaltantes ? "ri-alert-line" : (tieneAdvertencias ? "ri-information-line" : "ri-check-double-line");
+    var statusText = tieneFaltantes ? "REQUISITOS PENDIENTES" : (tieneAdvertencias ? "CON OBSERVACIONES" : "APROBADO");
+}
+
+<div class="card mb-3 kyc-checklist-card @headerClass" id="kycChecklistCard">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">
+            <i class="ri-shield-user-line me-1"></i>Estado Expediente KYC del Cliente
+        </h3>
+        <span class="kyc-status @statusClass">
+            <i class="@statusIcon"></i> @statusText
+        </span>
+    </div>
+    <div class="card-body">
+        @if (todoVacio)
+        {
+            <p class="text-success mb-0">
+                <i class="ri-checkbox-circle-line me-1"></i>
+                El cliente cumple con todos los requisitos del expediente KYC para este documento.
+            </p>
+        }
+        else
+        {
+            @if (Model.Faltantes?.Any() == true)
+            {
+                <h6 class="text-warning small text-uppercase mb-2">
+                    <i class="ri-error-warning-line me-1"></i>Documentos KYC Sugeridos / Pendientes
+                </h6>
+                <ul class="kyc-checklist-list list-unstyled mb-3">
+                    @foreach (var f in Model.Faltantes)
+                    {
+                        <li class="text-muted small">
+                            <i class="ri-checkbox-blank-circle-line text-warning me-1"></i>@f
+                        </li>
+                    }
+                </ul>
+                <div class="alert alert-light border py-1 px-2 small text-muted mb-0">
+                    <i class="ri-information-line text-primary me-1"></i>Puede generar e imprimir el documento ahora. Complete los recaudos pendientes en el expediente del cliente cuando los reciba.
+                </div>
+            }
+            @if (Model.Advertencias?.Any() == true)
+            {
+                <h6 class="text-info small text-uppercase mb-2 mt-2">
+                    <i class="ri-alert-line me-1"></i>Observaciones
+                </h6>
+                <ul class="kyc-checklist-list list-unstyled mb-0">
+                    @foreach (var a in Model.Advertencias)
+                    {
+                        <li class="text-info small">
+                            <i class="ri-information-fill me-1"></i>@a
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    </div>
+    @if (tieneFaltantes)
+    {
+        <div class="card-footer bg-light py-2">
+            <a href="@Url.Action("Details", "Clientes", new { id = Model.ClienteId, tab = "documentos" })"
+               class="btn btn-sm btn-outline-primary" target="_blank">
+                <i class="ri-folder-upload-line me-1"></i>Ver expediente KYC del cliente
+            </a>
+        </div>
+    }
+</div>

@@ -1,0 +1,81 @@
+@model List<Facturapro.Models.ViewModels.MayorResumenItemViewModel>
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Libro Mayor";
+    var resumen = Model;
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-bar-chart-grouped-line me-1"></i>
+                Libro Mayor
+            </h4>
+            <p class="text-muted mb-0">Resumen de movimientos por cuenta</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Cuenta</th>
+                        <th>Tipo</th>
+                        <th class="text-end">Débito</th>
+                        <th class="text-end">Crédito</th>
+                        <th class="text-end">Saldo</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in resumen)
+                    {
+                        var cuenta = item.Cuenta;
+                        var totalDebito = item.TotalDebito;
+                        var totalCredito = item.TotalCredito;
+                        var movimiento = item.Movimiento;
+                        var saldo = cuenta?.Saldo ?? 0;
+
+                        var tipoBadge = cuenta?.Tipo switch
+                        {
+                            Facturapro.Models.Entities.TipoCuentaContable.Activo => "bg-primary",
+                            Facturapro.Models.Entities.TipoCuentaContable.Pasivo => "bg-danger",
+                            Facturapro.Models.Entities.TipoCuentaContable.Patrimonio => "bg-info",
+                            Facturapro.Models.Entities.TipoCuentaContable.Ingreso => "bg-success",
+                            Facturapro.Models.Entities.TipoCuentaContable.Gasto => "bg-warning text-dark",
+                            _ => "bg-secondary"
+                        };
+                        <tr>
+                            <td><span class="fw-bold">@(cuenta?.Codigo ?? "—")</span></td>
+                            <td>@(cuenta?.Nombre ?? "—")</td>
+                            <td><span class="badge @tipoBadge">@(cuenta?.Tipo.ToString() ?? "—")</span></td>
+                            <td class="text-end">@totalDebito.ToString("C2", cultura)</td>
+                            <td class="text-end">@totalCredito.ToString("C2", cultura)</td>
+                            <td class="text-end fw-bold">@saldo.ToString("C2", cultura)</td>
+                            <td class="text-center">
+                                <a href="@Url.Action("Mayor", new { cuentaId = cuenta?.Id })" class="btn btn-sm btn-soft-primary">
+                                    <i class="ri-eye-line"></i> Detalle
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!resumen.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="ri-inbox-line fs-2 d-block mb-2"></i>
+                                No hay movimientos registrados.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

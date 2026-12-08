@@ -1,0 +1,39 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Reporte por Origen";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <h2 class="page-title"><i class="ri-flow-chart me-2"></i>Reporte por Origen</h2>
+        <p class="text-muted">Distribución de vehículos según su origen (Consignación, Compra Directa, Trade-In...).</p>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row">
+            @foreach (var g in Model)
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4>@(g.Origen ?? "Sin origen")</h4>
+                            <div class="row text-center">
+                                <div class="col">
+                                    <div class="display-6">@g.Cantidad</div>
+                                    <small class="text-muted">Vehículos</small>
+                                </div>
+                                <div class="col">
+                                    <div class="display-6">@(((decimal)g.ValorInventario).ToString("C0", cultura))</div>
+                                    <small class="text-muted">Valor total</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,802 @@
+# AutoDealer Pro
+## Documento Maestro de Arquitectura y Visión del Proyecto
+**Versión:** 1.0
+**Tecnología Base:** .NET 8 + ASP.NET Core MVC + Entity Framework Core + SQL Server
+**Estado:** Diseño Inicial
+
+---
+
+# 1. Visión del Proyecto
+
+## AutoDealer Pro
+
+AutoDealer Pro será una plataforma integral para la administración de dealers de vehículos nuevos, usados, recuperados, consignados e importados.
+
+No será un ERP genérico adaptado a un dealer.
+
+Será un sistema construido desde cero pensando exclusivamente en la operación de un Dealer de Vehículos.
+
+Todo el lenguaje del sistema, procesos, módulos y experiencia de usuario estarán enfocados al negocio automotriz.
+
+El sistema estará compuesto por dos grandes plataformas que compartirán la misma base de datos y la misma lógica de negocio.
+
+- BackOffice Administrativo
+- Portal Web Comercial
+
+En futuras versiones se incorporará:
+
+- Aplicación Móvil
+- API Pública
+- API Privada
+- ChatBot IA
+- Portal para Clientes
+- Portal para Financieras
+
+---
+
+# 2. Objetivos
+
+Desarrollar una plataforma moderna que permita administrar completamente un Dealer de Vehículos desde un único lugar.
+
+Debe permitir:
+
+- Administrar vehículos.
+- Gestionar clientes.
+- Controlar documentación.
+- Facturar.
+- Manejar caja.
+- Administrar cobros.
+- Publicar automáticamente vehículos en la web.
+- Generar contratos automáticamente.
+- Administrar expedientes digitales.
+- Integrarse con DGII.
+- Escalar a un sistema SaaS Multiempresa.
+
+---
+
+# 3. Arquitectura General
+
+```text
+                           AutoDealer Pro
+
+                    Portal Web Comercial
+                              │
+                              │
+                        API REST / SignalR
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        │                     │                     │
+        │               BackOffice ERP             │
+        │                     │                     │
+        └─────────────────────┼─────────────────────┘
+                              │
+                       SQL Server Database
+```
+
+---
+
+# 4. Stack Tecnológico
+
+## Backend
+
+- ASP.NET Core 8
+- C#
+- Entity Framework Core
+- SQL Server
+- ASP.NET Identity
+- AutoMapper
+- FluentValidation
+- Serilog
+- Hangfire
+- SignalR
+- ClosedXML
+- QuestPDF
+- Open XML SDK
+
+---
+
+## Frontend Administrativo
+
+- ASP.NET MVC
+- Razor Views
+- Bootstrap 5
+- TailwindCSS
+- Alpine.js
+- Chart.js
+- DataTables
+
+---
+
+## Portal Web
+
+- ASP.NET Core MVC
+- Bootstrap 5
+- Tailwind CSS
+- SwiperJS
+- LightGallery
+- Lazy Loading
+- SEO
+
+---
+
+# 5. Principios de Arquitectura
+
+El sistema deberá implementar:
+
+- Clean Architecture
+- SOLID
+- Domain Driven Design
+- Repository Pattern
+- Unit Of Work
+- Dependency Injection
+- Service Layer
+- CQRS cuando sea necesario
+- Fluent Validation
+- DTO Pattern
+- AutoMapper
+
+---
+
+# 6. Estructura de la Solución
+
+```text
+AutoDealerPro.sln
+
+src/
+
+AutoDealerPro.Domain
+
+AutoDealerPro.Application
+
+AutoDealerPro.Infrastructure
+
+AutoDealerPro.Persistence
+
+AutoDealerPro.Web
+
+AutoDealerPro.API
+
+tests/
+
+AutoDealerPro.UnitTests
+
+AutoDealerPro.IntegrationTests
+```
+
+---
+
+# 7. Módulos del Sistema
+
+## Dashboard
+
+Centro de control del Dealer.
+
+Debe mostrar:
+
+- Vehículos Disponibles
+- Vehículos Retenidos
+- Vehículos Vendidos
+- Reservas
+- Clientes
+- Ingresos
+- Caja
+- Cuentas por Cobrar
+- Alertas
+- Próximos vehículos a liberar
+- Documentos pendientes
+
+---
+
+# Gestión de Vehículos
+
+Este será el corazón del sistema.
+
+Cada vehículo tendrá un expediente completo.
+
+Información:
+
+- VIN
+- Chasis
+- Motor
+- Placa
+- Marca
+- Modelo
+- Versión
+- Año
+- Color
+- Combustible
+- Transmisión
+- Tracción
+- Kilometraje
+- Condición
+- Estado
+
+---
+
+# Recepción
+
+Registrar:
+
+Fecha
+
+Hora
+
+Financiera
+
+Número expediente
+
+Responsable
+
+Fotografías
+
+Observaciones
+
+---
+
+# Custodia
+
+Controlar:
+
+Fecha ingreso
+
+Tiempo retenido
+
+Fecha liberación
+
+Patio
+
+Fila
+
+Posición
+
+Estado
+
+Observaciones
+
+El sistema deberá calcular automáticamente cuándo el vehículo estará disponible para venta.
+
+---
+
+# Comercialización
+
+Gestionar:
+
+Precio
+
+Promociones
+
+Descuentos
+
+Comisiones
+
+Estado Comercial
+
+Reservas
+
+Negociaciones
+
+Ventas
+
+---
+
+# Clientes
+
+Tipos:
+
+Comprador
+
+Vendedor
+
+Financiera
+
+Notario
+
+Perito
+
+Gestor
+
+Transportista
+
+---
+
+# Expediente Digital
+
+Cada vehículo tendrá un expediente con:
+
+Documentos
+
+Fotografías
+
+Videos
+
+Inspecciones
+
+Pagos
+
+Historial
+
+Observaciones
+
+---
+
+# Gestión Documental
+
+Permitir subir plantillas Word.
+
+Ejemplos:
+
+Acto de Venta
+
+Carta de Saldo
+
+Contrato
+
+Recibo
+
+Cesión
+
+Poder
+
+Entrega
+
+Autorización
+
+El sistema reemplazará automáticamente variables como:
+
+{{Cliente}}
+
+{{Cedula}}
+
+{{Direccion}}
+
+{{Vehiculo}}
+
+{{Marca}}
+
+{{Modelo}}
+
+{{VIN}}
+
+{{Precio}}
+
+{{Fecha}}
+
+{{Vendedor}}
+
+{{Notario}}
+
+Posteriormente permitirá generar:
+
+Word
+
+PDF
+
+Enviar por correo
+
+Enviar WhatsApp
+
+Imprimir
+
+---
+
+# Caja
+
+Control de:
+
+Entradas
+
+Salidas
+
+Arqueos
+
+Movimientos
+
+---
+
+# Bancos
+
+Cuentas bancarias
+
+Depósitos
+
+Transferencias
+
+Conciliaciones
+
+---
+
+# Facturación
+
+Facturación DGII.
+
+Notas de Crédito.
+
+Cotizaciones.
+
+Recibos.
+
+Comprobantes.
+
+---
+
+# Cuentas por Cobrar
+
+Clientes
+
+Cuotas
+
+Abonos
+
+Mora
+
+Estados de cuenta
+
+---
+
+# Reportes
+
+Ventas
+
+Vehículos
+
+Clientes
+
+Comisiones
+
+Ingresos
+
+Caja
+
+Financieras
+
+Cobros
+
+Documentación
+
+---
+
+# Configuración
+
+Usuarios
+
+Roles
+
+Permisos
+
+Sucursales
+
+Marcas
+
+Modelos
+
+Versiones
+
+Colores
+
+Tipos de Vehículos
+
+Impuestos
+
+Empresa
+
+DGII
+
+Correo
+
+WhatsApp
+
+---
+
+# Portal Web
+
+## Objetivo
+
+Mostrar automáticamente los vehículos disponibles para venta.
+
+No utilizar WordPress.
+
+Todo será administrado desde AutoDealer Pro.
+
+---
+
+# Página Principal
+
+Hero
+
+Buscador
+
+Vehículos Destacados
+
+Últimos Ingresos
+
+Promociones
+
+Marcas
+
+Testimonios
+
+Contacto
+
+---
+
+# Catálogo
+
+Filtros por:
+
+Marca
+
+Modelo
+
+Precio
+
+Año
+
+Combustible
+
+Color
+
+Transmisión
+
+Kilometraje
+
+---
+
+# Detalle del Vehículo
+
+Galería HD
+
+Video
+
+Video 360
+
+Ficha Técnica
+
+Precio
+
+Solicitar Información
+
+WhatsApp
+
+Vehículos Similares
+
+Calculadora Financiera
+
+---
+
+# Contacto
+
+Formulario
+
+Mapa
+
+Redes Sociales
+
+---
+
+# Integración
+
+Cuando un vehículo cambie a Disponible.
+
+Debe publicarse automáticamente.
+
+Cuando sea vendido.
+
+Debe desaparecer automáticamente.
+
+---
+
+# Seguridad
+
+ASP.NET Identity
+
+Roles
+
+Permisos
+
+Auditoría
+
+Bitácora
+
+Logs
+
+2FA
+
+Recuperación de contraseña
+
+---
+
+# Inteligencia Artificial
+
+Generar:
+
+Descripción automática
+
+Publicaciones para Facebook
+
+Instagram
+
+WhatsApp
+
+Responder consultas
+
+OCR para documentos
+
+OCR para matrículas
+
+OCR para cédulas
+
+Chatbot
+
+---
+
+# API
+
+Endpoints para:
+
+Vehículos
+
+Clientes
+
+Ventas
+
+Marcas
+
+Modelos
+
+Reservas
+
+Dashboard
+
+Reportes
+
+---
+
+# Diseño UX/UI
+
+Inspiración:
+
+Tesla
+
+BMW
+
+Mercedes
+
+Apple
+
+Stripe
+
+HubSpot
+
+Vercel
+
+Linear
+
+Notion
+
+---
+
+# Características Visuales
+
+Modo Oscuro
+
+Modo Claro
+
+Dashboard Ejecutivo
+
+Cards Modernos
+
+Animaciones suaves
+
+Responsive
+
+Breadcrumb
+
+Menú Colapsable
+
+Búsqueda Global
+
+Acciones rápidas
+
+---
+
+# Colores
+
+Azul Oscuro
+
+Azul Eléctrico
+
+Blanco
+
+Gris Claro
+
+Verde
+
+Rojo
+
+---
+
+# Tipografía
+
+Inter
+
+Poppins
+
+---
+
+# Roadmap
+
+## Fase 1
+
+Arquitectura
+
+Autenticación
+
+Usuarios
+
+Roles
+
+Dashboard
+
+Configuración
+
+---
+
+## Fase 2
+
+Vehículos
+
+Recepción
+
+Custodia
+
+Clientes
+
+Documentación
+
+---
+
+## Fase 3
+
+Caja
+
+Facturación
+
+Cobros
+
+Ventas
+
+Reportes
+
+---
+
+## Fase 4
+
+Portal Web
+
+Catálogo
+
+Publicación Automática
+
+SEO
+
+---
+
+## Fase 5
+
+API
+
+Aplicación Móvil
+
+IA
+
+OCR
+
+ChatBot
+
+WhatsApp
+
+---
+
+# Objetivo Final
+
+Construir la plataforma más completa para Dealers de Vehículos de República Dominicana, preparada para evolucionar hacia un producto SaaS multiempresa, con una arquitectura limpia, modular, escalable y mantenible. AutoDealer Pro deberá integrar en un único ecosistema el BackOffice administrativo, el Portal Web comercial, la gestión documental, la facturación electrónica, las finanzas, el CRM y futuras capacidades de inteligencia artificial, ofreciendo una experiencia moderna, intuitiva y centrada completamente en las necesidades reales del negocio automotriz.

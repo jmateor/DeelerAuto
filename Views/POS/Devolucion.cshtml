@@ -1,0 +1,144 @@
+@model Facturapro.Models.Entities.Factura?
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Devolución POS";
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-refund-line me-1"></i>
+                Devolución POS
+            </h4>
+            <p class="text-muted mb-0">Busque una factura pagada para procesar su devolución</p>
+        </div>
+        <a href="@Url.Action("Index")" class="btn btn-soft-secondary">
+            <i class="ri-arrow-left-line me-1"></i> Volver al POS
+        </a>
+    </div>
+</div>
+
+@if (Model == null)
+{
+    <div class="card">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label">Número de Factura</label>
+                    <input type="text" name="id" class="form-control" placeholder="Ingrese el ID de la factura" required />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="ri-search-line me-1"></i> Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label text-muted">Factura</label>
+                    <p class="fw-bold">@Model.NumeroFactura</p>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted">Cliente</label>
+                    <p class="fw-bold">@(Model.Cliente?.Nombre ?? "Consumidor Final")</p>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted">Fecha</label>
+                    <p class="fw-bold">@Model.FechaEmision.ToString("dd/MM/yyyy HH:mm")</p>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted">Total</label>
+                    <p class="fw-bold">@Model.Total.ToString("C2", cultura)</p>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted">Estado</label>
+                    <p><span class="badge bg-success">@Model.Estado</span></p>
+                </div>
+            </div>
+
+            <h5 class="card-title mb-3">Productos a devolver</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th># </th>
+                            <th>Producto</th>
+                            <th class="text-end">Cant</th>
+                            <th class="text-end">Precio</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Lineas != null)
+                        {
+                            @foreach (var linea in Model.Lineas)
+                            {
+                                <tr>
+                                    <td>@linea.NumeroLinea</td>
+                                    <td>@linea.Descripcion</td>
+                                    <td class="text-end">@linea.Cantidad.ToString("N0")</td>
+                                    <td class="text-end">@linea.PrecioUnitario.ToString("C2", cultura)</td>
+                                    <td class="text-end fw-bold">@linea.Subtotal.ToString("C2", cultura)</td>
+                                </tr>
+                            }
+                        }
+                </table>
+            </div>
+
+            <form asp-action="ProcesarDevolucion" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="facturaId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">Motivo de la devolución</label>
+                    <textarea name="motivo" class="form-control" rows="2" placeholder="Indique el motivo de la devolución" required></textarea>
+                </div>
+
+                @* Sub-fase 3: Selector de tipo de devolución fiscal *@
+                @if (!string.IsNullOrEmpty(Model.eNCF) && (Model.EstadoDGII == "Aceptado" || Model.EstadoDGII == "Firmado" || Model.EstadoDGII == "EnProceso" || Model.EstadoDGII == "Enviado"))
+                {
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de devolución</label>
+                        <select name="tipoDevolucionFiscal" class="form-select" id="tipoDevolucionFiscal">
+                            <option value="stock" selected>Solo stock — devuelve al inventario sin afectar la factura fiscal (no crea NC DGII)</option>
+                            <option value="nc">Nota de Crédito fiscal (E34) — crea y firma un e-CF E34 ante la DGII</option>
+                            <option value="anular">Anulación 608 — marca la factura para el formato 608 (anulación fuera de plazo)</option>
+                        </select>
+                    </div>
+
+                    @if (Model.TipoECF == "34")
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Código de modificación DGII</label>
+                            <select name="codigoModificacion" class="form-select">
+                                <option value="1">1 = Anulación de la factura (NC total)</option>
+                                <option value="4" selected>4 = Devolución (con reingreso de mercancía)</option>
+                            </select>
+                        </div>
+                    }
+                }
+
+                <div class="alert alert-warning">
+                    <i class="ri-alert-line me-1"></i>
+                    <strong>Tipo "Solo stock"</strong>: revierte el inventario sin emitir un comprobante fiscal DGII. Use <strong>"Nota de Crédito fiscal"</strong> cuando el cliente exija un e-CF E34 como comprobante de devolución.
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('¿Confirmar devolución de esta factura?');">
+                        <i class="ri-refund-line me-1"></i> Procesar Devolución
+                    </button>
+                    <a href="@Url.Action("Devolucion")" class="btn btn-soft-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+}

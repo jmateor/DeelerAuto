@@ -1,0 +1,710 @@
+@model Facturapro.Models.ViewModels.DashboardVehiculosViewModel
+@{
+    ViewData["Title"] = "Dashboard de Vehículos";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var totalStock = Model.TotalInventario > 0 ? Model.TotalInventario : 1;
+    var pctFresco = Math.Round((decimal)Model.StockFrescoCount / totalStock * 100, 1);
+    var pctAtencion = Math.Round((decimal)Model.StockAtencionCount / totalStock * 100, 1);
+    var pctEstancado = Math.Round((decimal)Model.StockEstancadoCount / totalStock * 100, 1);
+}
+
+<style>
+    /* Estilos Premium para Dashboard de Vehículos */
+    .dashboard-header-bg {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 1rem;
+        color: #fff;
+        padding: 1.75rem 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+    }
+    .dashboard-header-bg::after {
+        content: "";
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 350px;
+        height: 350px;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .kpi-card-pro {
+        border-radius: 1rem;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        background: #ffffff;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        position: relative;
+        overflow: hidden;
+    }
+    .kpi-card-pro:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.08);
+        border-color: #cbd5e1;
+    }
+
+    .kpi-icon-wrapper {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .quick-action-btn {
+        transition: all 0.2s ease;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        padding: 0.65rem 1.15rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+    .quick-action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+    }
+
+    .aging-progress-bar {
+        height: 12px;
+        border-radius: 6px;
+        overflow: hidden;
+        display: flex;
+        background-color: #e2e8f0;
+    }
+
+    .aging-pill-card {
+        border-radius: 0.85rem;
+        padding: 1rem 1.25rem;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+    .aging-pill-card:hover {
+        border-color: #94a3b8;
+        background-color: #f8fafc;
+    }
+
+    .vehicle-showroom-card {
+        border-radius: 1rem;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        transition: all 0.25s ease;
+        background: #fff;
+    }
+    .vehicle-showroom-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        border-color: #3b82f6;
+    }
+    .vehicle-img-container {
+        height: 160px;
+        background-color: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+    }
+    .vehicle-img-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    .vehicle-showroom-card:hover .vehicle-img-container img {
+        transform: scale(1.05);
+    }
+
+    .chart-container-card {
+        border-radius: 1rem;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+</style>
+
+<div class="container-fluid py-3 px-lg-4">
+    
+    <!-- ENCABEZADO EJECUTIVO -->
+    <div class="dashboard-header-bg mb-4">
+        <div class="row align-items-center">
+            <div class="col-lg-7 mb-3 mb-lg-0">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 bg-primary bg-opacity-25 rounded-3 text-primary border border-primary border-opacity-25">
+                        <i class="ri-dashboard-2-fill fs-1 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h2 class="fw-bold mb-0 text-white">Centro de Comando Vehicular</h2>
+                            <span class="badge bg-success bg-opacity-75 text-white px-2 py-1 small"><i class="ri-pulse-line me-1"></i>En Vivo</span>
+                        </div>
+                        <p class="text-slate-300 mb-0 opacity-75 mt-1 small">
+                            Control total de inventario, valorización de patio, rotación, flujo comercial y post-venta.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 text-lg-end">
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <a asp-controller="Vehiculos" asp-action="Recibir" class="btn btn-primary quick-action-btn">
+                        <i class="ri-add-circle-fill"></i> Ingresar Vehículo
+                    </a>
+                    <a asp-controller="VehiculosSeparacion" asp-action="Crear" class="btn btn-warning quick-action-btn text-dark">
+                        <i class="ri-bookmark-fill"></i> Apartar / Reserva
+                    </a>
+                    <a asp-controller="VehiculosComercializacion" asp-action="Index" class="btn btn-outline-light quick-action-btn">
+                        <i class="ri-price-tag-3-fill"></i> Precios
+                    </a>
+                    <a asp-controller="VentasLeaderboard" asp-action="Index" class="btn btn-outline-light quick-action-btn">
+                        <i class="ri-trophy-fill text-warning"></i> Metas
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TARJETAS KPIS PRINCIPALES (6 CARDS) -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Valor de Inventario -->
+        <div class="col-sm-6 col-xl-4">
+            <div class="card kpi-card-pro h-100 p-3">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Valor Total en Patio</span>
+                        <h3 class="fw-bold text-dark mt-1 mb-0">@Model.ValorInventario.ToString("C0", cultura)</h3>
+                        <div class="mt-2 text-muted small">
+                            <span class="badge bg-success-subtle text-success fw-bold px-2 py-1">
+                                <i class="ri-line-chart-line me-1"></i>Margen Proyectado: @Model.MargenProyectado.ToString("C0", cultura)
+                            </span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon-wrapper bg-primary-subtle text-primary">
+                        <i class="ri-money-dollar-box-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Unidades en Inventario Activo -->
+        <div class="col-sm-6 col-xl-4">
+            <div class="card kpi-card-pro h-100 p-3">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Unidades en Stock</span>
+                        <h3 class="fw-bold text-dark mt-1 mb-0">@Model.TotalInventario <span class="fs-6 fw-normal text-muted">vehículos</span></h3>
+                        <div class="mt-2 d-flex flex-wrap gap-1 small">
+                            <span class="badge bg-success-subtle text-success">@Model.Disponibles Disp.</span>
+                            <span class="badge bg-info-subtle text-info">@Model.ListosParaVenta Listos</span>
+                            <span class="badge bg-warning-subtle text-warning">@Model.Reservados Res.</span>
+                            <span class="badge bg-secondary-subtle text-secondary">@Model.Recibidos En Taller</span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon-wrapper bg-success-subtle text-success">
+                        <i class="ri-roadster-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Ventas Formalizadas del Mes -->
+        <div class="col-sm-6 col-xl-4">
+            <div class="card kpi-card-pro h-100 p-3">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Facturación del Mes</span>
+                        <h3 class="fw-bold text-dark mt-1 mb-0">@Model.IngresosDelMes.ToString("C0", cultura)</h3>
+                        <div class="mt-2 text-muted small">
+                            <span class="badge bg-primary-subtle text-primary fw-bold">
+                                <i class="ri-check-double-line me-1"></i>@Model.VendidosDelMes unidades vendidas este mes
+                            </span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon-wrapper bg-indigo-subtle text-indigo" style="background-color: #ede9fe; color: #6366f1;">
+                        <i class="ri-file-list-3-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Inversión y Costo Total -->
+        <div class="col-sm-6 col-xl-4">
+            <div class="card kpi-card-pro h-100 p-3">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Inversión Total en Flota</span>
+                        <h3 class="fw-bold text-dark mt-1 mb-0">@Model.CostoTotalInventario.ToString("C0", cultura)</h3>
+                        <div class="mt-2 text-muted small">
+                            <span class="text-muted">Costo Base Compra + Reacondicionamiento</span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon-wrapper bg-secondary-subtle text-secondary">
+                        <i class="ri-safe-2-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Separaciones & Reservas -->
+        <div class="col-sm-6 col-xl-4">
+            <div class="card kpi-card-pro h-100 p-3">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Reservas / Apartados</span>
+                        <h3 class="fw-bold text-warning mt-1 mb-0">@Model.SeparacionesActivasCount <span class="fs-6 fw-normal text-muted">activas</span></h3>
+                        <div class="mt-2 text-muted small">
+                            <span class="badge bg-warning-subtle text-warning">
+                                <i class="ri-hand-coin-fill me-1"></i>@Model.SeparacionesMontoAbonadoTotal.ToString("C0", cultura) en anticipos
+                            </span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon-wrapper bg-warning-subtle text-warning">
+                        <i class="ri-bookmark-3-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Rotación Promedio en Patio -->
+        <div class="col-sm-6 col-xl-4">
+            <div class="card kpi-card-pro h-100 p-3">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Tiempo Promedio en Patio</span>
+                        <h3 class="fw-bold text-dark mt-1 mb-0">@Model.TiempoPromedioEnPatioDias <span class="fs-6 fw-normal text-muted">días promedio</span></h3>
+                        <div class="mt-2 text-muted small">
+                            @if (Model.TiempoPromedioEnPatioDias <= 45)
+                            {
+                                <span class="badge bg-success-subtle text-success"><i class="ri-checkbox-circle-fill me-1"></i>Rotación Óptima</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning-subtle text-warning"><i class="ri-alert-fill me-1"></i>Rotación Moderada</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="kpi-icon-wrapper bg-info-subtle text-info">
+                        <i class="ri-timer-flash-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEMÁFORO DE ROTACIÓN DE INVENTARIO (SMART AGING) -->
+    <div class="card chart-container-card p-4 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+            <div>
+                <h5 class="fw-bold text-dark mb-0"><i class="ri-traffic-light-fill text-warning me-2"></i>Semáforo de Rotación de Stock (*Smart Aging*)</h5>
+                <p class="text-muted small mb-0">Monitoreo del tiempo de permanencia en patio para acelerar la rotación y evitar costos financieros.</p>
+            </div>
+            <a asp-controller="Vehiculos" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                Ver Todo el Inventario <i class="ri-arrow-right-line ms-1"></i>
+            </a>
+        </div>
+
+        <!-- Barra segmentada -->
+        <div class="aging-progress-bar mb-3">
+            <div style="width: @pctFresco%; background-color: #10b981;" title="Fresco: @Model.StockFrescoCount"></div>
+            <div style="width: @pctAtencion%; background-color: #f59e0b;" title="Atención: @Model.StockAtencionCount"></div>
+            <div style="width: @pctEstancado%; background-color: #ef4444;" title="Estancado: @Model.StockEstancadoCount"></div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Fresco -->
+            <div class="col-md-4">
+                <div class="aging-pill-card border-start border-4 border-success">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-success text-white px-2 py-1 mb-1">🟢 Fresco (&lt; 30 días)</span>
+                            <h4 class="fw-bold text-dark mb-0">@Model.StockFrescoCount <small class="text-muted fs-6">unidades</small></h4>
+                            <small class="text-muted">Valor: @Model.StockFrescoValor.ToString("C0", cultura)</small>
+                        </div>
+                        <span class="fs-4 fw-bold text-success">@pctFresco%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Atención -->
+            <div class="col-md-4">
+                <div class="aging-pill-card border-start border-4 border-warning">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-warning text-dark px-2 py-1 mb-1">🟡 Atención (30 a 60 días)</span>
+                            <h4 class="fw-bold text-dark mb-0">@Model.StockAtencionCount <small class="text-muted fs-6">unidades</small></h4>
+                            <small class="text-muted">Valor: @Model.StockAtencionValor.ToString("C0", cultura)</small>
+                        </div>
+                        <span class="fs-4 fw-bold text-warning">@pctAtencion%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estancado -->
+            <div class="col-md-4">
+                <div class="aging-pill-card border-start border-4 border-danger">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-danger text-white px-2 py-1 mb-1">🔴 Estancado (&gt; 60 días)</span>
+                            <h4 class="fw-bold text-dark mb-0">@Model.StockEstancadoCount <small class="text-muted fs-6">unidades</small></h4>
+                            <small class="text-muted">Valor: @Model.StockEstancadoValor.ToString("C0", cultura)</small>
+                        </div>
+                        <span class="fs-4 fw-bold text-danger">@pctEstancado%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRÁFICOS Y ANALÍTICA -->
+    <div class="row g-3 mb-4">
+        <!-- Gráfico 1: Tendencia de Facturación Mensual -->
+        <div class="col-lg-8">
+            <div class="card chart-container-card h-100 p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h5 class="fw-bold text-dark mb-0"><i class="ri-bar-chart-grouped-fill text-primary me-2"></i>Tendencia de Ventas & Facturación (Últimos 6 Meses)</h5>
+                        <small class="text-muted">Evolución de ingresos vehiculares y unidades cerradas</small>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary px-2 py-1">Histórico Semestral</span>
+                </div>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="chartTendenciaVentas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfico 2: Distribución por Estado -->
+        <div class="col-lg-4">
+            <div class="card chart-container-card h-100 p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h5 class="fw-bold text-dark mb-0"><i class="ri-pie-chart-2-fill text-indigo me-2"></i>Estado del Flujo</h5>
+                        <small class="text-muted">Distribución del parque vehicular</small>
+                    </div>
+                </div>
+                <div style="position: relative; height: 240px;">
+                    <canvas id="chartEstados"></canvas>
+                </div>
+                <div class="mt-2 text-center text-muted small">
+                    Total Flota Auditada: <strong>@Model.TotalInventario</strong> unidades
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN INVENTARIO DESTACADO EN PATIO -->
+    @if (Model.VehiculosDestacados.Any())
+    {
+        <div class="mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                    <h5 class="fw-bold text-dark mb-0"><i class="ri-star-smile-fill text-warning me-2"></i>Flota Destacada Lista para Entrega Inmediata</h5>
+                    <small class="text-muted">Unidades disponibles de mayor valor comercial en patio</small>
+                </div>
+                <a asp-controller="Vehiculos" asp-action="Index" class="btn btn-sm btn-outline-secondary">Ver Todo el Catálogo</a>
+            </div>
+
+            <div class="row g-3">
+                @foreach (var v in Model.VehiculosDestacados)
+                {
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card vehicle-showroom-card h-100">
+                            <div class="vehicle-img-container">
+                                @if (!string.IsNullOrEmpty(v.FotoPortada))
+                                {
+                                    <img src="@v.FotoPortada" alt="@v.Resumen" />
+                                }
+                                else
+                                {
+                                    <i class="ri-car-fill text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                                }
+                                <span class="position-absolute top-0 start-0 m-2 badge bg-dark bg-opacity-75 text-white">
+                                    @v.Anio
+                                </span>
+                                <span class="position-absolute top-0 end-0 m-2 badge @(v.Estado == "Disponible" ? "bg-success" : "bg-info")">
+                                    @v.Estado
+                                </span>
+                            </div>
+                            <div class="card-body p-3">
+                                <h6 class="fw-bold text-dark mb-1 text-truncate" title="@v.Resumen">@v.Resumen</h6>
+                                <p class="text-muted small mb-2"><code>@v.VIN</code></p>
+                                
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="badge bg-light text-dark border">@v.Kilometraje.ToString("N0") km</span>
+                                    <span class="badge bg-light text-muted border"><i class="ri-time-line me-1"></i>@v.DiasEnPatio d</span>
+                                </div>
+
+                                <div class="d-flex align-items-baseline justify-content-between pt-2 border-top">
+                                    <span class="text-muted small">Precio:</span>
+                                    <h5 class="fw-bold text-primary mb-0">@v.Precio.ToString("C0", cultura)</h5>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-light p-2 text-center border-top-0 d-flex gap-1">
+                                <a asp-controller="VehiculosExpediente" asp-action="Index" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary flex-fill">
+                                    <i class="ri-folder-open-line me-1"></i> Expediente
+                                </a>
+                                <a asp-controller="VehiculosVenta" asp-action="Cerrar" asp-route-id="@v.Id" class="btn btn-sm btn-success flex-fill">
+                                    <i class="ri-flashlight-line me-1"></i> Vender
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- TABLERO INFERIOR: ÚLTIMAS VENTAS Y ALERTAS DE ESTANCADOS -->
+    <div class="row g-3">
+        <!-- Últimas Ventas Formalizadas -->
+        <div class="col-lg-6">
+            <div class="card chart-container-card h-100 p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h5 class="fw-bold text-dark mb-0"><i class="ri-shopping-cart-2-fill text-success me-2"></i>Últimas Ventas Formalizadas</h5>
+                        <small class="text-muted">Cierres recientes con comprobante fiscal y asesor</small>
+                    </div>
+                    <a asp-controller="Facturas" asp-action="Index" class="btn btn-sm btn-outline-secondary">Facturas</a>
+                </div>
+
+                @if (Model.UltimasVentas.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Vehículo / Comprobante</th>
+                                    <th>Cliente</th>
+                                    <th class="text-end">Monto Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var sale in Model.UltimasVentas)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-dark">@sale.VehiculoDescripcion</div>
+                                            <small class="text-muted">
+                                                <i class="ri-file-text-line me-1"></i>@sale.NumeroFactura
+                                                @if (!string.IsNullOrEmpty(sale.eNCF))
+                                                {
+                                                    <span class="badge bg-primary-subtle text-primary ms-1">@sale.eNCF</span>
+                                                }
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="text-dark">@sale.ClienteNombre</div>
+                                            <small class="text-muted">Asesor: @sale.VendedorNombre</small>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="fw-bold text-success">@sale.TotalVenta.ToString("C0", cultura)</span>
+                                            <div class="text-muted" style="font-size: 0.75rem;">@sale.FechaVenta.ToString("dd/MM/yyyy")</div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="ri-inbox-line fs-2 mb-2 d-block opacity-50"></i>
+                        No hay ventas registradas aún este mes.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Alertas de Vehículos Estancados (>60 días) -->
+        <div class="col-lg-6">
+            <div class="card chart-container-card h-100 p-4 border-danger-subtle">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h5 class="fw-bold text-danger mb-0"><i class="ri-alarm-warning-fill text-danger me-2"></i>Alertas de Estancamiento (&gt; 60 Días)</h5>
+                        <small class="text-muted">Unidades prioritarias para promociones y aceleración comercial</small>
+                    </div>
+                </div>
+
+                @if (Model.AlertasAntiguedad.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Vehículo</th>
+                                    <th>Días en Patio</th>
+                                    <th>Precio</th>
+                                    <th class="text-end">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var a in Model.AlertasAntiguedad)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-dark">@a.Marca @a.Modelo @a.Anio</div>
+                                            <small class="text-muted"><code>@a.VIN</code></small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-danger text-white px-2 py-1 fw-bold">
+                                                <i class="ri-timer-line me-1"></i>@a.DiasEnInventario días
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold text-dark">@(a.PrecioVentaPublico?.ToString("C0", cultura) ?? "—")</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a asp-controller="VehiculosComercializacion" asp-action="Precios" asp-route-id="@a.VehiculoId" class="btn btn-sm btn-outline-warning" title="Ajustar Precio / Promoción">
+                                                <i class="ri-percent-line"></i> Promo
+                                            </a>
+                                            <a asp-controller="VehiculosVenta" asp-action="Cerrar" asp-route-id="@a.VehiculoId" class="btn btn-sm btn-primary" title="Cerrar Venta">
+                                                <i class="ri-flashlight-line"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="ri-checkbox-circle-line fs-2 mb-2 d-block text-success"></i>
+                        ¡Excelente rotación! No hay vehículos con más de 60 días en patio.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // 1. Gráfico de Estados (Doughnut)
+        const ctxEstados = document.getElementById('chartEstados').getContext('2d');
+        const labelsEstados = @Html.Raw(Json.Serialize(Model.DistribucionEstados.Keys.ToList()));
+        const dataEstados = @Html.Raw(Json.Serialize(Model.DistribucionEstados.Values.ToList()));
+
+        new Chart(ctxEstados, {
+            type: 'doughnut',
+            data: {
+                labels: labelsEstados,
+                datasets: [{
+                    data: dataEstados,
+                    backgroundColor: [
+                        '#10b981', // Verde
+                        '#3b82f6', // Azul
+                        '#f59e0b', // Amarillo
+                        '#6366f1', // Indigo
+                        '#8b5cf6', // Purpura
+                        '#94a3b8', // Gris
+                        '#ef4444'  // Rojo
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 12,
+                            font: { size: 11 }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // 2. Gráfico de Tendencia de Ventas (Barra + Línea)
+        const ctxTendencia = document.getElementById('chartTendenciaVentas').getContext('2d');
+        const labelsTendencia = @Html.Raw(Json.Serialize(Model.TendenciaVentasMeses.Select(t => t.MesNombre)));
+        const dataMonto = @Html.Raw(Json.Serialize(Model.TendenciaVentasMeses.Select(t => t.MontoFacturado)));
+        const dataUnidades = @Html.Raw(Json.Serialize(Model.TendenciaVentasMeses.Select(t => t.UnidadesVendidas)));
+
+        new Chart(ctxTendencia, {
+            data: {
+                labels: labelsTendencia,
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: 'Facturación (RD$)',
+                        data: dataMonto,
+                        backgroundColor: 'rgba(59, 130, 246, 0.85)',
+                        borderRadius: 6,
+                        yAxisID: 'yMonto'
+                    },
+                    {
+                        type: 'line',
+                        label: 'Unidades Vendidas',
+                        data: dataUnidades,
+                        borderColor: '#10b981',
+                        backgroundColor: '#10b981',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        tension: 0.3,
+                        yAxisID: 'yUnidades'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                scales: {
+                    yMonto: {
+                        type: 'linear',
+                        position: 'left',
+                        ticks: {
+                            callback: function(value) {
+                                return 'RD$ ' + (value >= 1000000 ? (value / 1000000).toFixed(1) + 'M' : (value / 1000).toFixed(0) + 'k');
+                            },
+                            font: { size: 10 }
+                        },
+                        grid: { color: '#f1f5f9' }
+                    },
+                    yUnidades: {
+                        type: 'linear',
+                        position: 'right',
+                        ticks: {
+                            stepSize: 1,
+                            font: { size: 10 }
+                        },
+                        grid: { display: false }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 } }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            boxWidth: 14,
+                            font: { size: 12 }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

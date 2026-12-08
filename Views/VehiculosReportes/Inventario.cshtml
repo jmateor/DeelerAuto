@@ -1,0 +1,80 @@
+@model List<Facturapro.Models.Entities.Vehiculo>
+@{
+    ViewData["Title"] = "Reporte de Inventario";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var marcas = ViewBag.Marcas as List<Facturapro.Models.Entities.Marca> ?? new();
+    var sucursales = ViewBag.Sucursales as List<Facturapro.Models.Entities.Sucursal> ?? new();
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-bar-chart-box-line me-2"></i>Reporte de Inventario</h2>
+                <p class="text-muted">Listado detallado de vehículos en el inventario.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-3">
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    @foreach (var e in (string[])new[] { "Recibido","EnCustodia","EnReparacion","ListoParaVenta","Disponible","Reservado","EnNegociacion","Vendido","Entregado" })
+                    {
+                        <option value="@e" selected="@(e == (string)ViewBag.Estado)">@e</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="marcaId" class="form-select">
+                    <option value="">Todas las marcas</option>
+                    @foreach (var m in marcas)
+                    {
+                        <option value="@m.Id" selected="@(ViewBag.MarcaId == m.Id)">@m.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100"><i class="ri-search-line"></i> Filtrar</button>
+            </div>
+        </form>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover table-centered">
+                    <thead>
+                        <tr>
+                            <th>VIN</th>
+                            <th>Marca/Modelo</th>
+                            <th>Año</th>
+                            <th>Estado</th>
+                            <th>Días</th>
+                            <th>Compra</th>
+                            <th>Venta</th>
+                            <th>Margen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in Model)
+                        {
+                            <tr>
+                                <td><code>@v.VIN</code></td>
+                                <td>@v.Marca?.Nombre @v.Modelo?.Nombre</td>
+                                <td>@v.Anio</td>
+                                <td><span class="badge bg-info">@v.Estado</span></td>
+                                <td>@v.DiasEnInventario</td>
+                                <td>@(v.PrecioCompra?.ToString("C2", cultura) ?? "—")</td>
+                                <td>@(v.PrecioVentaPublico?.ToString("C2", cultura) ?? "—")</td>
+                                <td>@v.MargenPorcentaje?.ToString("0.0")%</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

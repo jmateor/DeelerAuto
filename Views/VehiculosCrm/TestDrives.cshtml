@@ -1,0 +1,207 @@
+@model List<Facturapro.Models.Entities.VehiculoTestDrive>
+@{
+    ViewData["Title"] = "Control de Test Drives (Pruebas de Manejo)";
+    var estadoSeleccionado = ViewBag.EstadoSeleccionado as string;
+    var resumen = ViewBag.Resumen as Facturapro.Services.Vehiculos.ResumenCrmDto ?? new();
+}
+
+<div class="page-header d-print-none mb-3">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-action="Index">CRM Automotriz</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Test Drives</li>
+                    </ol>
+                </nav>
+                <h2 class="page-title text-primary">
+                    <i class="ri-steering-2-line me-2"></i>Control de Pruebas de Manejo (Test Drives)
+                </h2>
+                <p class="text-muted mb-0">Trazabilidad de kilometraje, licencias de conducir, asesor acompañante y retroalimentación del cliente.</p>
+            </div>
+            <div class="col-auto">
+                <div class="btn-list">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="ri-kanban-view me-1"></i> Volver al Pipeline
+                    </a>
+                    <a asp-action="NuevoTestDrive" class="btn btn-primary">
+                        <i class="ri-add-line me-1"></i> Iniciar Test Drive
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <div class="card border-0 shadow-sm mb-4">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-vcenter table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Vehículo</th>
+                            <th>Conductor / Licencia</th>
+                            <th>Asesor Acompañante</th>
+                            <th>Fecha & Hora</th>
+                            <th>Kilometraje (Ini / Fin)</th>
+                            <th>Recorrido</th>
+                            <th class="text-center">Interés</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center" style="width: 120px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var td in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@td.Vehiculo?.Marca?.Nombre @td.Vehiculo?.Modelo?.Nombre @td.Vehiculo?.Anio</strong>
+                                    <div class="small text-muted font-monospace">VIN: @td.Vehiculo?.VIN &bull; Placa: @(td.Vehiculo?.Placa ?? "Sin Placa")</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">@td.NombreConductor</div>
+                                    <small class="text-muted font-monospace">Lic: @td.NumeroLicencia</small>
+                                </td>
+                                <td>
+                                    <div><i class="ri-user-line me-1 text-muted"></i>@(td.VendedorAcompanante?.NombreCompleto ?? "Sin asesor")</div>
+                                </td>
+                                <td>
+                                    <div>@td.FechaHoraInicio.ToString("dd/MM/yyyy")</div>
+                                    <small class="text-muted">@td.FechaHoraInicio.ToString("hh:mm tt") &mdash; @(td.FechaHoraFin?.ToString("hh:mm tt") ?? "En curso")</small>
+                                </td>
+                                <td class="font-monospace">
+                                    <div>Ini: @td.KilometrajeInicial.ToString("N0") km</div>
+                                    @if (td.KilometrajeFinal.HasValue)
+                                    {
+                                        <div>Fin: @td.KilometrajeFinal.Value.ToString("N0") km</div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (td.KilometrajeFinal.HasValue)
+                                    {
+                                        <span class="badge bg-light text-dark border font-monospace">
+                                            +@td.KilometrosRecorridos km
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">En prueba</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <span class="text-warning">
+                                        @for (int i = 0; i < td.CalificacionInteres; i++)
+                                        {
+                                            <i class="ri-star-fill"></i>
+                                        }
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (td.Estado == Facturapro.Models.Entities.EstadosTestDrive.EnCurso)
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="ri-play-line me-1"></i>En Curso</span>
+                                    }
+                                    else if (td.Estado == Facturapro.Models.Entities.EstadosTestDrive.Finalizado)
+                                    {
+                                        <span class="badge bg-success-subtle text-success"><i class="ri-check-line me-1"></i>Finalizado</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary">@td.Estado</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (td.Estado == Facturapro.Models.Entities.EstadosTestDrive.EnCurso)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-success" title="Finalizar Test Drive"
+                                                onclick="abrirModalFinalizar(@td.Id, @td.KilometrajeInicial)">
+                                            <i class="ri-stop-line me-1"></i> Finalizar
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="VehiculosVenta" asp-action="Cerrar" asp-route-id="@td.VehiculoId" class="btn btn-sm btn-outline-primary" title="Cerrar Venta">
+                                            <i class="ri-hand-coin-line"></i>
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 bg-light">
+                <i class="ri-steering-2-line text-muted mb-3" style="font-size: 3rem;"></i>
+                <h4>No hay registros de Test Drive</h4>
+                <p class="text-muted">Inicia una prueba de manejo para registrar el kilometraje y conductor.</p>
+                <a asp-action="NuevoTestDrive" class="btn btn-primary">
+                    <i class="ri-add-line me-1"></i> Iniciar Primer Test Drive
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal Finalizar Test Drive -->
+<div class="modal fade" id="modalFinalizarTestDrive" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="FinalizarTestDrive" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="finTestDriveId" />
+
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="ri-flag-line me-2"></i>Finalizar Prueba de Manejo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label required">Kilometraje Final del Odómetro</label>
+                        <input type="number" name="kilometrajeFinal" id="finKm" class="form-control font-monospace fs-5 fw-bold" required />
+                        <small class="text-muted" id="lblKmInicial"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label required">Nivel de Interés del Cliente (1 a 5 Estrellas)</label>
+                        <select name="calificacionInteres" class="form-select">
+                            <option value="5" selected>5 Estrellas ★★★★★ (Muy Interesado / Quiere Comprar)</option>
+                            <option value="4">4 Estrellas ★★★★☆ (Interesado / Comparando)</option>
+                            <option value="3">3 Estrellas ★★★☆☆ (Neutral / Dudoso)</option>
+                            <option value="2">2 Estrellas ★★☆☆☆ (Poco Interesado)</option>
+                            <option value="1">1 Estrella ★☆☆☆☆ (No le gustó)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Observaciones y Retroalimentación</label>
+                        <textarea name="observaciones" class="form-control" rows="2" placeholder="Comentarios del cliente durante la prueba..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="ri-check-line me-1"></i> Guardar y Finalizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function abrirModalFinalizar(id, kmIni) {
+        document.getElementById('finTestDriveId').value = id;
+        document.getElementById('finKm').value = kmIni;
+        document.getElementById('finKm').min = kmIni;
+        document.getElementById('lblKmInicial').innerText = 'Kilometraje inicial: ' + kmIni.toLocaleString() + ' km';
+        new bootstrap.Modal(document.getElementById('modalFinalizarTestDrive')).show();
+    }
+</script>

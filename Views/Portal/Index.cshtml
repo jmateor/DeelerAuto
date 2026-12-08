@@ -1,0 +1,184 @@
+@model List<Facturapro.Models.Entities.Vehiculo>
+@{
+    Layout = "_Layout";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Inicio";
+}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-3">@ViewBag.Configuracion?.Eslogan ?? "Encuentra el vehículo de tus sueños"</h1>
+                <p class="lead mb-4">@ViewBag.Configuracion?.Descripcion ?? "Somos un dealer líder en República Dominicana, especializados en vehículos de calidad con garantía y financiamiento a tu medida."</p>
+                <div class="d-flex gap-3">
+                    <a href="@Url.Action("Catalogo", "Portal")" class="btn btn-light btn-lg">
+                        <i class="ri-search-line me-2"></i>Ver Catálogo
+                    </a>
+                    <a href="#contacto" class="btn btn-outline-light btn-lg">
+                        <i class="ri-mail-line me-2"></i>Contactar
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+                <i class="ri-car-line" style="font-size: 15rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Vehículos Destacados -->
+<section class="container mb-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Vehículos Destacados</h2>
+        <p class="text-muted">Nuestra selección especial para ti</p>
+    </div>
+
+    <div class="row g-4">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var vehiculo in Model.Take(6))
+            {
+                var fotoPrincipal = vehiculo.Fotos?.FirstOrDefault(f => f.EsPortada) ?? vehiculo.Fotos?.FirstOrDefault();
+                <div class="col-md-6 col-lg-4">
+                    <div class="card vehicle-card h-100">
+                        <div class="position-relative">
+                            @if (fotoPrincipal != null)
+                            {
+                                <img src="@fotoPrincipal.RutaArchivo" class="card-img-top" alt="@vehiculo.Marca?.Nombre @vehiculo.Modelo?.Nombre" />
+                            }
+                            else
+                            {
+                                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="ri-car-line text-white" style="font-size: 4rem;"></i>
+                                </div>
+                            }
+                            <span class="vehicle-badge">@vehiculo.Anio</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">@vehiculo.Marca?.Nombre @vehiculo.Modelo?.Nombre</h5>
+                            <p class="text-muted small">
+                                <i class="ri-gas-station-line me-1"></i>@vehiculo.Combustible &bull;
+                                <i class="ri-settings-line me-1"></i>@vehiculo.Transmision &bull;
+                                <i class="ri-roadster-line me-1"></i>@vehiculo.Kilometraje.ToString("N0") km
+                            </p>
+                            @if (ViewBag.Configuracion?.MostrarPrecios == true)
+                            {
+                                <p class="vehicle-price">
+                                    @vehiculo.PrecioVentaPublico?.ToString("C2", cultura)
+                                </p>
+                            }
+                            <a href="@Url.Action("Detalle", "Portal", new { id = vehiculo.Id })" class="btn btn-primary w-100">
+                                <i class="ri-eye-line me-1"></i>Ver Detalles
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <i class="ri-car-line text-muted" style="font-size: 5rem;"></i>
+                <p class="text-muted mt-3">No hay vehículos disponibles en este momento</p>
+            </div>
+        }
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="@Url.Action("Catalogo", "Portal")" class="btn btn-outline-primary btn-lg">
+            Ver Todo el Catálogo <i class="ri-arrow-right-line ms-2"></i>
+        </a>
+    </div>
+</section>
+
+<!-- Marcas -->
+<section class="bg-light py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Marcas que Trabajamos</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            @{ var marcas = ViewBag.Marcas as List<Facturapro.Models.Entities.Marca> ?? new(); }
+            @foreach (var marca in marcas.Take(6))
+            {
+                <div class="col-6 col-md-4 col-lg-2 text-center">
+                    <div class="p-3 bg-white rounded shadow-sm">
+                        <h6 class="mb-0">@marca.Nombre</h6>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Sección de Contacto -->
+<section id="contacto" class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="fw-bold text-center mb-4">Contáctanos</h2>
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">
+                            <i class="ri-checkbox-circle-line me-2"></i>@TempData["Success"]
+                        </div>
+                    }
+                    <form asp-action="Contacto" asp-controller="Portal" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nombre *</label>
+                                <input type="text" name="nombre" class="form-control" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email *</label>
+                                <input type="email" name="email" class="form-control" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Teléfono</label>
+                                <input type="tel" name="telefono" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Vehículo de Interés (Opcional)</label>
+                                <select name="vehiculoId" class="form-select">
+                                    <option value="">Ninguno</option>
+                                    @foreach (var v in (Model ?? Enumerable.Empty<Facturapro.Models.Entities.Vehiculo>()).Take(10))
+                                    {
+                                        <option value="@v.Id">@v.Marca?.Nombre @v.Modelo?.Nombre @v.Anio</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Mensaje *</label>
+                                <textarea name="mensaje" class="form-control" rows="4" required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="ri-send-plane-line me-2"></i>Enviar Mensaje
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Smooth scroll para enlaces internos
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+}

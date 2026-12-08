@@ -1,0 +1,16 @@
+@model Facturapro.Models.Entities.Color
+@{ ViewData["Title"] = "Eliminar Color"; }
+<div class="page-header"><div class="container-xl"><h2 class="page-title text-danger">Eliminar Color</h2></div></div>
+<div class="page-body">
+    <div class="container-xl">
+        <div class="alert alert-warning">Si el color está en uso, se desactivará en lugar de eliminarse.</div>
+        <div class="card"><div class="card-body">
+            <p>¿Eliminar el color <strong>@Model.Nombre</strong>?</p>
+            <form asp-action="Delete">
+                <input type="hidden" asp-for="Id" />
+                <button class="btn btn-danger"><i class="ri-delete-bin-line"></i> Eliminar</button>
+                <a asp-action="Index" class="btn btn-link">Cancelar</a>
+            </form>
+        </div></div>
+    </div>
+</div>

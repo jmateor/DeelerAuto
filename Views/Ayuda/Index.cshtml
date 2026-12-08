@@ -1,0 +1,167 @@
+@model Facturapro.Models.ViewModels.AyudaViewModel
+@{
+    ViewData["Title"] = "Centro de Ayuda";
+}
+
+<div class="ayuda-page">
+    <!-- Hero / Header -->
+    <div class="ayuda-hero">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="ayuda-hero-icon">
+                            <i class="ri-customer-service-2-line"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-1 fw-bold">Centro de Ayuda</h3>
+                            <p class="mb-0 opacity-75">Guías paso a paso para aprovechar AUTODEALER PRO al máximo</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <!-- Búsqueda -->
+                    <form method="get" action="@Url.Action("Index")" class="ayuda-search" role="search">
+                        <i class="ri-search-line ayuda-search-icon"></i>
+                        <input type="search"
+                               name="buscar"
+                               value="@Model.BusquedaActual"
+                               class="form-control form-control-lg ayuda-search-input"
+                               placeholder="Buscar guías, módulos, etiquetas..."
+                               autocomplete="off"
+                               aria-label="Buscar en el centro de ayuda"
+                               id="ayudaSearchInput" />
+                        @if (!string.IsNullOrWhiteSpace(Model.CategoriaActual) && Model.CategoriaActual != "todas")
+                        {
+                            <input type="hidden" name="categoria" value="@Model.CategoriaActual" />
+                        }
+                        <kbd class="ayuda-kbd">/</kbd>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <!-- Filtros de categoría (pills horizontales con scroll) -->
+        <div class="ayuda-categories" role="tablist" aria-label="Filtrar por categoría">
+            @foreach (var cat in Model.Categorias)
+            {
+                var isActive = (Model.CategoriaActual ?? "todas") == cat.Slug;
+                <a href="@Url.Action("Index", new { categoria = cat.Slug, buscar = Model.BusquedaActual })"
+                   class="ayuda-pill @(isActive ? "active" : "")"
+                   role="tab"
+                   aria-selected="@isActive">
+                    <i class="@cat.Icono"></i>
+                    <span>@cat.Nombre</span>
+                    <span class="ayuda-pill-count">@cat.Cantidad</span>
+                </a>
+            }
+        </div>
+
+        <!-- Encabezado de resultados -->
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h5 class="mb-1">
+                    @if (!string.IsNullOrWhiteSpace(Model.BusquedaActual))
+                    {
+                        <span>Resultados para "<strong>@Model.BusquedaActual</strong>"</span>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(Model.CategoriaActual) && Model.CategoriaActual != "todas")
+                    {
+                        var catActual = Model.Categorias.FirstOrDefault(c => c.Slug == Model.CategoriaActual);
+                        <span>Categoría: <strong>@(catActual?.Nombre ?? Model.CategoriaActual)</strong></span>
+                    }
+                    else
+                    {
+                        <span>Todas las guías</span>
+                    }
+                </h5>
+                <p class="text-muted mb-0 small">
+                    <strong>@Model.TotalResultados</strong> @(Model.TotalResultados == 1 ? "guía encontrada" : "guías encontradas")
+                </p>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.BusquedaActual) || (Model.CategoriaActual != null && Model.CategoriaActual != "todas"))
+            {
+                <a href="@Url.Action("Index")" class="btn btn-soft-secondary btn-sm">
+                    <i class="ri-refresh-line me-1"></i> Limpiar filtros
+                </a>
+            }
+        </div>
+
+        <!-- Grid de tarjetas -->
+        @if (Model.Tarjetas.Any())
+        {
+            <div class="ayuda-grid">
+                @foreach (var tarjeta in Model.Tarjetas)
+                {
+                    <article class="ayuda-card" data-categoria="@tarjeta.CategoriaSlug" data-id="@tarjeta.Id">
+                        <div class="ayuda-card-glow ayuda-glow-@tarjeta.ColorAcento"></div>
+
+                        <header class="ayuda-card-header">
+                            <div class="ayuda-card-icon ayuda-icon-@tarjeta.ColorAcento">
+                                <i class="@tarjeta.Icono"></i>
+                            </div>
+                            <span class="ayuda-card-category">@tarjeta.Categoria</span>
+                        </header>
+
+                        <h3 class="ayuda-card-title">@tarjeta.Titulo</h3>
+                        <p class="ayuda-card-desc">@tarjeta.DescripcionCorta</p>
+
+                        <div class="ayuda-card-meta">
+                            <span class="ayuda-meta-item">
+                                <i class="ri-time-line"></i> @tarjeta.TiempoEstimadoMinutos min
+                            </span>
+                            <span class="ayuda-meta-item">
+                                <i class="ri-bar-chart-line"></i> @tarjeta.Nivel
+                            </span>
+                        </div>
+
+                        <footer class="ayuda-card-footer">
+                            <a href="@Url.Action("Detalle", new { id = tarjeta.Id })"
+                               class="btn btn-soft-@tarjeta.ColorAcento btn-sm flex-grow-1">
+                                <i class="ri-book-open-line me-1"></i> Ver guía
+                            </a>
+                            <a href="@Url.Action(tarjeta.AccionDestino, tarjeta.ControladorDestino)"
+                               class="btn btn-soft-secondary btn-sm"
+                               title="Ir al módulo @tarjeta.ModuloDestino"
+                               aria-label="Ir al módulo @tarjeta.ModuloDestino">
+                                <i class="ri-external-link-line"></i>
+                            </a>
+                        </footer>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <!-- Empty state -->
+            <div class="ayuda-empty">
+                <div class="ayuda-empty-icon">
+                    <i class="ri-search-eye-line"></i>
+                </div>
+                <h4 class="mb-2">No encontramos guías</h4>
+                <p class="text-muted mb-4">
+                    Intenta con otros términos o explora todas las categorías del sistema.
+                </p>
+                <a href="@Url.Action("Index")" class="btn btn-primary">
+                    <i class="ri-apps-2-line me-1"></i> Ver todas las guías
+                </a>
+            </div>
+        }      </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Atajo de teclado: "/" enfoca la búsqueda
+        document.addEventListener('keydown', function (e) {
+            if (e.key === '/' && document.activeElement.tagName !== 'INPUT' &&
+                document.activeElement.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                document.getElementById('ayudaSearchInput')?.focus();
+            }
+        });
+    </script>
+}

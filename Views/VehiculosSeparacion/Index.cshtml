@@ -1,0 +1,216 @@
+@model List<Facturapro.Models.Entities.VehiculoSeparacion>
+@{
+    ViewData["Title"] = "Reservas & Separaciones de Vehículos";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var totalActivas = (int)(ViewBag.TotalActivas ?? 0);
+    var montoReservado = (decimal)(ViewBag.MontoReservadoActivo ?? 0m);
+    var totalAplicadas = (int)(ViewBag.TotalAplicadas ?? 0);
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="mb-0 fw-bold text-dark">
+                <i class="ri-hand-coin-fill text-success me-2 fs-24"></i>
+                Reservas & Separaciones de Vehículos
+            </h3>
+            <p class="text-muted mb-0 small">Control de anticipos, abonos al inicial y bloqueo preventivo de inventario.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Crear" class="btn btn-primary fw-semibold">
+                <i class="ri-add-circle-line me-1"></i> Nueva Separación / Apartado
+            </a>
+        </div>
+    </div>
+
+    <section class="sales-next-action d-print-none">
+        <div><h2>La reserva es una etapa opcional antes de vender.</h2><p>Registra el anticipo para apartar la unidad. Cuando el cliente confirme la compra, abre su reserva y pulsa “Cerrar venta”.</p></div>
+        <a asp-controller="VehiculosComercializacion" asp-action="Index" class="btn btn-outline-primary">Venta sin reserva · elegir vehículo</a>
+    </section>
+    <!-- Tablero Bento Métricas -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-4">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-light">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted fs-12 fw-semibold">SEPARACIONES ACTIVAS</span>
+                        <h3 class="mb-0 fw-bold text-success mt-1">@totalActivas</h3>
+                    </div>
+                    <div class="avatar-sm bg-soft-success rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background-color: rgba(40, 167, 69, 0.15);">
+                        <i class="ri-bookmark-3-line text-success fs-22"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-light">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted fs-12 fw-semibold">MONTO RETENIDO EN CAJA</span>
+                        <h3 class="mb-0 fw-bold text-dark mt-1">@montoReservado.ToString("C2", cultura)</h3>
+                    </div>
+                    <div class="avatar-sm bg-soft-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background-color: rgba(59, 192, 195, 0.15);">
+                        <i class="ri-money-dollar-circle-line text-primary fs-22"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-light">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted fs-12 fw-semibold">CONVERTIDAS EN VENTAS</span>
+                        <h3 class="mb-0 fw-bold text-info mt-1">@totalAplicadas</h3>
+                    </div>
+                    <div class="avatar-sm bg-soft-info rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background-color: rgba(23, 162, 184, 0.15);">
+                        <i class="ri-checkbox-circle-line text-info fs-22"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros de Estado -->
+    <div class="card border-0 shadow-sm rounded-3 mb-3">
+        <div class="card-body p-3">
+            <div class="d-flex gap-2 flex-wrap">
+                <a asp-action="Index" class="btn btn-sm @(string.IsNullOrEmpty(ViewBag.Estado as string) ? "btn-dark" : "btn-light")">Todas</a>
+                <a asp-action="Index" asp-route-estado="Activa" class="btn btn-sm @(ViewBag.Estado as string == "Activa" ? "btn-success" : "btn-light")">Activas / En Espera</a>
+                <a asp-action="Index" asp-route-estado="AplicadaAVenta" class="btn btn-sm @(ViewBag.Estado as string == "AplicadaAVenta" ? "btn-info" : "btn-light")">Aplicadas a Venta</a>
+                <a asp-action="Index" asp-route-estado="Cancelada" class="btn btn-sm @(ViewBag.Estado as string == "Cancelada" ? "btn-secondary" : "btn-light")">Canceladas</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Separaciones -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-centered mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">No. Recibo</th>
+                            <th>Vehículo</th>
+                            <th>Cliente</th>
+                            <th>Abono Recibido</th>
+                            <th>Balance Restante</th>
+                            <th>Fecha Límite</th>
+                            <th>Estado</th>
+                            <th class="text-end pe-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            @foreach (var s in Model)
+                            {
+                                var vencida = s.Estado == "Activa" && s.FechaLimite < DateTime.Today;
+                                <tr>
+                                    <td class="ps-3">
+                                        <a asp-action="Recibo" asp-route-id="@s.Id" class="fw-bold text-primary">
+                                            @s.NumeroRecibo
+                                        </a>
+                                        <small class="d-block text-muted">@s.FechaSeparacion.ToString("dd/MM/yyyy hh:mm tt")</small>
+                                    </td>
+                                    <td>
+                                        <strong>@s.Vehiculo?.Marca?.Nombre @s.Vehiculo?.Modelo?.Nombre @s.Vehiculo?.Anio</strong>
+                                        <small class="d-block text-muted">VIN: <code>@s.Vehiculo?.VIN</code></small>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold text-dark">@s.Cliente?.Nombre</span>
+                                        <small class="d-block text-muted"><i class="ri-phone-line"></i> @(s.Cliente?.Telefono ?? "—")</small>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">@s.MontoAbono.ToString("C2", cultura)</strong>
+                                        <small class="d-block text-muted">Vía @s.MetodoPago</small>
+                                    </td>
+                                    <td>
+                                        <strong class="text-dark">@s.BalancePendiente.ToString("C2", cultura)</strong>
+                                        <small class="d-block text-muted">de @s.PrecioTotalPactado.ToString("C2", cultura)</small>
+                                    </td>
+                                    <td>
+                                        <span class="@(vencida ? "text-danger fw-bold" : "text-muted")">
+                                            @s.FechaLimite.ToString("dd/MM/yyyy")
+                                        </span>
+                                        @if (vencida)
+                                        {
+                                            <span class="badge bg-danger ms-1">Vencida</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (s.Estado == "Activa")
+                                        {
+                                            <span class="badge bg-success">Activa</span>
+                                        }
+                                        else if (s.Estado == "AplicadaAVenta")
+                                        {
+                                            <span class="badge bg-info">Venta Cerrada</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@s.Estado</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <div class="btn-group">
+                                            <a asp-action="Recibo" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary" title="Imprimir Recibo">
+                                                <i class="ri-printer-line"></i>
+                                            </a>
+                                            @if (s.Estado == "Activa" && s.VehiculoId > 0)
+                                            {
+                                                <a asp-controller="VehiculosVenta" asp-action="Cerrar" asp-route-id="@s.VehiculoId" asp-route-clienteId="@s.ClienteId" class="btn btn-sm btn-success" title="Cerrar Venta con este Abono">
+                                                    <i class="ri-hand-coin-line me-1"></i> Cerrar Venta
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal_@s.Id" title="Cancelar Separación">
+                                                    <i class="ri-close-circle-line"></i>
+                                                </button>
+                                            }
+                                        </div>
+
+                                        <!-- Modal Cancelación -->
+                                        <div class="modal fade text-start" id="cancelModal_@s.Id" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <form asp-action="Cancelar" method="post">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@s.Id" />
+                                                        <div class="modal-header bg-danger text-white">
+                                                            <h5 class="modal-title">Cancelar Separación</h5>
+                                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>¿Estás seguro de cancelar la separación <strong>@s.NumeroRecibo</strong> del cliente <strong>@s.Cliente?.Nombre</strong>?</p>
+                                                            <p class="text-muted small">El vehículo <strong>@s.Vehiculo?.Marca?.Nombre @s.Vehiculo?.Modelo?.Nombre</strong> volverá a estar <strong>Disponible</strong> para la venta.</p>
+                                                            <div class="mb-3">
+                                                                <label class="form-label fw-bold">Motivo de Cancelación</label>
+                                                                <input type="text" name="motivo" class="form-control" placeholder="Ej: Cliente desistió, no aprobó crédito..." required />
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                                                            <button type="submit" class="btn btn-danger">Confirmar Cancelación</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="ri-hand-coin-line fs-36 d-block text-secondary opacity-50 mb-2"></i>
+                                    No hay reservas en este filtro. Si el cliente va a dejar un anticipo, usa “Nueva separación / apartado”. Para una compra directa, continúa con la venta sin reserva.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

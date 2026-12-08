@@ -1,0 +1,180 @@
+@model Facturapro.Models.Entities.VehiculoTestDrive
+@{
+    ViewData["Title"] = "Iniciar Test Drive";
+    var vehiculos = ViewBag.Vehiculos as List<Facturapro.Models.Entities.Vehiculo> ?? new();
+    var leads = ViewBag.Leads as List<Facturapro.Models.Entities.LeadVehiculo> ?? new();
+    var vendedores = ViewBag.Vendedores as List<Facturapro.Models.ApplicationUser> ?? new();
+}
+
+<div class="page-header d-print-none mb-3">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-action="Index">CRM Automotriz</a></li>
+                        <li class="breadcrumb-item"><a asp-action="TestDrives">Test Drives</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Iniciar Prueba</li>
+                    </ol>
+                </nav>
+                <h2 class="page-title text-primary">
+                    <i class="ri-steering-2-line me-2"></i>Iniciar Prueba de Manejo (Test Drive)
+                </h2>
+                <p class="text-muted mb-0">Formalización de prueba de manejo, verificación de licencia y carta de descargo.</p>
+            </div>
+            <div class="col-auto">
+                <a asp-action="TestDrives" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line me-1"></i> Cancelar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <form asp-action="NuevoTestDrive" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Vehículo y Asesor -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-car-line me-2 text-primary"></i>Vehículo y Asignación</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label required">Vehículo a Probar</label>
+                                <select asp-for="VehiculoId" class="form-select select2" required>
+                                    <option value="">-- Seleccionar Vehículo por VIN o Placa --</option>
+                                    @foreach (var v in vehiculos)
+                                    {
+                                        <option value="@v.Id" selected="@(v.Id == Model.VehiculoId)">
+                                            @v.Marca?.Nombre @v.Modelo?.Nombre @v.Anio &mdash; VIN: @v.VIN &bull; Placa: @(string.IsNullOrEmpty(v.Placa) ? "Sin Placa" : v.Placa) (@v.Kilometraje.ToString("N0") km)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Asociar a Prospecto (Lead)</label>
+                                <select asp-for="LeadId" class="form-select select2" id="selLead" onchange="autoCompletarLead()">
+                                    <option value="">-- Seleccionar prospecto (opcional) --</option>
+                                    @foreach (var l in leads)
+                                    {
+                                        <option value="@l.Id" data-nombre="@l.NombreCompleto" data-vehiculo="@(l.VehiculoInteresId ?? 0)" selected="@(l.Id == Model.LeadId)">
+                                            @l.NombreCompleto (@l.Telefono)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Asesor Acompañante</label>
+                                <select asp-for="VendedorAcompananteId" class="form-select" required>
+                                    @foreach (var v in vendedores)
+                                    {
+                                        <option value="@v.Id" selected="@(v.Id == Model.VendedorAcompananteId)">@v.NombreCompleto</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Datos del Conductor y Licencia -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-id-card-line me-2 text-primary"></i>Datos del Conductor y Licencia</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required">Nombre Completo del Conductor</label>
+                                <input type="text" asp-for="NombreConductor" id="inpConductor" class="form-control" placeholder="Ej: Roberto Santana" required />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Número de Licencia de Conducir</label>
+                                <input type="text" asp-for="NumeroLicencia" class="form-control font-monospace" placeholder="001-0000000-0" required />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Vencimiento de Licencia</label>
+                                <input type="date" asp-for="VencimientoLicencia" class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Nivel de Combustible al Salir</label>
+                                <select asp-for="NivelCombustibleInicial" class="form-select">
+                                    <option value="1/4">1/4 de Tanque</option>
+                                    <option value="1/2" selected>1/2 Tanque</option>
+                                    <option value="3/4">3/4 de Tanque</option>
+                                    <option value="Full">Tanque Lleno (Full)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Foto / Copia de Licencia de Conducir (PDF o Imagen)</label>
+                                <input type="file" name="fotoLicenciaArchivo" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Observaciones Iniciales del Vehículo / Ruta</label>
+                                <textarea asp-for="Observaciones" class="form-control" rows="2" placeholder="Ruta planificada, detalles de la prueba..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carta de Responsabilidad y Confirmación -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-purple text-white">
+                        <h4 class="card-title mb-0 text-white"><i class="ri-shield-check-line me-2"></i>Carta de Responsabilidad</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-info py-2 small mb-3">
+                            <i class="ri-information-line me-1"></i>
+                            El conductor declara poseer licencia de conducir vigente y asumir la responsabilidad legal de tránsito durante la prueba.
+                        </div>
+
+                        <div class="list-group list-group-flush mb-3">
+                            <label class="list-group-item d-flex gap-2">
+                                <input class="form-check-input flex-shrink-0" type="checkbox" checked required>
+                                <span class="small">Licencia de conducir verificada físicamente.</span>
+                            </label>
+                            <label class="list-group-item d-flex gap-2">
+                                <input class="form-check-input flex-shrink-0" type="checkbox" checked required>
+                                <span class="small">Asesor comercial acompañará al cliente en la ruta.</span>
+                            </label>
+                            <label class="list-group-item d-flex gap-2">
+                                <input class="form-check-input flex-shrink-0" type="checkbox" checked required>
+                                <span class="small">Odómetro inicial y combustible registrados.</span>
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-purple btn-lg fw-bold text-white">
+                                <i class="ri-play-line me-2"></i> Iniciar Prueba de Manejo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function autoCompletarLead() {
+        var sel = document.getElementById('selLead');
+        var opt = sel.options[sel.selectedIndex];
+        if (opt && opt.value) {
+            var nombre = opt.getAttribute('data-nombre');
+            if (nombre) document.getElementById('inpConductor').value = nombre;
+        }
+    }
+</script>

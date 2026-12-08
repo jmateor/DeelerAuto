@@ -1,0 +1,177 @@
+@model Facturapro.Models.ViewModels.ComisionDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard de Comisiones";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-coins-line me-2"></i>Dashboard de Comisiones</h2>
+                <p class="text-muted">Comisiones de vendedores de vehículos. Período: @Model.Desde.ToString("dd/MM/yyyy") – @Model.Hasta.ToString("dd/MM/yyyy")</p>
+            </div>
+            <div class="col-auto">
+                <a href="@Url.Action("Index", "ComisionesReglas")" class="btn btn-outline-primary">
+                    <i class="ri-settings-3-line"></i> Reglas
+                </a>
+                <a href="@Url.Action("Index", "ComisionesCalculos")" class="btn btn-primary">
+                    <i class="ri-list-check-2"></i> Ver Comisiones
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <i class="ri-time-line" style="font-size:2.5rem;"></i>
+                            <div class="ms-3">
+                                <div class="display-6" style="font-size:1.8rem;">@Model.TotalPendiente.ToString("C2", cultura)</div>
+                                <small>Total Pendiente</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <i class="ri-checkbox-circle-line" style="font-size:2.5rem;"></i>
+                            <div class="ms-3">
+                                <div class="display-6" style="font-size:1.8rem;">@Model.TotalPagadoPeriodo.ToString("C2", cultura)</div>
+                                <small>Pagado del Período</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <i class="ri-user-star-line" style="font-size:2.5rem;"></i>
+                            <div class="ms-3">
+                                <div class="display-6" style="font-size:1.4rem;">@(Model.TopVendedorNombre ?? "—")</div>
+                                <small>Top Vendedor</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <i class="ri-file-list-3-line" style="font-size:2.5rem;"></i>
+                            <div class="ms-3">
+                                <div class="display-6">@Model.CantidadCalculosPendientes</div>
+                                <small>Cálculos Pendientes</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Distribución por Estado</h3></div>
+                    <div class="card-body">
+                        <canvas id="chartEstados" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Top 5 Vendedores</h3></div>
+                    <div class="card-body">
+                        <canvas id="chartVendedores" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="ri-bank-card-line me-2"></i>Últimos 5 Pagos</h3>
+                        <div class="card-actions">
+                            <a href="@Url.Action("Index", "ComisionesPagos")" class="btn btn-sm btn-outline-primary">Ver todos</a>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-vcenter card-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Fecha</th>
+                                    <th>Vendedor</th>
+                                    <th>Pagado por</th>
+                                    <th>Método</th>
+                                    <th class="text-end">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.UltimosPagos.Any())
+                                {
+                                    foreach (var p in Model.UltimosPagos)
+                                    {
+                                        <tr>
+                                            <td>#@p.Id</td>
+                                            <td>@p.FechaPago.ToString("dd/MM/yyyy")</td>
+                                            <td>@p.VendedorNombre</td>
+                                            <td>@p.PagadoPorNombre</td>
+                                            <td>@p.MetodoPago</td>
+                                            <td class="text-end fw-semibold">@p.MontoTotal.ToString("C2", cultura)</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="6" class="text-center text-muted py-4">No hay pagos registrados todavía.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Doughnut por estado
+    const distLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DistribucionPorEstado.Select(x => x.Estado)));
+    const distCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DistribucionPorEstado.Select(x => x.Cantidad)));
+    const distColors = distLabels.map(s => s === 'Pendiente' ? '#ffc107' : s === 'Pagada' ? '#198754' : s === 'Cancelada' ? '#6c757d' : '#0d6efd');
+    if (document.getElementById('chartEstados')) {
+        new Chart(document.getElementById('chartEstados'), {
+            type: 'doughnut',
+            data: { labels: distLabels, datasets: [{ data: distCounts, backgroundColor: distColors }] },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    // Bar Top Vendedores
+    const vendLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TopVendedores.Select(x => x.NombreVendedor)));
+    const vendMontos = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TopVendedores.Select(x => x.Total)));
+    if (document.getElementById('chartVendedores')) {
+        new Chart(document.getElementById('chartVendedores'), {
+            type: 'bar',
+            data: { labels: vendLabels, datasets: [{ label: 'Comisión', data: vendMontos, backgroundColor: '#6f42c1' }] },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    }
+</script>
+}

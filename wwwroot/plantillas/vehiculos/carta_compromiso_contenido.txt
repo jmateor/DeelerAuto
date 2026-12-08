@@ -1,0 +1,41 @@
+CARTA COMPROMISO DE PAGO
+
+En la ciudad de {{Sucursal_Ciudad}}, República Dominicana, a los {{Fecha}} días del mes de {{Mes}} del año {{Anio}}, entre las partes siguientes:
+
+EL ACREEDOR: {{Empresa_Nombre}}, empresa constituida conforme a las leyes de la República Dominicana, RNC No. {{Empresa_RNC}}, domicilio social en {{Empresa_Direccion}}, representada por {{Vendedor_Nombre}};
+
+Y EL DEUDOR: {{Cliente_Nombre}}, {{Estado_Civil}}, de oficio {{Cliente_Oficio}}, portador de la cédula/RNC No. {{Cliente_RNC}}, domiciliado en {{Cliente_Direccion}}, teléfono {{Cliente_Telefono}};
+
+OBJETO DEL COMPROMISO
+{{Compromiso_Descripcion}}
+
+DATOS DEL VEHÍCULO
+- Marca: {{Vehiculo_Marca}}
+- Modelo: {{Vehiculo_Modelo}}
+- Año: {{Vehiculo_Anio}}
+- VIN: {{Vehiculo_VIN}}
+- Placa: {{Vehiculo_Placa}}
+
+PRIMERO: EL DEUDOR reconoce formalmente la obligación a favor de EL ACREEDOR descrita en el OBJETO DEL COMPROMISO, y se obliga a cumplirla en la fecha y condiciones aquí estipuladas.
+
+SEGUNDO: EL DEUDOR se compromete a satisfacer la obligación a más tardar el día {{Fecha_Cumplimiento}}, mediante {{NOTA_LEGAL:medio de pago: efectivo, transferencia, cheque, según lo acordado entre las partes.}}.
+
+TERCERO: {{NOTA_LEGAL:Cláusula penal moratoria. En caso de retraso en el cumplimiento más allá de los 10 días calendario siguientes a la fecha de vencimiento, EL DEUDOR acepta el pago de un recargo moratorio equivalente al porcentaje que el área legal del dealer defina (sugerido: 5% mensual) sobre el saldo adeudado, computado desde la fecha de incumplimiento hasta la cancelación total.}}
+
+CUARTO: {{NOTA_LEGAL:Cláusula de exigibilidad. La presente Carta Compromiso constituye un reconocimiento de deuda interno al amparo de los Artículos 1101 y siguientes del Código Civil Dominicano. Para su ejecución en caso de incumplimiento, las partes se someten a los tribunales competentes de {{Sucursal_Ciudad}}.}}
+
+QUINTO: {{NOTA_LEGAL:Cláusula de vigencia. La presente Carta Compromiso deja sin efecto cualquier acuerdo verbal o escrito previo entre las partes sobre el mismo objeto. Cualquier modificación posterior requiere consentimiento escrito de ambas partes.}}
+
+CONDICIONES PARTICULARES
+{{Condiciones}}
+
+ACEPTACIÓN
+Ambas partes firman en señal de conformidad en la ciudad de {{Sucursal_Ciudad}}, República Dominicana, a los {{Fecha}}.
+
+
+______________________________          ______________________________
+{{Vendedor_Nombre}}                      {{Cliente_Nombre}}
+Por {{Empresa_Nombre}}                   EL DEUDOR
+RNC {{Empresa_RNC}}                      Cédula/RNC {{Cliente_RNC}}
+
+{{NOTA_MODELO}}

@@ -1,0 +1,120 @@
+@model Facturapro.Models.ViewModels.FinancieraEditViewModel
+@{
+    ViewData["Title"] = (Model.Id == 0 ? "Nueva Financiera" : "Editar Financiera");
+    var isNew = Model.Id == 0;
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">
+                    <i class="ri-bank-line me-2"></i>@(isNew ? "Nueva Financiera" : $"Editar {Model.Nombre}")
+                </h2>
+                <p class="text-muted">
+                    @(isNew
+                        ? "Registra una institución financiera con la que el dealer gestionará solicitudes de crédito vehicular."
+                        : "Modifica los datos de contacto y requisitos de la financiera.")
+                </p>
+            </div>
+            <div class="col-auto">
+                <a href="@Url.Action("Index", "Financieras")" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-controller="Financieras">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert" style="display:none;"></div>
+
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Datos principales</h3></div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label asp-for="Nombre" class="form-label required">Nombre</label>
+                                <input asp-for="Nombre" class="form-control" required maxlength="150" />
+                                <span asp-validation-for="Nombre" class="text-danger small"></span>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="RNC" class="form-label">RNC</label>
+                                    <input asp-for="RNC" class="form-control" maxlength="11" placeholder="9 u 11 dígitos" />
+                                    <span asp-validation-for="RNC" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Telefono" class="form-label">Teléfono</label>
+                                    <input asp-for="Telefono" class="form-control" maxlength="20" />
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label">Email</label>
+                                <input asp-for="Email" type="email" class="form-control" maxlength="150" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Direccion" class="form-label">Dirección</label>
+                                <input asp-for="Direccion" class="form-control" maxlength="200" />
+                            </div>
+                            <div class="form-check form-switch">
+                                <input asp-for="Activo" class="form-check-input" type="checkbox" />
+                                <label asp-for="Activo" class="form-check-label">Financiera activa</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Persona de contacto</h3></div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label asp-for="Contacto" class="form-label">Nombre</label>
+                                <input asp-for="Contacto" class="form-control" maxlength="100" placeholder="Ej: Juan Pérez" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="TelefonoContacto" class="form-label">Teléfono</label>
+                                <input asp-for="TelefonoContacto" class="form-control" maxlength="20" />
+                            </div>
+                            <div class="mb-0">
+                                <label asp-for="EmailContacto" class="form-label">Email</label>
+                                <input asp-for="EmailContacto" type="email" class="form-control" maxlength="100" />
+                                <span asp-validation-for="EmailContacto" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Requisitos</h3></div>
+                        <div class="card-body">
+                            <div class="mb-0">
+                                <label asp-for="Requisitos" class="form-label">Notas / Requisitos especiales</label>
+                                <textarea asp-for="Requisitos" class="form-control" rows="4" maxlength="500"
+                                          placeholder="Documentos requeridos, condiciones especiales, etc."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a href="@Url.Action("Index", "Financieras")" class="btn btn-link">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ri-save-line"></i> @(isNew ? "Crear Financiera" : "Guardar Cambios")
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

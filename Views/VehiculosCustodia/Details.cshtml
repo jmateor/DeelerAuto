@@ -1,0 +1,521 @@
+@model Facturapro.Models.Entities.VehiculoCustodiaRegistro
+@{
+    ViewData["Title"] = $"Ficha de Custodia - {Model.Vehiculo?.Marca?.Nombre} {Model.Vehiculo?.Modelo?.Nombre}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var veh = Model.Vehiculo;
+    var almacenes = ViewBag.Almacenes as List<Facturapro.Models.Entities.Almacen> ?? new();
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <a asp-action="Index" class="btn btn-light btn-sm rounded-circle p-2 shadow-sm" style="width: 38px; height: 38px;">
+                <i class="ri-arrow-left-line fs-18"></i>
+            </a>
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <h3 class="mb-0 fw-bold text-dark">@veh?.Marca?.Nombre @veh?.Modelo?.Nombre @veh?.Anio</h3>
+                    @if (Model.EstadoCustodia == "EnCustodia")
+                    {
+                        <span class="badge bg-success fs-13"><i class="ri-checkbox-circle-line me-1"></i>Vigente (En Plazo)</span>
+                    }
+                    else if (Model.EstadoCustodia == "PorVencer")
+                    {
+                        <span class="badge bg-warning text-dark fs-13"><i class="ri-alarm-warning-line me-1"></i>Por Vencer (≤5d)</span>
+                    }
+                    else if (Model.EstadoCustodia == "VencidoListoParaVenta")
+                    {
+                        <span class="badge bg-danger fs-13"><i class="ri-error-warning-line me-1"></i>Vencido (Listo para Venta)</span>
+                    }
+                    else if (Model.EstadoCustodia == "DevueltoACliente")
+                    {
+                        <span class="badge bg-info fs-13"><i class="ri-arrow-go-back-line me-1"></i>Devuelto a Propietario</span>
+                    }
+                    else if (Model.EstadoCustodia == "ComercializadoEnVenta")
+                    {
+                        <span class="badge bg-purple text-white fs-13" style="background-color: #6f42c1;"><i class="ri-shopping-cart-2-line me-1"></i>Puesto a la Venta</span>
+                    }
+                </div>
+                <p class="text-muted mb-0 small">
+                    Expediente de Custodia #@Model.Id &bull; Financiera: <strong>@(Model.Financiera?.Nombre ?? "N/A")</strong> &bull; Caso: <code>@(Model.NumeroCasoExpediente ?? "S/N")</code>
+                </p>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-action="ActaRecepcion" asp-route-id="@Model.Id" target="_blank" class="btn btn-outline-secondary">
+                <i class="ri-printer-line me-1"></i> Imprimir Acta
+            </a>
+
+            @if (Model.EstadoCustodia != "DevueltoACliente" && Model.EstadoCustodia != "ComercializadoEnVenta")
+            {
+                <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#modalDevolver">
+                    <i class="ri-arrow-go-back-line me-1"></i> Devolver a Propietario
+                </button>
+
+                <button type="button" class="btn btn-success shadow-sm" data-bs-toggle="modal" data-bs-target="#modalPasarVenta" style="background: linear-gradient(135deg, #198754 0%, #0d6efd 100%); border: none;">
+                    <i class="ri-shopping-bag-3-fill me-1"></i> Poner a la Venta en el Dealer
+                </button>
+            }
+            else if (Model.EstadoCustodia == "ComercializadoEnVenta" && veh != null)
+            {
+                <a asp-controller="VehiculosExpediente" asp-action="Index" asp-route-id="@veh.Id" class="btn btn-primary">
+                    <i class="ri-folder-user-line me-1"></i> Ver Expediente Digital
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- Alerta Semáforo -->
+    @if (Model.EstaVencido)
+    {
+        <div class="alert alert-danger border-0 shadow-sm rounded-3 d-flex align-items-center justify-content-between p-3 mb-4">
+            <div class="d-flex align-items-center">
+                <div class="avatar-sm bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                    <i class="ri-alarm-warning-fill fs-22"></i>
+                </div>
+                <div>
+                    <h5 class="alert-heading mb-0 fw-bold">Plazo de Gracia Vencido</h5>
+                    <p class="mb-0 small">El plazo otorgado por la financiera venció el <strong>@Model.FechaVencimientoGracia.ToString("dd/MM/yyyy")</strong> (hace @Math.Abs(Model.DiasRestantesGracia) días). El vehículo está habilitado para ser puesto a la venta en el dealer.</p>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn btn-danger btn-sm px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#modalPasarVenta">
+                    <i class="ri-arrow-right-circle-line me-1"></i> Poner a la Venta
+                </button>
+            </div>
+        </div>
+    }
+    else if (Model.EstaPorVencer)
+    {
+        <div class="alert alert-warning border-0 shadow-sm rounded-3 d-flex align-items-center p-3 mb-4">
+            <div class="avatar-sm bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                <i class="ri-time-fill fs-22"></i>
+            </div>
+            <div>
+                <h5 class="alert-heading mb-0 fw-bold">Plazo por Vencer</h5>
+                <p class="mb-0 small">Quedan únicamente <strong>@Model.DiasRestantesGracia días</strong> para el vencimiento del plazo fijado (@Model.FechaVencimientoGracia.ToString("dd/MM/yyyy")).</p>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Columna Izquierda: Datos del Caso y Diagnóstico -->
+        <div class="col-lg-7">
+            <!-- Tarjeta Datos del Deudor y Caso -->
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-transparent border-bottom py-3">
+                    <h5 class="card-title mb-0 fw-bold text-dark d-flex align-items-center">
+                        <i class="ri-shield-user-line text-purple me-2 fs-20" style="color: #6f42c1;"></i>
+                        Financiera y Titular Anterior (Deudor)
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="text-muted fs-12">Financiera Emisora:</div>
+                            <div class="fw-bold fs-15 text-dark">@(Model.Financiera?.Nombre ?? "N/A")</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-muted fs-12">No. Caso / Exp. Judicial:</div>
+                            <div class="fw-bold fs-15 text-dark">@(Model.NumeroCasoExpediente ?? "S/N")</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-muted fs-12">Nombre del Deudor:</div>
+                            <div class="fw-bold fs-15 text-dark">@Model.ClienteDeudorNombre</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted fs-12">Cédula / RNC:</div>
+                            <div class="fw-semibold text-dark">@(Model.ClienteDeudorRncCedula ?? "N/A")</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted fs-12">Teléfono:</div>
+                            <div class="fw-semibold text-dark">@(Model.ClienteDeudorTelefono ?? "N/A")</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta Diagnóstico y Funcionamiento Mecánico -->
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-transparent border-bottom py-3">
+                    <h5 class="card-title mb-0 fw-bold text-dark d-flex align-items-center">
+                        <i class="ri-tools-fill text-warning me-2 fs-20"></i>
+                        Condición Mecánica y Evaluación de Entrada
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3 text-center">
+                                <div class="text-muted fs-12 mb-1">¿El motor prende?</div>
+                                @if (Model.MotorEnciende)
+                                {
+                                    <span class="badge bg-success-subtle text-success fs-14 fw-bold px-3 py-2">
+                                        <i class="ri-check-line me-1"></i> SÍ PRENDE
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger fs-14 fw-bold px-3 py-2">
+                                        <i class="ri-close-line me-1"></i> NO PRENDE
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3 text-center">
+                                <div class="text-muted fs-12 mb-1">Condición Mecánica</div>
+                                <div class="fw-bold text-dark fs-14">@Model.CondicionMecanica</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3 text-center">
+                                <div class="text-muted fs-12 mb-1">Nivel de Combustible</div>
+                                <div class="fw-bold text-dark fs-14">
+                                    <i class="ri-gas-station-line me-1 text-primary"></i>@Model.NivelCombustible
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="text-muted fs-12">Kilometraje de Entrada:</div>
+                            <div class="fw-bold text-dark">@Model.KilometrajeEntrada.ToString("N0") km</div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="text-muted fs-12 mb-1">Equipamiento Recibido:</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge @(Model.TieneLlaveOriginal ? "bg-success" : "bg-light text-muted")">
+                                    <i class="ri-key-fill me-1"></i>Llave Original
+                                </span>
+                                <span class="badge @(Model.TieneCopiaLlave ? "bg-success" : "bg-light text-muted")">
+                                    <i class="ri-key-line me-1"></i>Copia Llave
+                                </span>
+                                <span class="badge @(Model.TieneMatriculaOriginal ? "bg-success" : "bg-light text-muted")">
+                                    <i class="ri-file-paper-2-line me-1"></i>Matrícula Original
+                                </span>
+                                <span class="badge @(Model.TieneMarbeteAlDia ? "bg-success" : "bg-light text-muted")">
+                                    <i class="ri-coupon-3-line me-1"></i>Marbete al Día
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.ObservacionesRecepcion))
+                    {
+                        <div class="mt-4 pt-3 border-top">
+                            <div class="text-muted fs-12 mb-1">Observaciones de Recepción:</div>
+                            <p class="text-dark bg-light p-3 rounded-2 mb-0 fs-13">@Model.ObservacionesRecepcion</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Galería de Fotos de Recepción -->
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-transparent border-bottom py-3">
+                    <h5 class="card-title mb-0 fw-bold text-dark d-flex align-items-center">
+                        <i class="ri-camera-3-fill text-success me-2 fs-20"></i>
+                        Galería Fotográfica de Recepción (Peritaje)
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        @if (!string.IsNullOrEmpty(Model.FotoExteriorFrente))
+                        {
+                            <div class="col-md-4 col-6 text-center">
+                                <a href="@Model.FotoExteriorFrente" target="_blank">
+                                    <img src="@Model.FotoExteriorFrente" class="img-fluid rounded-3 shadow-sm object-fit-cover w-100 mb-1" style="height: 120px;" alt="Exterior Frente" />
+                                </a>
+                                <small class="text-muted fw-semibold d-block">Exterior Frente</small>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.FotoExteriorTrasera))
+                        {
+                            <div class="col-md-4 col-6 text-center">
+                                <a href="@Model.FotoExteriorTrasera" target="_blank">
+                                    <img src="@Model.FotoExteriorTrasera" class="img-fluid rounded-3 shadow-sm object-fit-cover w-100 mb-1" style="height: 120px;" alt="Exterior Trasera" />
+                                </a>
+                                <small class="text-muted fw-semibold d-block">Exterior Trasera</small>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.FotoExteriorLateralIzq))
+                        {
+                            <div class="col-md-4 col-6 text-center">
+                                <a href="@Model.FotoExteriorLateralIzq" target="_blank">
+                                    <img src="@Model.FotoExteriorLateralIzq" class="img-fluid rounded-3 shadow-sm object-fit-cover w-100 mb-1" style="height: 120px;" alt="Lateral Izquierdo" />
+                                </a>
+                                <small class="text-muted fw-semibold d-block">Lateral Izquierdo</small>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.FotoExteriorLateralDer))
+                        {
+                            <div class="col-md-4 col-6 text-center">
+                                <a href="@Model.FotoExteriorLateralDer" target="_blank">
+                                    <img src="@Model.FotoExteriorLateralDer" class="img-fluid rounded-3 shadow-sm object-fit-cover w-100 mb-1" style="height: 120px;" alt="Lateral Derecho" />
+                                </a>
+                                <small class="text-muted fw-semibold d-block">Lateral Derecho</small>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.FotoInteriorTablero))
+                        {
+                            <div class="col-md-4 col-6 text-center">
+                                <a href="@Model.FotoInteriorTablero" target="_blank">
+                                    <img src="@Model.FotoInteriorTablero" class="img-fluid rounded-3 shadow-sm object-fit-cover w-100 mb-1" style="height: 120px;" alt="Tablero / Odómetro" />
+                                </a>
+                                <small class="text-muted fw-semibold d-block">Tablero / Odómetro</small>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.FotoInteriorAsientos))
+                        {
+                            <div class="col-md-4 col-6 text-center">
+                                <a href="@Model.FotoInteriorAsientos" target="_blank">
+                                    <img src="@Model.FotoInteriorAsientos" class="img-fluid rounded-3 shadow-sm object-fit-cover w-100 mb-1" style="height: 120px;" alt="Interior / Asientos" />
+                                </a>
+                                <small class="text-muted fw-semibold d-block">Interior / Asientos</small>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.FotoMotor))
+                        {
+                            <div class="col-md-4 col-6 text-center">
+                                <a href="@Model.FotoMotor" target="_blank">
+                                    <img src="@Model.FotoMotor" class="img-fluid rounded-3 shadow-sm object-fit-cover w-100 mb-1" style="height: 120px;" alt="Motor" />
+                                </a>
+                                <small class="text-muted fw-semibold d-block">Compartimiento Motor</small>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.FotoActaIncautacion))
+                        {
+                            <div class="col-md-4 col-6 text-center">
+                                <a href="@Model.FotoActaIncautacion" target="_blank">
+                                    <div class="bg-light rounded-3 shadow-sm d-flex align-items-center justify-content-center mb-1" style="height: 120px;">
+                                        <i class="ri-file-text-fill fs-36 text-purple" style="color: #6f42c1;"></i>
+                                    </div>
+                                </a>
+                                <small class="text-muted fw-semibold d-block">Acta de Incautación</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Plazos, Ubicación y Liquidación -->
+        <div class="col-lg-5">
+            <!-- Tarjeta Control de Plazos y Liquidación -->
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-transparent border-bottom py-3">
+                    <h5 class="card-title mb-0 fw-bold text-dark d-flex align-items-center">
+                        <i class="ri-calendar-check-fill text-info me-2 fs-20"></i>
+                        Control de Plazos y Estadía
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                            <span class="text-muted">Fecha de Entrada:</span>
+                            <span class="fw-bold text-dark">@Model.FechaIngreso.ToString("dd/MM/yyyy hh:mm tt")</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                            <span class="text-muted">Fecha Límite de Gracia:</span>
+                            <span class="fw-bold @(Model.EstaVencido ? "text-danger" : "text-dark")">
+                                @Model.FechaVencimientoGracia.ToString("dd/MM/yyyy")
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                            <span class="text-muted">Días en Custodia:</span>
+                            <span class="badge bg-primary fs-13">@Model.DiasTranscurridos días</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                            <span class="text-muted">Días Restantes de Gracia:</span>
+                            @if (Model.EstaVencido)
+                            {
+                                <span class="badge bg-danger fs-13">Vencido hace @Math.Abs(Model.DiasRestantesGracia) días</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success fs-13">@Model.DiasRestantesGracia días restantes</span>
+                            }
+                        </li>
+                        @if (Model.TarifaDiariaParqueo > 0)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                <span class="text-muted">Tarifa Diaria:</span>
+                                <span>@Model.TarifaDiariaParqueo.ToString("C2", cultura) / día</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 bg-light rounded-2 p-2 mt-2">
+                                <span class="fw-bold text-dark">Monto Acumulado Parqueo:</span>
+                                <span class="fw-bold fs-16 text-primary">@Model.MontoAcumuladoParqueo.ToString("C2", cultura)</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Ubicación en Patio -->
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 fw-bold text-dark d-flex align-items-center">
+                        <i class="ri-parking-box-fill text-danger me-2 fs-20"></i>
+                        Ubicación en Patio / Almacén
+                    </h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalReubicar">
+                        <i class="ri-drag-move-2-line me-1"></i> Reubicar
+                    </button>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="avatar-md bg-danger-subtle text-danger rounded-3 d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                            <i class="ri-map-pin-user-fill fs-24"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold text-dark">@(Model.Almacen?.Nombre ?? "Patio Principal")</h5>
+                            <small class="text-muted">@(Model.Almacen?.Sucursal?.Nombre ?? "Sede Central") &bull; @(Model.Almacen?.Sucursal?.Direccion ?? "")</small>
+                        </div>
+                    </div>
+                    <div class="row g-2 text-center">
+                        <div class="col-6">
+                            <div class="bg-light p-2 rounded-2">
+                                <span class="text-muted fs-11 d-block">FILA / SECCIÓN</span>
+                                <strong class="fs-15 text-dark">@(Model.Fila ?? "—")</strong>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-light p-2 rounded-2">
+                                <span class="text-muted fs-11 d-block">POSICIÓN / PARQUEO</span>
+                                <strong class="fs-15 text-dark">@(Model.Posicion ?? "—")</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Pasar a la Venta -->
+<div class="modal fade" id="modalPasarVenta" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post" asp-action="PasarAVenta">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="custodiaId" value="@Model.Id" />
+
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold"><i class="ri-shopping-cart-2-fill me-2"></i>Poner a la Venta en el Dealer</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-info border-0 small mb-3">
+                        Al poner a la venta este vehículo reposeído, su estado cambiará a <strong>Disponible</strong>, se creará su producto espejo para el POS y quedará habilitado para comercialización y financiamiento.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Precio de Venta al Público (RD$) <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">RD$</span>
+                            <input type="number" name="precioVenta" class="form-control form-control-lg fw-bold" step="1000" min="10000" placeholder="Ej: 850000" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Costo Base / Liquidación Financiera (Opcional)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">RD$</span>
+                            <input type="number" name="precioCompra" class="form-control" step="1000" min="0" placeholder="Monto acordado con la financiera" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success fw-bold px-4">
+                        <i class="ri-check-double-line me-1"></i> Confirmar Pase a Venta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Devolver a Propietario -->
+<div class="modal fade" id="modalDevolver" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post" asp-action="Devolver">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="custodiaId" value="@Model.Id" />
+
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title fw-bold"><i class="ri-arrow-go-back-line me-2"></i>Devolver Vehículo al Propietario</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted fs-13 mb-3">
+                        Confirma que el cliente <strong>@Model.ClienteDeudorNombre</strong> ha regularizado su deuda con <strong>@(Model.Financiera?.Nombre)</strong> y presenta carta de saldo oficial.
+                    </p>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Observaciones de Entrega / No. Carta de Saldo</label>
+                        <textarea name="observaciones" class="form-control" rows="3" placeholder="Ej: Presenta Carta de Saldo Ref. CS-9821 emitida por Banco Popular. Retirado por titular con Cédula..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-info text-white fw-bold px-4">
+                        <i class="ri-check-line me-1"></i> Registrar Devolución
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Reubicar en Patio -->
+<div class="modal fade" id="modalReubicar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post" asp-action="ReubicarPatio">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="custodiaId" value="@Model.Id" />
+
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold"><i class="ri-map-pin-2-fill me-2"></i>Reubicar en Patio</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Patio / Almacén <span class="text-danger">*</span></label>
+                        <select name="almacenId" class="form-select" required>
+                            @foreach (var a in almacenes)
+                            {
+                                <option value="@a.Id" selected="@(Model.AlmacenId == a.Id)">@a.Nombre</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Fila / Sección</label>
+                            <input type="text" name="fila" value="@Model.Fila" class="form-control" placeholder="Ej: Fila B" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Posición / No. Parqueo</label>
+                            <input type="text" name="posicion" value="@Model.Posicion" class="form-control" placeholder="Ej: 07" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">
+                        <i class="ri-save-line me-1"></i> Guardar Ubicación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

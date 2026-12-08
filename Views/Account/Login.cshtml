@@ -1,0 +1,518 @@
+@model Facturapro.Controllers.LoginViewModel
+@using Facturapro.Data
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext _context
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+    Layout = null;
+
+    var configEmpresa = await _context.ConfiguracionEmpresas.OrderByDescending(c => c.Id).FirstOrDefaultAsync();
+    var nombreEmpresa = !string.IsNullOrWhiteSpace(configEmpresa?.NombreComercial)
+        ? configEmpresa.NombreComercial
+        : (!string.IsNullOrWhiteSpace(configEmpresa?.RazonSocialEmisor) ? configEmpresa.RazonSocialEmisor : "AutoDealer Pro");
+    var logoEmpresa = configEmpresa?.LogoPath;
+    var loginBg = !string.IsNullOrEmpty(configEmpresa?.LoginBgPath)
+        ? configEmpresa.LoginBgPath
+        : "/img/login-dealership-hero.jpg";
+    var slogan = !string.IsNullOrWhiteSpace(configEmpresa?.LoginSlogan)
+        ? configEmpresa.LoginSlogan
+        : "Plataforma Integral de Gestión de Inventario, Ventas y Facturación Electrónica";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>Iniciar Sesión - @nombreEmpresa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de Gestión de Concesionario - @nombreEmpresa" />
+    <meta name="author" content="@nombreEmpresa" />
+    <link rel="shortcut icon" href="~/velonic/images/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="~/velonic/css/app.min.css" rel="stylesheet" />
+    <link href="~/velonic/css/icons.min.css" rel="stylesheet" />
+    <link href="~/css/custom-velonic.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary-accent: #0284c7;
+            --primary-glow: rgba(2, 132, 199, 0.35);
+            --dark-surface: #0f172a;
+            --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            width: 100vw;
+        }
+
+        /* Hero Showcase Panel (Left) */
+        .login-hero-panel {
+            position: relative;
+            flex: 1 1 58%;
+            background-image: url('@loginBg');
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3.5rem 4rem;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .login-hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.70) 50%, rgba(2, 132, 199, 0.40) 100%);
+            backdrop-filter: blur(2px);
+            z-index: 1;
+        }
+
+        .login-hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 0.5rem 1.1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            color: #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .hero-brand-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            background: linear-gradient(180deg, #ffffff 40%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .hero-slogan {
+            font-size: 1.15rem;
+            color: #cbd5e1;
+            max-width: 520px;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        .feature-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 2rem;
+        }
+
+        .feature-pill {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 0.65rem 1rem;
+            font-size: 0.85rem;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .feature-pill:hover {
+            border-color: rgba(56, 189, 248, 0.6);
+            transform: translateY(-2px);
+            background: rgba(15, 23, 42, 0.75);
+        }
+
+        .hero-footer-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(12px);
+        }
+
+        /* Auth Form Panel (Right) */
+        .login-auth-panel {
+            flex: 1 1 42%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem 2.5rem;
+            background: #ffffff;
+            position: relative;
+            z-index: 2;
+            box-shadow: -15px 0 35px rgba(0, 0, 0, 0.04);
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .auth-logo-wrap {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .auth-logo-img {
+            max-width: 210px;
+            max-height: 70px;
+            object-fit: contain;
+        }
+
+        .auth-logo-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.8rem;
+            box-shadow: 0 10px 20px rgba(2, 132, 199, 0.25);
+            margin-bottom: 0.75rem;
+        }
+
+        .auth-title {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.35rem;
+            letter-spacing: -0.01em;
+        }
+
+        .auth-subtitle {
+            font-size: 0.92rem;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+
+        .form-floating-custom {
+            position: relative;
+            margin-bottom: 1.25rem;
+        }
+
+        .form-floating-custom .form-control {
+            height: 52px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            padding-left: 2.85rem;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background-color: #f8fafc;
+        }
+
+        .form-floating-custom .form-control:focus {
+            background-color: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.12);
+        }
+
+        .form-floating-custom .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #94a3b8;
+            pointer-events: none;
+            transition: color 0.2s ease;
+        }
+
+        .form-floating-custom .form-control:focus ~ .input-icon {
+            color: #0284c7;
+        }
+
+        .password-toggle-btn {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: color 0.2s ease;
+        }
+
+        .password-toggle-btn:hover {
+            color: #0f172a;
+        }
+
+        .btn-auth-submit {
+            height: 50px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            border: none;
+            box-shadow: 0 8px 18px rgba(2, 132, 199, 0.25);
+            transition: all 0.25s ease;
+        }
+
+        .btn-auth-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px rgba(2, 132, 199, 0.35);
+            background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+        }
+
+        .btn-auth-submit:active {
+            transform: translateY(0);
+        }
+
+        .auth-footer {
+            margin-top: 2rem;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        /* Responsive Mobile Styles */
+        @@media (max-width: 991.98px) {
+            .login-wrapper {
+                flex-direction: column;
+            }
+
+            .login-hero-panel {
+                flex: none;
+                min-height: 240px;
+                padding: 2rem 1.5rem;
+            }
+
+            .hero-brand-title {
+                font-size: 1.8rem;
+            }
+
+            .hero-slogan, .feature-pills, .hero-footer-card {
+                display: none;
+            }
+
+            .login-auth-panel {
+                flex: 1;
+                padding: 2.5rem 1.5rem;
+                border-radius: 24px 24px 0 0;
+                margin-top: -24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <!-- Panel Izquierdo: Hero Showcase Automotriz -->
+        <div class="login-hero-panel">
+            <div class="login-hero-overlay"></div>
+
+            <!-- Top Header con Badge -->
+            <div class="login-hero-content d-flex justify-content-between align-items-center">
+                <div class="hero-badge">
+                    <i class="ri-shield-check-fill text-info me-2 fs-5"></i>
+                    <span>Sistema Concesionario &bull; e-CF DGII</span>
+                </div>
+                <div class="text-white-50 small d-none d-xl-block">
+                    <i class="ri-time-line me-1"></i> @DateTime.Now.ToString("dd MMMM, yyyy")
+                </div>
+            </div>
+
+            <!-- Centro: Titulo, Slogan y Píldoras de Módulos -->
+            <div class="login-hero-content my-auto py-4">
+                <h1 class="hero-brand-title">@nombreEmpresa</h1>
+                <p class="hero-slogan">
+                    @slogan
+                </p>
+
+                <div class="feature-pills">
+                    <div class="feature-pill">
+                        <i class="ri-car-fill text-info"></i>
+                        <span>Inventario & Chasis</span>
+                    </div>
+                    <div class="feature-pill">
+                        <i class="ri-qr-code-line text-info"></i>
+                        <span>Facturación e-CF DGII</span>
+                    </div>
+                    <div class="feature-pill">
+                        <i class="ri-folder-user-line text-info"></i>
+                        <span>Expedientes AutoDoc</span>
+                    </div>
+                    <div class="feature-pill">
+                        <i class="ri-bank-card-line text-info"></i>
+                        <span>Financiamiento & Pagos</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie del Hero: Seguridad y Garantía -->
+            <div class="login-hero-content">
+                <div class="hero-footer-card">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar-xs rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                            <i class="ri-lock-2-line fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-white fw-semibold small">Entorno Seguro y Cifrado</div>
+                            <div class="text-white-50" style="font-size: 0.75rem;">Protección de datos y auditoría de accesos activa</div>
+                        </div>
+                    </div>
+                    <span class="badge bg-white bg-opacity-25 text-white border-0 px-2 py-1 small">v2.5 DMS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Derecho: Formulario de Autenticación -->
+        <div class="login-auth-panel">
+            <div class="auth-container">
+                <!-- Logotipo / Icono Principal -->
+                <div class="auth-logo-wrap">
+                    @if (!string.IsNullOrEmpty(logoEmpresa))
+                    {
+                        <img src="@logoEmpresa" alt="@nombreEmpresa" class="auth-logo-img mb-2" />
+                    }
+                    else
+                    {
+                        <div class="auth-logo-icon">
+                            <i class="ri-car-line"></i>
+                        </div>
+                        <h4 class="fw-bold text-dark mb-0">@nombreEmpresa</h4>
+                    }
+                </div>
+
+                <div class="text-center text-md-start">
+                    <h2 class="auth-title">Bienvenido</h2>
+                    <p class="auth-subtitle">Ingrese sus credenciales para acceder a la plataforma</p>
+                </div>
+
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Count > 0))
+                {
+                    <div class="alert alert-danger alert-dismissible fade show border-0 rounded-3 py-2 px-3 mb-3 d-flex align-items-center" role="alert">
+                        <i class="ri-error-warning-fill fs-5 me-2 flex-shrink-0"></i>
+                        <div class="small flex-grow-1" asp-validation-summary="All"></div>
+                        <button type="button" class="btn-close btn-sm p-2" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <form asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post" id="loginForm">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Correo electrónico -->
+                    <div class="form-floating-custom">
+                        <label asp-for="Email" class="form-label small fw-semibold text-muted mb-1">Correo Electrónico</label>
+                        <div class="position-relative">
+                            <input asp-for="Email" class="form-control" type="email" placeholder="usuario@concesionario.com" autocomplete="username" required autofocus />
+                            <i class="ri-mail-line input-icon"></i>
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <!-- Contraseña con toggle -->
+                    <div class="form-floating-custom">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label asp-for="Password" class="form-label small fw-semibold text-muted mb-0">Contraseña</label>
+                            <a href="@Url.Action("ForgotPassword", "Account")" class="text-primary small text-decoration-none fw-medium">
+                                ¿Olvidó su contraseña?
+                            </a>
+                        </div>
+                        <div class="position-relative">
+                            <input asp-for="Password" id="passwordInput" class="form-control" type="password" placeholder="Ingrese su contraseña" autocomplete="current-password" required />
+                            <i class="ri-lock-2-line input-icon"></i>
+                            <button type="button" class="password-toggle-btn" id="passwordToggleBtn" onclick="togglePasswordVisibility()" title="Mostrar/ocultar contraseña" tabindex="-1">
+                                <i class="ri-eye-line" id="passwordToggleIcon"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <!-- Recordarme -->
+                    <div class="d-flex align-items-center justify-content-between mb-4 mt-2">
+                        <div class="form-check">
+                            <input asp-for="RememberMe" class="form-check-input" id="rememberMe" />
+                            <label class="form-check-label text-muted small user-select-none" for="rememberMe">
+                                Mantener sesión iniciada
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Botón de acceso -->
+                    <button type="submit" class="btn btn-primary btn-auth-submit w-100 text-white d-flex align-items-center justify-content-center gap-2" id="submitBtn">
+                        <i class="ri-login-circle-line fs-5"></i>
+                        <span>Ingresar al Sistema</span>
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <div>&copy; @DateTime.Now.Year @nombreEmpresa. Todos los derechos reservados.</div>
+                    <div class="mt-1 text-muted" style="font-size: 0.75rem;">AutoDealer Pro DMS &bull; v2.5</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/velonic/js/vendor.min.js"></script>
+    <script src="~/velonic/js/app.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('passwordInput');
+            const toggleIcon = document.getElementById('passwordToggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.className = 'ri-eye-off-line text-primary';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.className = 'ri-eye-line';
+            }
+        }
+
+        // Animación sutil al enviar
+        document.getElementById('loginForm')?.addEventListener('submit', function() {
+            const btn = document.getElementById('submitBtn');
+            if (btn && $(this).valid()) {
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Validando acceso...';
+                btn.disabled = true;
+                this.submit();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+@model IEnumerable<Facturapro.Models.Entities.Portal.ContactoWeb>
+@{
+    ViewData["Title"] = "Contactos Recibidos";
+    ViewData["ActivePage"] = "PortalContactos";
+    Layout = "_LayoutAdmin";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="ri-mail-line me-2"></i>Contactos Recibidos
+                    </h2>
+                    <p class="text-muted mb-0">Mensajes de clientes potenciales desde el portal web</p>
+                </div>
+                <a href="@Url.Action("Configuracion", "Portal")" class="btn btn-outline-primary">
+                    <i class="ri-settings-line me-1"></i>Configuración
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="ri-checkbox-circle-line me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="ri-inbox-line" style="font-size: 4rem; color: #ddd;"></i>
+                    <h4 class="mt-3 text-muted">No hay contactos recibidos</h4>
+                    <p class="text-muted">Los mensajes que envíen desde el portal aparecerán aquí</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Vehículo</th>
+                                <th>Mensaje</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var contacto in Model)
+                            {
+                                <tr class="@(contacto.Leido ? "table-light" : "table-active fw-semibold")">
+                                    <td>
+                                        <small>
+                                            @contacto.FechaEnvio.ToString("dd MMM, yyyy", new System.Globalization.CultureInfo("es-DO"))<br />
+                                            <span class="text-muted">@contacto.FechaEnvio.ToString("hh:mm tt", new System.Globalization.CultureInfo("es-DO"))</span>
+                                        </small>
+                                    </td>
+                                    <td>@contacto.Nombre</td>
+                                    <td>
+                                        <a href="mailto:@contacto.Email">@contacto.Email</a>
+                                    </td>
+                                    <td>@contacto.Telefono</td>
+                                    <td>
+                                        @if (contacto.VehiculoId.HasValue)
+                                        {
+                                            <a href="@Url.Action("Detalle", "Portal", new { id = contacto.VehiculoId })" target="_blank" class="text-decoration-none">
+                                                <i class="ri-external-link-line me-1"></i>Ver vehículo
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">General</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="text-truncate" style="max-width: 200px; display: inline-block;">
+                                            @contacto.Mensaje
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (contacto.EsSpam)
+                                        {
+                                            <span class="badge bg-danger">Spam</span>
+                                        }
+                                        else if (contacto.Leido)
+                                        {
+                                            <span class="badge bg-success">Leído</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Nuevo</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!contacto.Leido && !contacto.EsSpam)
+                                        {
+                                            <form asp-action="MarcarLeido" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@contacto.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-success" title="Marcar como leído">
+                                                    <i class="ri-check-line"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        @if (!contacto.EsSpam)
+                                        {
+                                            <a href="mailto:@contacto.Email?subject=Re: Contacto desde Portal Web&body=Hola @contacto.Nombre,%0D%0A%0D%0AGracias por contactarnos..."
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Responder">
+                                                <i class="ri-reply-line"></i>
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <p class="text-muted mb-1">Total</p>
+                            <h3 class="mb-0">@Model.Count()</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="ri-mail-send-line" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <p class="text-muted mb-1">Nuevos</p>
+                            <h3 class="mb-0">@Model.Count(c => !c.Leido && !c.EsSpam)</h3>
+                        </div>
+                        <div class="text-warning">
+                            <i class="ri-alert-line" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <p class="text-muted mb-1">Leídos</p>
+                            <h3 class="mb-0">@Model.Count(c => c.Leido && !c.EsSpam)</h3>
+                        </div>
+                        <div class="text-success">
+                            <i class="ri-checkbox-circle-line" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

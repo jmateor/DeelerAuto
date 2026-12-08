@@ -1,0 +1,97 @@
+@model List<Facturapro.Models.Entities.Vehiculo>
+@{
+    ViewData["Title"] = "Vehículos para vender";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var marcas = ViewBag.Marcas as List<Facturapro.Models.Entities.Marca> ?? new();
+    var estado = ViewBag.Estado as string;
+    var marcaId = ViewBag.MarcaId as int?;
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-car-line me-2"></i>Elegir un vehículo para la venta</h2>
+                <p class="text-muted">Abre la ficha para ver fotos y datos. Cuando acuerdes la compra, pulsa “Cerrar venta” en el vehículo elegido.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <form method="get" class="row g-2 mb-3">
+            @if (ViewBag.ClienteId != null)
+            {
+                <input type="hidden" name="clienteId" value="@ViewBag.ClienteId" />
+                <div class="col-12"><div class="alert alert-info mb-2">Venta para <strong>@ViewBag.ClienteNombre</strong>. Este cliente se seleccionará en el asistente de cierre.</div></div>
+            }
+            <div class="col-md-3">
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    @foreach (var e in (string[])new[] { "Recibido","EnCustodia","EnReparacion","ListoParaVenta","Disponible","Reservado","EnNegociacion","Vendido","Entregado" })
+                    {
+                        <option value="@e" selected="@(e == estado)">@e</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="marcaId" class="form-select">
+                    <option value="">Todas las marcas</option>
+                    @foreach (var m in marcas)
+                    {
+                        <option value="@m.Id" selected="@(marcaId == m.Id)">@m.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100"><i class="ri-search-line me-1" aria-hidden="true"></i> Filtrar</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-centered">
+                <thead>
+                    <tr>
+                        <th>VIN</th>
+                        <th>Vehículo · foto y condición</th>
+                        <th>Año</th>
+                        <th>Estado</th>
+                        <th>Precio de venta</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="6" class="text-center py-5"><h3 class="fs-18">No hay vehículos con estos filtros</h3><p class="text-muted">Cambia los filtros para buscar otra unidad o consulta el inventario.</p><a asp-action="Index" asp-route-clienteId="@ViewBag.ClienteId" class="btn btn-outline-primary">Limpiar filtros</a> <a asp-controller="Vehiculos" asp-action="Index" class="btn btn-outline-secondary">Ver inventario</a></td></tr>
+                    }
+                    @foreach (var v in Model)
+                    {
+                        <tr>
+                            <td><code>@v.VIN</code></td>
+                            <td><div class="d-flex align-items-center gap-3">@{ var foto = v.Fotos.OrderByDescending(f => f.EsPortada).ThenBy(f => f.Orden).FirstOrDefault(); } @if (foto != null) { <img src="@foto.RutaArchivo" alt="@(foto.Descripcion ?? "Foto del vehículo")" loading="lazy" width="100" height="70" style="object-fit:cover;border-radius:8px;" /> }<div><strong>@v.Marca?.Nombre @v.Modelo?.Nombre</strong><p class="small mb-0">@v.Condicion · @v.Kilometraje.ToString("N0") km · @v.Fotos.Count fotos</p><a asp-controller="Vehiculos" asp-action="Details" asp-route-id="@v.Id">Fotos, condiciones y ficha</a></div></div></td>
+                            <td>@v.Anio</td>
+                            <td><span class="badge bg-info">@v.Estado</span></td>
+                            <td><strong>@(v.PrecioVentaPublico?.ToString("C2", cultura) ?? "—")</strong></td>
+                            <td>
+                                <a asp-controller="Vehiculos" asp-action="Presentar" asp-route-id="@v.Id" asp-route-clienteId="@ViewBag.ClienteId" class="btn btn-sm btn-outline-primary"><i class="ri-eye-line me-1" aria-hidden="true"></i> Mostrar al cliente</a>
+                                @if (v.Estado is "Disponible" or "ListoParaVenta" or "Reservado" or "EnNegociacion")
+                                {
+                                    <a asp-controller="VehiculosVenta" asp-action="Cerrar" asp-route-id="@v.Id" asp-route-clienteId="@ViewBag.ClienteId" class="btn btn-sm btn-primary" title="Abrir el asistente de cierre de venta">
+                                        <i class="ri-hand-coin-line me-1"></i> Cerrar Venta
+                                    </a>
+                                }
+                                @if (User.IsInRole("Admin") || User.IsInRole("Gerente"))
+                                {
+                                    <a asp-action="Precios" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Editar precios</a>
+                                }
+                                <a asp-action="HistorialPrecios" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Historial</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

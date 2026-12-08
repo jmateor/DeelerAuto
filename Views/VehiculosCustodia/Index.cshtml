@@ -1,0 +1,334 @@
+@model Facturapro.Models.ViewModels.CustodiaDashboardViewModel
+@{
+    ViewData["Title"] = "Custodia & Vehículos Reposeídos";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="container-fluid">
+    <!-- Header y Acciones -->
+    <div class="row mb-3 align-items-center">
+        <div class="col-md-6">
+            <div class="d-flex align-items-center gap-3">
+                <div class="avatar-md bg-purple text-white rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="background: linear-gradient(135deg, #6f42c1 0%, #4e2a84 100%); width: 48px; height: 48px;">
+                    <i class="ri-parking-box-fill fs-24"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 fw-bold text-dark">Custodia & Vehículos Reposeídos</h3>
+                    <p class="text-muted mb-0 small">Control de vehículos incautados por financieras, plazos de gracia y pase a venta</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 text-md-end mt-3 mt-md-0 d-flex gap-2 justify-content-md-end">
+            <a asp-controller="VehiculosReportes" asp-action="Custodia" class="btn btn-outline-secondary">
+                <i class="ri-file-chart-line me-1"></i> Reporte Financieras
+            </a>
+            <a asp-action="Recepcion" class="btn btn-primary shadow-sm" style="background: linear-gradient(135deg, #6f42c1 0%, #0d6efd 100%); border: none;">
+                <i class="ri-add-circle-fill me-1"></i> Nueva Recepción de Custodia
+            </a>
+        </div>
+    </div>
+
+    <!-- Tarjetas Métricas Bento -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-primary border-4">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted fs-12 fw-semibold text-uppercase">En Custodia</span>
+                            <h3 class="mb-0 fw-bold text-primary mt-1">@Model.TotalEnCustodia</h3>
+                        </div>
+                        <div class="avatar-sm bg-primary-subtle rounded-circle d-flex align-items-center justify-content-center text-primary" style="width: 38px; height: 38px;">
+                            <i class="ri-car-fill fs-20"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-success border-4">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted fs-12 fw-semibold text-uppercase">Vigentes</span>
+                            <h3 class="mb-0 fw-bold text-success mt-1">@Model.TotalVigentes</h3>
+                        </div>
+                        <div class="avatar-sm bg-success-subtle rounded-circle d-flex align-items-center justify-content-center text-success" style="width: 38px; height: 38px;">
+                            <i class="ri-shield-check-fill fs-20"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-warning border-4">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted fs-12 fw-semibold text-uppercase">Por Vencer (≤5d)</span>
+                            <h3 class="mb-0 fw-bold text-warning mt-1">@Model.TotalPorVencer</h3>
+                        </div>
+                        <div class="avatar-sm bg-warning-subtle rounded-circle d-flex align-items-center justify-content-center text-warning" style="width: 38px; height: 38px;">
+                            <i class="ri-alarm-warning-fill fs-20"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-danger border-4">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted fs-12 fw-semibold text-uppercase">Vencidos (Venta)</span>
+                            <h3 class="mb-0 fw-bold text-danger mt-1">@Model.TotalVencidos</h3>
+                        </div>
+                        <div class="avatar-sm bg-danger-subtle rounded-circle d-flex align-items-center justify-content-center text-danger" style="width: 38px; height: 38px;">
+                            <i class="ri-error-warning-fill fs-20"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-info border-4">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted fs-12 fw-semibold text-uppercase">Devueltos</span>
+                            <h3 class="mb-0 fw-bold text-info mt-1">@Model.TotalDevueltos</h3>
+                        </div>
+                        <div class="avatar-sm bg-info-subtle rounded-circle d-flex align-items-center justify-content-center text-info" style="width: 38px; height: 38px;">
+                            <i class="ri-arrow-go-back-fill fs-20"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-secondary border-4">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted fs-12 fw-semibold text-uppercase">Pasados a Venta</span>
+                            <h3 class="mb-0 fw-bold text-dark mt-1">@Model.TotalPasadosAVenta</h3>
+                        </div>
+                        <div class="avatar-sm bg-secondary-subtle rounded-circle d-flex align-items-center justify-content-center text-secondary" style="width: 38px; height: 38px;">
+                            <i class="ri-shopping-cart-2-fill fs-20"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros y Búsqueda -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body p-3">
+            <form method="get" asp-action="Index" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fs-12 fw-bold text-muted mb-1">Buscar</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="ri-search-line"></i></span>
+                        <input type="text" name="busqueda" value="@Model.Busqueda" class="form-control border-start-0" placeholder="VIN, Placa, Deudor, Caso..." />
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fs-12 fw-bold text-muted mb-1">Financiera</label>
+                    <select name="financieraId" class="form-select">
+                        <option value="">Todas las financieras</option>
+                        @foreach (var f in Model.Financieras)
+                        {
+                            <option value="@f.Id" selected="@(Model.FinancieraIdFiltro == f.Id)">@f.Nombre</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fs-12 fw-bold text-muted mb-1">Patio / Almacén</label>
+                    <select name="almacenId" class="form-select">
+                        <option value="">Todos los patios</option>
+                        @foreach (var a in Model.Almacenes)
+                        {
+                            <option value="@a.Id" selected="@(Model.AlmacenIdFiltro == a.Id)">@a.Nombre</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fs-12 fw-bold text-muted mb-1">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="Todos" selected="@(Model.EstadoFiltro == "Todos" || string.IsNullOrEmpty(Model.EstadoFiltro))">Todos los estados</option>
+                        <option value="EnCustodia" selected="@(Model.EstadoFiltro == "EnCustodia")">🟢 Vigente</option>
+                        <option value="PorVencer" selected="@(Model.EstadoFiltro == "PorVencer")">🟡 Por Vencer (≤5d)</option>
+                        <option value="VencidoListoParaVenta" selected="@(Model.EstadoFiltro == "VencidoListoParaVenta")">🔴 Vencido (Listo Venta)</option>
+                        <option value="DevueltoACliente" selected="@(Model.EstadoFiltro == "DevueltoACliente")">🔵 Devuelto a Cliente</option>
+                        <option value="ComercializadoEnVenta" selected="@(Model.EstadoFiltro == "ComercializadoEnVenta")">🏷️ Puesto a la Venta</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="ri-filter-3-line me-1"></i> Filtrar
+                    </button>
+                    <a asp-action="Index" class="btn btn-light" title="Limpiar filtros">
+                        <i class="ri-refresh-line"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Listado de Vehículos en Custodia -->
+    @if (!Model.Registros.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-3 text-center p-5">
+            <div class="avatar-lg bg-light rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 72px; height: 72px;">
+                <i class="ri-parking-box-line fs-36 text-muted"></i>
+            </div>
+            <h4 class="fw-bold text-dark">No hay vehículos registrados en custodia</h4>
+            <p class="text-muted mb-3">No se encontraron registros con los filtros seleccionados o aún no se han recibido vehículos reposeídos.</p>
+            <div>
+                <a asp-action="Recepcion" class="btn btn-primary px-4">
+                    <i class="ri-add-circle-line me-1"></i> Registrar Primer Ingreso de Custodia
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var c in Model.Registros)
+            {
+                var veh = c.Vehiculo;
+                var fotoPortada = c.FotoExteriorFrente ?? veh?.Fotos.FirstOrDefault()?.RutaArchivo ?? "/images/car-placeholder.png";
+
+                <div class="col-md-6 col-xl-4">
+                    <div class="card border-0 shadow-sm rounded-3 h-100 position-relative overflow-hidden">
+                        <!-- Franja lateral de estado semáforo -->
+                        <div class="position-absolute top-0 start-0 bottom-0" style="width: 6px; background-color: @(c.EstadoCustodia switch {
+                            "EnCustodia" => "#198754",
+                            "PorVencer" => "#ffc107",
+                            "VencidoListoParaVenta" => "#dc3545",
+                            "DevueltoACliente" => "#0dcaf0",
+                            "ComercializadoEnVenta" => "#6f42c1",
+                            _ => "#6c757d"
+                        });"></div>
+
+                        <div class="card-body p-3 ps-4">
+                            <!-- Cabecera de la tarjeta -->
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <span class="badge bg-purple-subtle text-purple fs-11 fw-semibold mb-1" style="background-color: #f3e8ff; color: #6f42c1;">
+                                        <i class="ri-bank-line me-1"></i>@(c.Financiera?.Nombre ?? "Financiera Aliada")
+                                    </span>
+                                    <h5 class="fw-bold text-dark mb-0">@veh?.Marca?.Nombre @veh?.Modelo?.Nombre @veh?.Anio</h5>
+                                </div>
+                                <div>
+                                    @if (c.EstadoCustodia == "EnCustodia")
+                                    {
+                                        <span class="badge bg-success"><i class="ri-checkbox-circle-line me-1"></i>Vigente</span>
+                                    }
+                                    else if (c.EstadoCustodia == "PorVencer")
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="ri-alarm-warning-line me-1"></i>Por Vencer</span>
+                                    }
+                                    else if (c.EstadoCustodia == "VencidoListoParaVenta")
+                                    {
+                                        <span class="badge bg-danger"><i class="ri-error-warning-line me-1"></i>Vencido (Listo Venta)</span>
+                                    }
+                                    else if (c.EstadoCustodia == "DevueltoACliente")
+                                    {
+                                        <span class="badge bg-info text-white"><i class="ri-arrow-go-back-line me-1"></i>Devuelto</span>
+                                    }
+                                    else if (c.EstadoCustodia == "ComercializadoEnVenta")
+                                    {
+                                        <span class="badge bg-secondary"><i class="ri-shopping-cart-2-line me-1"></i>Puesto a Venta</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Imagen y Datos Básicos -->
+                            <div class="row g-2 align-items-center mb-3">
+                                <div class="col-4">
+                                    <img src="@fotoPortada" class="img-fluid rounded-2 object-fit-cover w-100 shadow-sm" style="height: 85px;" alt="Vehículo" onerror="this.src='/images/car-placeholder.png';" />
+                                </div>
+                                <div class="col-8">
+                                    <div class="fs-12 text-muted mb-1">
+                                        <span class="fw-semibold text-dark">VIN:</span> <code class="text-primary">@veh?.VIN</code>
+                                    </div>
+                                    <div class="fs-12 text-muted mb-1">
+                                        <span class="fw-semibold text-dark">Placa:</span> @(veh?.Placa ?? "Sin placa") &bull; <span class="fw-semibold text-dark">Color:</span> @(veh?.Color?.Nombre ?? "N/A")
+                                    </div>
+                                    <div class="fs-12 text-muted">
+                                        <span class="fw-semibold text-dark">Motor:</span>
+                                        @if (c.MotorEnciende)
+                                        {
+                                            <span class="text-success fw-semibold"><i class="ri-check-line"></i> Prende</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger fw-semibold"><i class="ri-close-line"></i> No Prende</span>
+                                        }
+                                        &bull; <span>@c.KilometrajeEntrada.ToString("N0") km</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bloque de Deudor y Plazo -->
+                            <div class="bg-light p-2 rounded-2 mb-3 fs-12">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted"><i class="ri-user-line me-1"></i>Deudor / Titular:</span>
+                                    <span class="fw-semibold text-dark">@c.ClienteDeudorNombre</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted"><i class="ri-calendar-line me-1"></i>Ingreso:</span>
+                                    <span>@c.FechaIngreso.ToString("dd/MM/yyyy") (@c.DiasTranscurridos días)</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted"><i class="ri-timer-flash-line me-1"></i>Límite Pago:</span>
+                                    @if (c.EstaVencido)
+                                    {
+                                        <span class="text-danger fw-bold"><i class="ri-close-circle-fill"></i> Vencido hace @Math.Abs(c.DiasRestantesGracia) días</span>
+                                    }
+                                    else if (c.EstaPorVencer)
+                                    {
+                                        <span class="text-warning fw-bold"><i class="ri-time-fill"></i> Vence en @c.DiasRestantesGracia días</span>
+                                    }
+                                    else if (c.EstadoCustodia == "DevueltoACliente")
+                                    {
+                                        <span class="text-info fw-semibold">Liberado @(c.FechaLiberacionReal?.ToString("dd/MM/yyyy") ?? "")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success fw-semibold">@c.FechaVencimientoGracia.ToString("dd/MM/yyyy") (@c.DiasRestantesGracia días rest.)</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Ubicación Física en Patio -->
+                            <div class="d-flex justify-content-between align-items-center border-top pt-2 fs-12">
+                                <div>
+                                    <i class="ri-map-pin-2-fill text-danger me-1"></i>
+                                    <strong>@(c.Almacen?.Nombre ?? "Patio Principal")</strong>
+                                    <small class="text-muted ms-1">(Fila @(c.Fila ?? "-"), Pos @(c.Posicion ?? "-"))</small>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-primary px-3">
+                                        <i class="ri-eye-line me-1"></i> Ficha
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

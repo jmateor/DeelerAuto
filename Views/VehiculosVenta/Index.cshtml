@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Nueva venta · paso a paso";
+    var canFinance = User.IsInRole("Admin") || User.IsInRole("Gerente");
+}
+<div class="sales-workspace">
+    <section class="sales-welcome" aria-labelledby="sales-title">
+        <div>
+            <span class="sales-eyebrow">TU RUTA DE VENTA</span>
+            <h1 id="sales-title">De la primera visita a la entrega.</h1>
+            <p>Empieza con el cliente y sigue estas cinco etapas. Si ya tienes el cliente y el vehículo, puedes ir directamente al cierre.</p>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a asp-controller="Clientes" asp-action="Index" class="btn btn-primary"><i class="ri-user-add-line me-1" aria-hidden="true"></i> Empezar con el cliente</a>
+                <a asp-controller="VehiculosComercializacion" asp-action="Index" class="btn btn-outline-secondary">Ya tengo cliente · elegir vehículo <i class="ri-arrow-right-line ms-1" aria-hidden="true"></i></a>
+            </div>
+        </div>
+        <div class="sales-welcome-note"><i class="ri-route-line" aria-hidden="true"></i><strong>Una venta, cinco etapas</strong><span>La reserva y el financiamiento se usan solo cuando el cliente los necesita.</span></div>
+    </section>
+
+    <div class="sales-section-heading"><h2>¿En qué etapa estás?</h2><span>Abre la etapa que necesitas continuar.</span></div>
+    <div class="sales-stage-grid">
+        <section class="sales-stage-card">
+            <span class="sales-card-number">01</span><i class="ri-user-3-line sales-card-icon" aria-hidden="true"></i>
+            <h2>Preparar al cliente</h2><p>Busca al cliente para evitar duplicados. Si es nuevo, registra sus datos, identificación y contacto.</p>
+            <ul><li>Completa sus datos personales o de empresa.</li><li>Abre su ficha y revisa “Documentos y Expediente”.</li><li>Adjunta los documentos necesarios para la operación.</li></ul>
+            <div class="sales-card-actions"><a asp-controller="Clientes" asp-action="Index" class="btn btn-outline-primary">Buscar cliente</a><a asp-controller="Clientes" asp-action="Create">Registrar uno nuevo <i class="ri-arrow-right-line" aria-hidden="true"></i></a></div>
+        </section>
+        <section class="sales-stage-card">
+            <span class="sales-card-number">02</span><i class="ri-car-line sales-card-icon" aria-hidden="true"></i>
+            <h2>Elegir y mostrar el vehículo</h2><p>Consulta las unidades y abre la ficha del vehículo que le interesa al cliente.</p>
+            <ul><li>Revisa disponibilidad y precio de venta.</li><li>Consulta las fotos y los datos del vehículo.</li><li>Si necesita una prueba, coordínala en Prospectos y pruebas de manejo.</li></ul>
+            <div class="sales-card-actions"><a asp-controller="VehiculosComercializacion" asp-action="Index" class="btn btn-outline-primary">Ver vehículos para vender</a><a asp-controller="VehiculosCrm" asp-action="Index">Coordinar una prueba <i class="ri-arrow-right-line" aria-hidden="true"></i></a></div>
+        </section>
+        <section class="sales-stage-card">
+            <span class="sales-card-number">03</span><i class="ri-hand-coin-line sales-card-icon" aria-hidden="true"></i>
+            <h2>Acordar la compra</h2><p>Define el precio y la forma de pago. La cotización, la reserva y el crédito son opciones según la operación.</p>
+            <ul><li>Prepara una cotización si el cliente necesita una propuesta.</li><li>Registra la reserva si entrega un anticipo.</li><li>Evalúa el crédito si necesita financiamiento.</li></ul>
+            <div class="sales-card-actions"><a asp-controller="Cotizaciones" asp-action="Index" class="btn btn-outline-primary">Ver cotizaciones</a><a asp-controller="VehiculosSeparacion" asp-action="Index">Reservas y anticipos <i class="ri-arrow-right-line" aria-hidden="true"></i></a>
+                @if (canFinance) { <a asp-controller="SolicitudesFinanciamiento" asp-action="PreEvaluacion">Evaluar financiamiento <i class="ri-arrow-right-line" aria-hidden="true"></i></a> }
+                else { <small>Para evaluar el crédito, solicita apoyo al gerente.</small> }
+            </div>
+        </section>
+        <section class="sales-stage-card sales-stage-primary" id="cerrar">
+            <span class="sales-card-number">04</span><i class="ri-bill-line sales-card-icon" aria-hidden="true"></i>
+            <h2>Formalizar la venta</h2><p>En la lista de vehículos, pulsa “Cerrar venta” en la unidad elegida para abrir el asistente.</p>
+            <ul><li>Selecciona al cliente y confirma el precio acordado.</li><li>Revisa el pago, el financiamiento o el vehículo recibido a cambio.</li><li>Confirma la operación y revisa la factura resultante.</li></ul>
+            <div class="sales-card-actions"><a asp-controller="VehiculosComercializacion" asp-action="Index" class="btn btn-primary">Elegir vehículo y cerrar venta <i class="ri-arrow-right-line ms-1" aria-hidden="true"></i></a><a asp-controller="Facturas" asp-action="Index">Consultar ventas registradas</a></div>
+        </section>
+        <section class="sales-stage-card">
+            <span class="sales-card-number">05</span><i class="ri-file-list-3-line sales-card-icon" aria-hidden="true"></i>
+            <h2>Revisar documentos y entregar</h2><p>Después del cierre, revisa el expediente del vehículo y los documentos de la operación.</p>
+            <ul><li>Revisa la factura y los documentos generados.</li><li>Completa los documentos que falten y recoge las firmas.</li><li>Verifica el pago y coordina la entrega y el traspaso.</li></ul>
+            <div class="sales-card-actions"><a asp-controller="VehiculosExpediente" asp-action="Index" class="btn btn-outline-primary">Abrir expedientes</a><a asp-controller="VehiculosGestoria" asp-action="Index">Consultar traspasos <i class="ri-arrow-right-line" aria-hidden="true"></i></a></div>
+        </section>
+        <aside class="sales-help-card"><i class="ri-information-line" aria-hidden="true"></i><h2>Dos expedientes, una operación</h2><p><strong>El del cliente</strong> contiene su identificación, datos y documentos personales.</p><p><strong>El del vehículo</strong> contiene las fotos, documentos de la unidad y los contratos de la operación.</p><p>No necesitas reservar un vehículo para venderlo al contado. Usa el asistente de cierre cuando la compra esté acordada.</p></aside>
+    </div>
+</div>

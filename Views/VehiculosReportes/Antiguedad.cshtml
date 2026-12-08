@@ -1,0 +1,61 @@
+@model List<Facturapro.Models.Entities.Vehiculo>
+@{
+    ViewData["Title"] = "Reporte de Antigüedad";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <h2 class="page-title"><i class="ri-time-line me-2"></i>Reporte de Antigüedad</h2>
+        <p class="text-muted">Vehículos con más de @(ViewBag.Dias ?? 90) días en inventario (alerta de rotación).</p>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-2">
+                <input type="number" name="dias" value="@ViewBag.Dias" min="0" class="form-control" placeholder="Días" />
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100"><i class="ri-search-line"></i> Filtrar</button>
+            </div>
+        </form>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover table-centered">
+                    <thead>
+                        <tr>
+                            <th>VIN</th>
+                            <th>Vehículo</th>
+                            <th>Año</th>
+                            <th>Estado</th>
+                            <th>Días en Inventario</th>
+                            <th>Alerta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in Model.OrderByDescending(x => x.DiasEnInventario))
+                        {
+                            var alerta = v.DiasEnInventario > 90 ? "Crítica" :
+                                         v.DiasEnInventario > 60 ? "Alta" :
+                                         v.DiasEnInventario > 30 ? "Media" : "OK";
+                            var color = v.DiasEnInventario > 90 ? "bg-danger" :
+                                        v.DiasEnInventario > 60 ? "bg-warning" :
+                                        v.DiasEnInventario > 30 ? "bg-info" : "bg-success";
+                            <tr>
+                                <td><code>@v.VIN</code></td>
+                                <td>@v.Marca?.Nombre @v.Modelo?.Nombre</td>
+                                <td>@v.Anio</td>
+                                <td><span class="badge bg-info">@v.Estado</span></td>
+                                <td><strong>@v.DiasEnInventario</strong></td>
+                                <td><span class="badge @color">@alerta</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

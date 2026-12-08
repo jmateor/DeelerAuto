@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "Facturapro": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:7136;http://localhost:61636;http://localhost:5000"
+    }
+  }
+}

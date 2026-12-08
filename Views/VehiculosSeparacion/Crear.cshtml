@@ -1,0 +1,204 @@
+@model Facturapro.Models.ViewModels.VehiculoSeparacionCrearViewModel
+@{
+    ViewData["Title"] = "Apartar Vehículo con Abono";
+    var vehiculos = ViewBag.VehiculosDisponibles as List<Facturapro.Models.Entities.Vehiculo> ?? new();
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <a asp-action="Index" class="btn btn-light btn-sm rounded-circle p-2 shadow-sm" style="width: 38px; height: 38px;">
+                <i class="ri-arrow-left-line fs-18"></i>
+            </a>
+            <div>
+                <h3 class="mb-0 fw-bold text-dark">
+                    <i class="ri-bookmark-3-fill text-warning me-2"></i>Nueva Separación / Apartar Vehículo
+                </h3>
+                <p class="text-muted mb-0 small">Registra el anticipo económico del cliente y bloquea el vehículo en estado <strong>Reservado</strong>.</p>
+            </div>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="ri-list-check me-1"></i> Ver Separaciones Activas
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0 fw-bold text-dark">
+                        <i class="ri-hand-coin-line text-success me-2 fs-20"></i>
+                        Datos del Abono y Términos de la Reserva
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Crear" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- Selección de Vehículo -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-6">Vehículo a Apartar <span class="text-danger">*</span></label>
+                            @if (Model.VehiculoId > 0)
+                            {
+                                <input type="hidden" asp-for="VehiculoId" />
+                                <input type="hidden" asp-for="PrecioVentaPublico" id="hiddenPrecioVenta" />
+                                <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge bg-primary mb-1">Vehículo Seleccionado</span>
+                                        <h5 class="mb-1 fw-bold text-dark">@Model.VehiculoResumen</h5>
+                                        <span class="text-muted small">VIN: <code class="fw-bold">@Model.VIN</code></span>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-dark fs-13 px-3 py-2">Precio: RD$ @Model.PrecioVentaPublico.ToString("N2")</span>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <select asp-for="VehiculoId" id="selectVehiculo" class="form-select form-select-lg" required>
+                                    <option value="">-- Seleccione un Vehículo del Inventario Disponible --</option>
+                                    @foreach (var v in vehiculos)
+                                    {
+                                        var precio = v.PrecioVentaPublico ?? v.PrecioLista ?? 0m;
+                                        <option value="@v.Id" data-precio="@precio" data-vin="@v.VIN" data-resumen="@v.Marca?.Nombre @v.Modelo?.Nombre @v.Anio">
+                                            @v.Marca?.Nombre @v.Modelo?.Nombre @v.Anio — (VIN: @v.VIN) — Estado: @v.Estado — @(precio > 0 ? $"RD$ {precio:N2}" : "Precio a convenir")
+                                        </option>
+                                    }
+                                </select>
+                                <span asp-validation-for="VehiculoId" class="text-danger small"></span>
+                                <small class="text-muted d-block mt-1">Al seleccionar el vehículo se cargarán automáticamente los montos sugeridos.</small>
+                            }
+                        </div>
+
+                        <!-- Selección de Cliente -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label asp-for="ClienteId" class="form-label fw-bold mb-0">Cliente / Depositante <span class="text-danger">*</span></label>
+                                <a asp-controller="Clientes" asp-action="Create" target="_blank" class="text-primary small text-decoration-none">
+                                    <i class="ri-user-add-line me-1"></i>+ Registrar Nuevo Cliente
+                                </a>
+                            </div>
+                            <select asp-for="ClienteId" class="form-select form-select-lg" required>
+                                <option value="">-- Seleccionar Cliente Registrado --</option>
+                                @foreach (var c in Model.ClientesDisponibles)
+                                {
+                                    <option value="@c.Id" selected="@(Model.ClienteId == c.Id)">
+                                        @c.Nombre @(string.IsNullOrEmpty(c.RNC) ? "" : $"— RNC/Cédula: {c.RNC}") @(string.IsNullOrEmpty(c.Telefono) ? "" : $"— Tel: {c.Telefono}")
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="ClienteId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Card de Montos y Balance -->
+                        <div class="card border-primary border-opacity-25 bg-light mb-4">
+                            <div class="card-body p-3">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="PrecioTotalPactado" class="form-label fw-bold">Precio Total Acordado del Vehículo (DOP) <span class="text-danger">*</span></label>
+                                        <div class="input-group input-group-lg">
+                                            <span class="input-group-text fw-bold">RD$</span>
+                                            <input asp-for="PrecioTotalPactado" id="txtPrecioPactado" type="number" step="0.01" class="form-control fw-bold" placeholder="0.00" required oninput="calcularBalance()" />
+                                        </div>
+                                        <span asp-validation-for="PrecioTotalPactado" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="MontoAbono" class="form-label fw-bold text-success">Monto del Abono / Anticipo en Caja (DOP) <span class="text-danger">*</span></label>
+                                        <div class="input-group input-group-lg">
+                                            <span class="input-group-text bg-success text-white fw-bold">RD$</span>
+                                            <input asp-for="MontoAbono" id="txtMontoAbono" type="number" step="0.01" class="form-control fw-bold text-success" placeholder="0.00" required oninput="calcularBalance()" />
+                                        </div>
+                                        <span asp-validation-for="MontoAbono" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Balance Pendiente Preview -->
+                                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                                    <span class="text-muted fw-semibold">Balance Pendiente para el Cierre de Venta:</span>
+                                    <span class="fs-5 fw-bold text-primary" id="lblBalancePendiente">RD$ 0.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Método de Pago y Fecha Límite -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label asp-for="MetodoPago" class="form-label fw-bold">Método de Pago *</label>
+                                <select asp-for="MetodoPago" class="form-select">
+                                    <option value="Efectivo">Efectivo en Caja</option>
+                                    <option value="Transferencia">Transferencia Bancaria</option>
+                                    <option value="Tarjeta">Tarjeta de Débito/Crédito</option>
+                                    <option value="Cheque">Cheque</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="ReferenciaPago" class="form-label fw-bold">No. Transferencia / Autorización</label>
+                                <input asp-for="ReferenciaPago" type="text" class="form-control" placeholder="Ej: BANRESERVAS-894120" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="FechaLimite" class="form-label fw-bold text-danger">Fecha Límite de Reserva <span class="text-danger">*</span></label>
+                                <input asp-for="FechaLimite" type="date" class="form-control" required />
+                                <span asp-validation-for="FechaLimite" class="text-danger small"></span>
+                                <small class="text-muted">Plazo máximo para formalizar el traspaso.</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Notas" class="form-label fw-bold">Condiciones / Observaciones de la Separación</label>
+                            <textarea asp-for="Notas" class="form-control" rows="3" placeholder="Ej: Se aparta el vehículo sujeto a aprobación de financiamiento con Banco BHD / Financiera."></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-lg px-4 fw-bold shadow-sm">
+                                <i class="ri-check-line me-1"></i> Confirmar y Emitir Recibo de Separación
+                            </button>
+                            <a asp-action="Index" class="btn btn-light btn-lg">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var selectVehiculo = document.getElementById('selectVehiculo');
+            if (selectVehiculo) {
+                selectVehiculo.addEventListener('change', function() {
+                    var selectedOpt = this.options[this.selectedIndex];
+                    if (selectedOpt && selectedOpt.value) {
+                        var precio = parseFloat(selectedOpt.getAttribute('data-precio')) || 0;
+                        var txtPrecio = document.getElementById('txtPrecioPactado');
+                        var txtAbono = document.getElementById('txtMontoAbono');
+
+                        if (precio > 0) {
+                            txtPrecio.value = precio.toFixed(2);
+                            // Sugerir 10% de abono
+                            txtAbono.value = (precio * 0.10).toFixed(2);
+                        } else {
+                            if (!txtPrecio.value || txtPrecio.value == 0) txtPrecio.value = '';
+                            if (!txtAbono.value || txtAbono.value == 0) txtAbono.value = '';
+                        }
+                        calcularBalance();
+                    }
+                });
+            }
+            calcularBalance();
+        });
+
+        function calcularBalance() {
+            var precio = parseFloat(document.getElementById('txtPrecioPactado').value) || 0;
+            var abono = parseFloat(document.getElementById('txtMontoAbono').value) || 0;
+            var balance = Math.max(0, precio - abono);
+            var lbl = document.getElementById('lblBalancePendiente');
+            if (lbl) {
+                lbl.textContent = 'RD$ ' + balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+        }
+    </script>
+}

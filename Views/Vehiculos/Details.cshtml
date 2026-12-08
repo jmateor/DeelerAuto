@@ -1,0 +1,173 @@
+@model Facturapro.Models.ViewModels.VehiculoPrecioViewModel
+@{
+    var vehiculo = Model.Vehiculo;
+    ViewData["Title"] = $"Vehículo {vehiculo.VIN}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">@vehiculo.Marca?.Nombre @vehiculo.Modelo?.Nombre @vehiculo.Anio</h2>
+                <p class="text-muted">VIN: <code>@vehiculo.VIN</code> &middot; Placa: <strong>@vehiculo.Placa</strong></p>
+            </div>
+            <div class="col-auto">
+                @if (vehiculo.Estado is "Disponible" or "ListoParaVenta" or "Reservado" or "EnNegociacion")
+                {
+                    <a asp-controller="VehiculosVenta" asp-action="Cerrar" asp-route-id="@vehiculo.Id" asp-route-clienteId="@Context.Request.Query["clienteId"].ToString()" class="btn btn-primary">Cerrar venta</a>
+                }
+                <a asp-controller="Vehiculos" asp-action="Presentar" asp-route-id="@vehiculo.Id" asp-route-clienteId="@Context.Request.Query["clienteId"].ToString()" class="btn btn-outline-primary">Mostrar al cliente</a>
+                <details class="d-inline-block">
+                    <summary class="btn btn-outline-secondary">Opciones de inventario</summary>
+                    <form asp-controller="Vehiculos" asp-action="SincronizarProductoEspejo" method="post" class="mt-2">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Sincronizar con inventario POS</button>
+                    </form>
+                </details>
+                <a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@vehiculo.Id" class="btn btn-outline-secondary">
+                    <i class="ri-folders-line"></i> Expediente Digital
+                </a>
+                <a asp-action="Edit" asp-route-id="@vehiculo.Id" class="btn btn-warning">
+                    <i class="ri-edit-line"></i> Editar
+                </a>
+                <a asp-action="Index" class="btn btn-link">← Volver</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (vehiculo.Estado == "Recibido")
+{
+    <div class="container-xl mt-3"><div class="alert alert-info"><strong>Siguiente paso: revisar y preparar para la venta.</strong> Revisa las fotos y condiciones. Cuando la unidad esté lista, define su precio de venta y cambia el estado a Disponible o Listo para venta. <a asp-action="Edit" asp-route-id="@vehiculo.Id" class="btn btn-primary btn-sm ms-2">Preparar para venta</a></div></div>
+}
+<section class="container-xl my-4 reception-gallery" aria-labelledby="fotosVehiculoTitulo">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h2 id="fotosVehiculoTitulo" class="fs-22">Fotos y condiciones del vehículo</h2><a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@vehiculo.Id" asp-route-tab="fotos" class="btn btn-outline-primary">Administrar fotos del expediente</a></div>
+    <div class="card card-body mb-3"><p class="mb-1"><strong>Condición:</strong> @vehiculo.Condicion · @vehiculo.Kilometraje.ToString("N0") km</p><p class="mb-0"><strong>Condiciones / notas de recepción:</strong> @(vehiculo.NotasGenerales ?? "No se registraron observaciones.")</p></div>
+    @if (!vehiculo.Fotos.Any()) { <div class="alert alert-info">Esta unidad todavía no tiene fotos. Puedes cargarlas desde su expediente.</div> }
+    <div class="row g-3">@foreach (var foto in vehiculo.Fotos.OrderByDescending(f => f.EsPortada).ThenBy(f => f.Orden)) { <figure class="col-md-4 col-lg-3"><a href="@foto.RutaArchivo" target="_blank" rel="noopener"><img src="@foto.RutaArchivo" alt="@(foto.Descripcion ?? "Foto del vehículo")" loading="lazy" /></a><figcaption class="small mt-2">@(foto.Descripcion ?? foto.NombreOriginal) · @foto.FechaSubida.ToString("dd/MM/yyyy")</figcaption></figure> }</div>
+</section>
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Identidad</h3></div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-4">VIN</dt><dd class="col-sm-8"><code>@vehiculo.VIN</code></dd>
+                            <dt class="col-sm-4">Placa</dt><dd class="col-sm-8">@vehiculo.Placa</dd>
+                            <dt class="col-sm-4">Marca</dt><dd class="col-sm-8">@vehiculo.Marca?.Nombre</dd>
+                            <dt class="col-sm-4">Modelo</dt><dd class="col-sm-8">@vehiculo.Modelo?.Nombre</dd>
+                            <dt class="col-sm-4">Año</dt><dd class="col-sm-8">@vehiculo.Anio</dd>
+                            <dt class="col-sm-4">Color</dt><dd class="col-sm-8">@vehiculo.Color?.Nombre</dd>
+                            <dt class="col-sm-4">Tipo</dt><dd class="col-sm-8">@vehiculo.CategoriaVehiculo?.Nombre</dd>
+                            <dt class="col-sm-4">Condición</dt><dd class="col-sm-8">@vehiculo.Condicion</dd>
+                            <dt class="col-sm-4">Origen</dt><dd class="col-sm-8">@vehiculo.Origen</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Datos Mecánicos</h3></div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-5">Nº Motor</dt><dd class="col-sm-7">@vehiculo.NumeroMotor</dd>
+                            <dt class="col-sm-5">Nº Chasis</dt><dd class="col-sm-7">@vehiculo.NumeroChasis</dd>
+                            <dt class="col-sm-5">Cilindrada</dt><dd class="col-sm-7">@vehiculo.Cilindrada</dd>
+                            <dt class="col-sm-5">Transmisión</dt><dd class="col-sm-7">@vehiculo.Transmision</dd>
+                            <dt class="col-sm-5">Combustible</dt><dd class="col-sm-7">@vehiculo.Combustible</dd>
+                            <dt class="col-sm-5">Tracción</dt><dd class="col-sm-7">@vehiculo.Traccion</dd>
+                            <dt class="col-sm-5">Kilometraje</dt><dd class="col-sm-7">@vehiculo.Kilometraje.ToString("N0") km</dd>
+                            <dt class="col-sm-5">Puertas/Pasajeros</dt><dd class="col-sm-7">@vehiculo.NumeroPuertas / @vehiculo.NumeroPasajeros</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Ubicación y Estado</h3></div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-4">Sucursal</dt><dd class="col-sm-8">@vehiculo.Sucursal?.Nombre</dd>
+                            <dt class="col-sm-4">Patio</dt><dd class="col-sm-8">@vehiculo.Almacen?.Nombre</dd>
+                            <dt class="col-sm-4">Fila / Posición</dt><dd class="col-sm-8">@vehiculo.Fila - @vehiculo.Posicion</dd>
+                            <dt class="col-sm-4">Fecha Ingreso</dt><dd class="col-sm-8">@vehiculo.FechaIngreso.ToString("dd/MM/yyyy")</dd>
+                            <dt class="col-sm-4">Días en inventario</dt><dd class="col-sm-8"><strong>@vehiculo.DiasEnInventario</strong> días</dd>
+                            <dt class="col-sm-4">Estado</dt><dd class="col-sm-8"><span class="badge bg-info">@vehiculo.Estado</span></dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0">Precios</h3>
+                        <span class="badge bg-soft-info text-info" title="Tasa de cambio aplicada">
+                            <i class="ri-exchange-dollar-line"></i> RD$ @Model.TasaUSD.ToString("N2") / USD
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-2">
+                            <dt class="col-sm-4">Compra</dt>
+                            <dd class="col-sm-8">
+                                @(vehiculo.PrecioCompra?.ToString("C2", cultura) ?? "—")
+                                @if (Model.PrecioCompraUSD.HasValue)
+                                {
+                                    <small class="text-muted ms-1">≈ USD$ @Model.PrecioCompraUSD.Value.ToString("N2")</small>
+                                }
+                            </dd>
+
+                            <dt class="col-sm-4">Lista</dt>
+                            <dd class="col-sm-8">
+                                @(vehiculo.PrecioLista?.ToString("C2", cultura) ?? "—")
+                                @if (Model.PrecioListaUSD.HasValue)
+                                {
+                                    <small class="text-muted ms-1">≈ USD$ @Model.PrecioListaUSD.Value.ToString("N2")</small>
+                                }
+                            </dd>
+
+                            <dt class="col-sm-4">Venta Público</dt>
+                            <dd class="col-sm-8">
+                                @if (Model.TienePromocion)
+                                {
+                                    <span class="text-decoration-line-through text-muted">@vehiculo.PrecioVentaPublico?.ToString("C2", cultura)</span>
+                                    <br />
+                                    <strong class="text-success fs-5">@vehiculo.PrecioPromocion?.ToString("C2", cultura)</strong>
+                                    <span class="badge bg-soft-success text-success ms-1"><i class="ri-price-tag-3-line"></i> Promo</span>
+                                    @if (Model.PrecioPromocionUSD.HasValue)
+                                    {
+                                        <small class="text-muted ms-1 d-block">≈ USD$ @Model.PrecioPromocionUSD.Value.ToString("N2")</small>
+                                    }
+                                }
+                                else
+                                {
+                                    <strong class="fs-5">@(vehiculo.PrecioVentaPublico?.ToString("C2", cultura) ?? "—")</strong>
+                                    @if (Model.PrecioVentaUSD.HasValue)
+                                    {
+                                        <small class="text-muted ms-1 d-block">≈ USD$ @Model.PrecioVentaUSD.Value.ToString("N2")</small>
+                                    }
+                                }
+                            </dd>
+
+                            <dt class="col-sm-4">Margen</dt>
+                            <dd class="col-sm-8">@vehiculo.MargenBruto?.ToString("C2", cultura) (@vehiculo.MargenPorcentaje?.ToString("0.0")%)</dd>
+
+                            <dt class="col-sm-4">Comisión Vendedor</dt>
+                            <dd class="col-sm-8">@(vehiculo.PorcentajeComisionVendedor?.ToString("0.00") ?? "—")%</dd>
+                        </dl>
+
+                        <small class="text-muted d-block mb-3">
+                            <i class="ri-time-line"></i> Tasa consultada: @Model.FechaTasa.ToString("dd/MM/yyyy HH:mm")
+                        </small>
+
+                        <a asp-controller="Cotizaciones" asp-action="Wizard" class="btn btn-primary w-100">
+                            <i class="ri-file-paper-line me-1"></i> Cotizar este vehículo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

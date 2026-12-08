@@ -1,0 +1,281 @@
+@model Facturapro.Models.ViewModels.ExpedientesPlantillasIndexViewModel
+@{
+    ViewData["Title"] = "Plantillas de Expedientes";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">
+                    <i class="ri-file-word-2-line me-2"></i>Plantillas de Expedientes
+                </h2>
+                <p class="text-muted">
+                    Suba sus propios archivos <code>.docx</code> con formato legal para cada categoría de documento del expediente.
+                    El sistema detecta automáticamente los tokens <code>{{Token}}</code> y los reemplaza al generar.
+                    Solo una plantilla activa por categoría.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        @* Mensajes flash *@
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible" role="alert">
+                <div class="d-flex">
+                    <div><i class="ri-check-double-line me-2"></i></div>
+                    <div>@TempData["SuccessMessage"]</div>
+                </div>
+                <a class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></a>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible" role="alert">
+                <div class="d-flex">
+                    <div><i class="ri-error-warning-line me-2"></i></div>
+                    <div>@TempData["ErrorMessage"]</div>
+                </div>
+                <a class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></a>
+            </div>
+        }
+
+        @* ============ Stat tiles ============ *@
+        <div class="row row-cards mb-3">
+            <div class="col-sm-6 col-lg-3">
+                <div class="card card-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-primary text-white avatar">
+                                    <i class="ri-file-word-2-line"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium">@Model.Items.Count</div>
+                                <div class="text-muted small">Plantillas subidas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card card-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-success text-white avatar">
+                                    <i class="ri-checkbox-circle-line"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium">@Model.Items.Count(i => i.Plantilla.Activa)</div>
+                                <div class="text-muted small">Activas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card card-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-warning text-white avatar">
+                                    <i class="ri-code-s-slash-line"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium">@Model.Items.Sum(i => i.CantidadTokens)</div>
+                                <div class="text-muted small">Tokens detectados</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card card-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-info text-white avatar">
+                                    <i class="ri-file-text-line"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium">@Model.Categorias.Count</div>
+                                <div class="text-muted small">Categorías disponibles</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ============ Tarjetas por categoría (una por cada categoría del catálogo) ============ *@
+        <div class="row row-cards">
+            @foreach (var cat in Model.Categorias)
+            {
+                var item = Model.Items.FirstOrDefault(i => string.Equals(i.Plantilla.CategoriaSlug, cat.Slug, StringComparison.OrdinalIgnoreCase));
+
+                <div class="col-12 col-lg-6 col-xl-4 mb-3">
+                    <div class="card h-100 plantilla-card">
+                        <div class="card-body">
+                            @* Encabezado: icono + nombre + badge *@
+                            <div class="d-flex align-items-start mb-3">
+                                <span class="avatar bg-@cat.Color text-white me-3">
+                                    <i class="@cat.Icono"></i>
+                                </span>
+                                <div class="flex-fill">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <h3 class="card-title mb-0">@cat.Nombre</h3>
+                                        @if (item != null && item.Plantilla.Activa)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="ri-checkbox-circle-line me-1"></i>Usando plantilla .docx
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">
+                                                <i class="ri-file-text-line me-1"></i>Fallback .txt
+                                            </span>
+                                        }
+                                    </div>
+                                    <div class="text-muted small">@cat.Descripcion</div>
+                                </div>
+                            </div>
+
+                            @* Detalle de la plantilla activa (si existe) *@
+                            @if (item != null)
+                            {
+                                <div class="mb-3 p-2 rounded bg-light">
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <div class="font-weight-medium text-truncate" title="@item.Plantilla.NombreArchivo">
+                                            <i class="ri-attachment-2 me-1"></i>@item.Plantilla.NombreArchivo
+                                        </div>
+                                        <span class="text-muted small">@(item.Plantilla.TamanoBytes / 1024) KB</span>
+                                    </div>
+                                    <div class="text-muted small">
+                                        Subido @item.Plantilla.FechaSubida.ToString("dd/MM/yyyy HH:mm")
+                                        @if (item.Plantilla.SubidoPor != null)
+                                        {
+                                            <text> por @item.Plantilla.SubidoPor.Nombre @item.Plantilla.SubidoPor.Apellido</text>
+                                        }
+                                        @if (item.Plantilla.ActivadaPorId != null && item.Plantilla.Activa)
+                                        {
+                                            <br />
+                                            <span>Activada @item.Plantilla.FechaActivacion?.ToString("dd/MM/yyyy HH:mm")</span>
+                                        }
+                                    </div>
+                                    <div class="mt-2 small">
+                                        <span class="badge bg-blue-lt me-1">@item.CantidadTokens tokens</span>
+                                        @if (item.CantidadTokensDescartados > 0)
+                                        {
+                                            <span class="badge bg-secondary">@item.CantidadTokensDescartados descartados</span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(item.Plantilla.Descripcion))
+                                    {
+                                        <div class="text-muted small mt-2 fst-italic">"@item.Plantilla.Descripcion"</div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mb-3 p-2 rounded bg-light text-center text-muted small">
+                                    <i class="ri-information-line me-1"></i>
+                                    No hay plantilla .docx subida. Se usará el archivo <code>.txt</code> por defecto.
+                                </div>
+                            }
+
+                            @* Acciones *@
+                            <div class="d-flex gap-2 flex-wrap">
+                                @if (item != null)
+                                {
+                                    <a asp-action="Tokens" asp-route-id="@item.Plantilla.Id" class="btn btn-@cat.Color btn-sm">
+                                        <i class="ri-code-s-slash-line me-1"></i>Tokens
+                                    </a>
+                                    <a asp-action="Descargar" asp-route-id="@item.Plantilla.Id" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                        <i class="ri-download-line me-1"></i>Descargar
+                                    </a>
+                                    @if (!item.Plantilla.Activa)
+                                    {
+                                        <form asp-action="Eliminar" method="post" class="d-inline"
+                                              onsubmit="return confirm('¿Eliminar la plantilla @item.Plantilla.NombreArchivo? Esta acción no se puede deshacer.');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Plantilla.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="ri-delete-bin-line me-1"></i>Eliminar
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Desactivar" method="post" class="d-inline"
+                                              onsubmit="return confirm('¿Desactivar esta plantilla? Los nuevos documentos volverán al formato .txt.');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Plantilla.Id" />
+                                            <button type="submit" class="btn btn-outline-warning btn-sm">
+                                                <i class="ri-pause-circle-line me-1"></i>Desactivar
+                                            </button>
+                                        </form>
+                                    }
+                                }
+                                <a asp-action="Subir" asp-route-categoria="@cat.Slug" class="btn btn-outline-primary btn-sm ms-auto">
+                                    <i class="ri-upload-cloud-line me-1"></i>@(item != null ? "Reemplazar" : "Subir")
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @* ============ Catálogo Completo de Tokens ============ *@
+        <partial name="_CatalogoTokens" />
+
+        @* ============ Ayuda ============ *@
+        <div class="card mt-3">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ri-question-line me-2"></i>¿Cómo funciona?</h3>
+            </div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li class="mb-2">
+                        <strong>Suba su archivo .docx</strong> con el formato legal (tablas, secciones numeradas, imágenes, headers/footers).
+                        Use tokens <code>{{NombreToken}}</code> donde quiera que el sistema inserte datos automáticamente.
+                    </li>
+                    <li class="mb-2">
+                        <strong>Revise los tokens detectados</strong>. El sistema escanea el documento y muestra todos los
+                        <code>{{Token}}</code> encontrados. Puede editar la descripción de cada uno y marcar como
+                        "descartado" los que quiera preservar literalmente (ej. <code>{{NOTA_LEGAL:texto sugerido}}</code>).
+                    </li>
+                    <li class="mb-2">
+                        <strong>Active la plantilla</strong> cuando esté conforme. Solo puede haber una plantilla activa por categoría.
+                    </li>
+                    <li class="mb-2">
+                        <strong>Genere documentos</strong> desde el expediente de cualquier vehículo. Se usará su plantilla
+                        preservando el formato y reemplazando todos los tokens por datos reales.
+                    </li>
+                    <li>
+                        <strong>Si desactiva o elimina</strong>, los documentos vuelven a generarse con el archivo <code>.txt</code>
+                        por defecto (formato plano). Use esto como red de seguridad.
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .plantilla-card { transition: transform .15s ease, box-shadow .15s ease; }
+    .plantilla-card:hover { transform: translateY(-2px); box-shadow: 0 .25rem .5rem rgba(0,0,0,.08); }
+</style>

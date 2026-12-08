@@ -1,0 +1,62 @@
+@model Facturapro.Models.Entities.Vehiculo
+@{
+    Layout = null;
+    var name = $"{Model.Marca?.Nombre} {Model.Modelo?.Nombre} {Model.Anio}";
+    var photos = Model.Fotos.OrderByDescending(f => f.EsPortada).ThenBy(f => f.Orden).ToList();
+    var clienteId = Context.Request.Query["clienteId"].ToString();
+    var culture = new System.Globalization.CultureInfo("es-DO");
+}
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@name · Presentación del vehículo</title>
+    <link href="~/velonic/css/app.min.css" rel="stylesheet" />
+    <link href="~/velonic/css/icons.min.css" rel="stylesheet" />
+    <link href="~/css/sales-workspace.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body class="vehicle-presentation">
+    <main class="container py-4 py-md-5">
+        <nav class="d-flex flex-wrap justify-content-between gap-2 mb-4 d-print-none" aria-label="Acciones de presentación">
+            <a asp-controller="VehiculosComercializacion" asp-action="Index" asp-route-clienteId="@clienteId" class="btn btn-outline-secondary"><i class="ri-arrow-left-line me-1" aria-hidden="true"></i> Volver a la venta</a>
+            @if (Model.Estado != "Vendido" && Model.Estado != "Entregado")
+            {
+                <a asp-controller="VehiculosVenta" asp-action="Cerrar" asp-route-id="@Model.Id" asp-route-clienteId="@clienteId" class="btn btn-primary">Continuar al cierre <i class="ri-arrow-right-line ms-1" aria-hidden="true"></i></a>
+            }
+        </nav>
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                @if (photos.Any())
+                {
+                    <img src="@photos[0].RutaArchivo" alt="@name · foto principal" class="vehicle-presentation-hero" />
+                    <div class="vehicle-presentation-gallery mt-3">
+                        @foreach (var photo in photos.Skip(1))
+                        {
+                            <a href="@photo.RutaArchivo" target="_blank" rel="noopener" aria-label="Ampliar foto de @name"><img src="@photo.RutaArchivo" alt="@(photo.Descripcion ?? name)" loading="lazy" /></a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="vehicle-presentation-placeholder"><i class="ri-car-line" aria-hidden="true"></i><span>Las fotos de esta unidad aún no están disponibles.</span></div>
+                }
+            </div>
+            <div class="col-lg-4">
+                <section class="sales-stage-card">
+                    <span class="sales-eyebrow">CONOCE EL VEHÍCULO</span><h1 class="fs-2 mt-3">@name</h1>
+                    <p>@Model.Condicion · @Model.Color?.Nombre</p>
+                    <span class="text-muted">Precio de venta</span><strong class="fs-2 mb-4">@(Model.PrecioVentaPublico?.ToString("C2", culture) ?? "Consultar precio")</strong>
+                    <dl class="vehicle-presentation-specs">
+                        <dt>Año</dt><dd>@Model.Anio</dd>
+                        <dt>Kilometraje</dt><dd>@Model.Kilometraje.ToString("N0", culture) km</dd>
+                        <dt>Transmisión</dt><dd>@(Model.Transmision ?? "Por confirmar")</dd>
+                        <dt>Combustible</dt><dd>@(Model.Combustible ?? "Por confirmar")</dd>
+                        <dt>Estado</dt><dd>@Model.Estado</dd>
+                        <dt>VIN</dt><dd>@Model.VIN</dd>
+                    </dl>
+                </section>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,301 @@
+@model Facturapro.Models.ViewModels.SmokeTestDashboardViewModel
+@{
+    ViewData["Title"] = "Tablero de Certificación DGII";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+@* P0#2-E — Estilos del tablero *@
+@section Styles {
+    <link rel="stylesheet" href="~/css/dgii-smoketest.css" asp-append-version="true" />
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="d-flex align-items-center">
+                    <a asp-action="SmokeTest" class="btn btn-link p-0 me-2" title="Volver al smoke test">
+                        <i class="ri-arrow-left-line"></i>
+                    </a>
+                    <div>
+                        <h2 class="page-title">
+                            <i class="ri-bar-chart-2-line me-2"></i>Tablero de Certificación DGII
+                        </h2>
+                        <p class="text-muted">
+                            Histórico de ejecuciones del smoke test contra
+                            <strong>@Model.AmbienteActivo</strong>.
+                            Útil para ver la tendencia antes de la certificación oficial.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-auto">
+                <a asp-action="ExportarCsv" class="btn btn-outline-secondary">
+                    <i class="ri-download-2-line me-1"></i>Exportar CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        @* === KPI tiles (4) === *@
+        <div class="row mb-3">
+            <div class="col-md-3 col-sm-6">
+                <div class="card bg-soft-primary border-0 mb-0">
+                    <div class="card-body text-center p-3">
+                        <i class="ri-rocket-2-line display-4 text-primary mb-2"></i>
+                        <h6 class="text-muted mb-1">Ejecuciones Totales</h6>
+                        <h3 class="mb-0 fw-semibold">@Model.EjecucionesTotales</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card bg-soft-success border-0 mb-0">
+                    <div class="card-body text-center p-3">
+                        <i class="ri-checkbox-circle-line display-4 text-success mb-2"></i>
+                        <h6 class="text-muted mb-1">Tasa de Éxito Global</h6>
+                        <h3 class="mb-0 fw-semibold">@Model.TasaExitoGlobal.ToString("0.0", cultura)<small>%</small></h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card bg-soft-info border-0 mb-0">
+                    <div class="card-body text-center p-3">
+                        <i class="ri-list-check-3 display-4 text-info mb-2"></i>
+                        <h6 class="text-muted mb-1">Casos Totales</h6>
+                        <h3 class="mb-0 fw-semibold">@Model.CasosTotales</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card bg-soft-warning border-0 mb-0">
+                    <div class="card-body text-center p-3">
+                        <i class="ri-time-line display-4 text-warning mb-2"></i>
+                        <h6 class="text-muted mb-1">Última Ejecución</h6>
+                        <h5 class="mb-0 fw-semibold">
+                            @(Model.UltimaEjecucionFecha.HasValue
+                                ? Model.UltimaEjecucionFecha.Value.ToString("dd/MM/yyyy HH:mm")
+                                : "—")
+                        </h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* === Charts (2) === *@
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="ri-bar-chart-line me-1"></i>Exitosos vs Fallidos por tipo de e-CF
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chart-tipos" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="ri-line-chart-line me-1"></i>Evolución de tasa de éxito (últimas corridas)
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="chart-evolucion" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* === Tabla últimas ejecuciones === *@
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h3 class="card-title mb-0">
+                    <i class="ri-history-line me-1"></i>Últimas ejecuciones
+                </h3>
+                <span class="badge bg-secondary-lt">Mostrando @Model.UltimasEjecuciones.Count de @Model.EjecucionesTotales</span>
+            </div>
+            <div class="card-body">
+                @if (!Model.UltimasEjecuciones.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="ri-rocket-line display-1 d-block mb-3"></i>
+                        <h5>No hay ejecuciones todavía</h5>
+                        <p>Ejecute un smoke test desde
+                            <a asp-action="SmokeTest">DGII → Smoke Test</a>
+                            para empezar a registrar el histórico.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-vcenter table-striped">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Fecha</th>
+                                    <th>Ambiente</th>
+                                    <th>Casos</th>
+                                    <th>Tasa</th>
+                                    <th>Duración</th>
+                                    <th>Resultado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var e in Model.UltimasEjecuciones)
+                                {
+                                    <tr>
+                                        <td><code class="small">#@e.Id</code></td>
+                                        <td>@e.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>
+                                            <span class="badge @(e.Ambiente == "Produccion" ? "bg-success" : e.Ambiente == "Certificacion" ? "bg-info" : "bg-warning")">
+                                                @e.AmbienteEtiqueta
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="text-success">@e.CasosExitosos</span>
+                                            /
+                                            <strong>@e.CasosTotales</strong>
+                                            @if (e.CasosFallidos > 0)
+                                            {
+                                                <span class="text-danger ms-1">(@e.CasosFallidos fallidos)</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 8px; width: 80px;">
+                                                <div class="progress-bar @(e.TodosExitosos ? "bg-success" : "bg-warning")"
+                                                     role="progressbar"
+                                                     style="width: @e.TasaExito%"
+                                                     aria-valuenow="@e.TasaExito" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                            <small>@e.TasaExito.ToString("0.0")%</small>
+                                        </td>
+                                        <td><small>@e.Duracion.TotalSeconds.ToString("0.0") s</small></td>
+                                        <td>
+                                            @if (e.TodosExitosos)
+                                            {
+                                                <span class="badge bg-success-lt text-success">
+                                                    <i class="ri-check-double-line"></i> OK
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger-lt text-danger">
+                                                    <i class="ri-error-warning-line"></i> Parcial
+                                                </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        // === Chart 1: Exitosos vs Fallidos por tipo de e-CF ===
+        const tipos = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.DistribucionPorTipo.Select(t => new {
+                tipo = t.Etiqueta,
+                exitosos = t.Exitosos,
+                fallidos = t.Fallidos
+            })
+        ));
+
+        const canvas1 = document.getElementById('chart-tipos');
+        if (canvas1 && tipos.length > 0) {
+            new Chart(canvas1, {
+                type: 'bar',
+                data: {
+                    labels: tipos.map(t => t.tipo),
+                    datasets: [
+                        {
+                            label: 'Exitosos',
+                            data: tipos.map(t => t.exitosos),
+                            backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Fallidos',
+                            data: tipos.map(t => t.fallidos),
+                            backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                            borderColor: 'rgba(220, 53, 69, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        } else if (canvas1) {
+            canvas1.parentElement.innerHTML = '<div class="text-center text-muted py-4">Sin datos todavía. Ejecute un smoke test.</div>';
+        }
+
+        // === Chart 2: Evolución de tasa de éxito (cronológico ascendente) ===
+        // Tomamos las ejecuciones en orden ascendente para que el eje X sea cronológico
+        const ejecuciones = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.UltimasEjecuciones
+                .OrderBy(e => e.FechaInicio)
+                .Select(e => new {
+                    fecha = e.FechaInicio.ToString("dd/MM HH:mm"),
+                    tasa = e.TasaExito
+                })
+        ));
+
+        const canvas2 = document.getElementById('chart-evolucion');
+        if (canvas2 && ejecuciones.length > 0) {
+            new Chart(canvas2, {
+                type: 'line',
+                data: {
+                    labels: ejecuciones.map(e => e.fecha),
+                    datasets: [{
+                        label: 'Tasa de éxito %',
+                        data: ejecuciones.map(e => e.tasa),
+                        borderColor: 'rgba(13, 110, 253, 1)',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointBackgroundColor: 'rgba(13, 110, 253, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        } else if (canvas2) {
+            canvas2.parentElement.innerHTML = '<div class="text-center text-muted py-4">Sin datos todavía.</div>';
+        }
+    })();
+</script>
+}

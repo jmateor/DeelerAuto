@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Desactiva la auditoría de vulnerabilidades NuGet en compilaciones locales/offline para evitar demoras y el warning NU1900 -->
+    <NuGetAudit>false</NuGetAudit>
+    <NoWarn>$(NoWarn);NU1900</NoWarn>
+  </PropertyGroup>
+</Project>

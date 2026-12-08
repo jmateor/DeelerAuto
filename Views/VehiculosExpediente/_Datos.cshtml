@@ -1,0 +1,30 @@
+@model Facturapro.Models.ViewModels.VehiculoExpedienteViewModel
+
+<div class="card-body">
+    <h5 class="mb-3">Datos técnicos completos</h5>
+    <div class="row">
+        <div class="col-md-6">
+            <h6 class="text-muted">Identidad</h6>
+            <dl class="row">
+                <dt class="col-sm-4">VIN</dt><dd class="col-sm-8"><code>@Model.VIN</code></dd>
+                <dt class="col-sm-4">Placa</dt><dd class="col-sm-8">@Model.Placa</dd>
+                <dt class="col-sm-4">Marca</dt><dd class="col-sm-8">@Model.Marca</dd>
+                <dt class="col-sm-4">Modelo</dt><dd class="col-sm-8">@Model.Modelo</dd>
+                <dt class="col-sm-4">Año</dt><dd class="col-sm-8">@Model.Anio</dd>
+                <dt class="col-sm-4">Color</dt><dd class="col-sm-8">@Model.Color</dd>
+            </dl>
+        </div>
+        <div class="col-md-6">
+            <h6 class="text-muted">Datos mecánicos</h6>
+            <dl class="row">
+                <dt class="col-sm-5">Nú Motor</dt><dd class="col-sm-7">@Model.NumeroMotor</dd>
+                <dt class="col-sm-5">Nú Chasis</dt><dd class="col-sm-7">@Model.NumeroChasis</dd>
+                <dt class="col-sm-5">Cilindrada</dt><dd class="col-sm-7">@Model.Cilindrada</dd>
+                <dt class="col-sm-5">Transmisión</dt><dd class="col-sm-7">@Model.Transmision</dd>
+                <dt class="col-sm-5">Combustible</dt><dd class="col-sm-7">@Model.Combustible</dd>
+                <dt class="col-sm-5">Tracción</dt><dd class="col-sm-7">@Model.Traccion</dd>
+                <dt class="col-sm-5">Kilometraje</dt><dd class="col-sm-7">@Model.Kilometraje.ToString("N0") km</dd>
+            </dl>
+        </div>
+    </div>
+</div>

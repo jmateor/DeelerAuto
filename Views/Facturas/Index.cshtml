@@ -1,0 +1,381 @@
+@model IEnumerable<Facturapro.Models.Entities.Factura>
+
+@{
+    ViewData["Title"] = "Facturas";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+                <a href="@Url.Action("Index", "VehiculosVenta")" class="btn btn-primary">
+                    <i class="ri-add-circle-line me-1"></i>
+                    Nueva venta de vehículo
+                </a>
+            </div>
+            <h4 class="page-title">
+                <i class="ri-file-list-3-line me-2"></i>
+                Facturas
+            </h4>
+            <p class="text-muted mb-0">Consulta las ventas registradas y gestiona sus facturas y comprobantes.</p>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<!-- Información sobre flujo de creación -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="alert alert-info border-0 d-flex align-items-center" role="alert">
+            <i class="ri-information-line me-3 fs-3"></i>
+            <div class="flex-grow-1">
+                <strong>¿Cómo se crean las facturas?</strong>
+                Para vender un vehículo, usa el <a href="@Url.Action("Index", "VehiculosVenta")" class="alert-link">recorrido de venta y su asistente de cierre</a>.
+                Para repuestos y otras ventas, utiliza el <a href="@Url.Action("Index", "POS")" class="alert-link">Punto de Venta</a>.
+                Aquí puedes <strong>consultar, firmar, enviar a DGII y gestionar</strong> las facturas registradas.
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Filtros -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form id="filterForm" method="get" class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <select name="tipoECF" class="form-select">
+                    @{
+                        var tipoECFFilter = Context.Request.Query["tipoECF"].ToString();
+                    }
+                    <option value="" is-selected="@string.IsNullOrEmpty(tipoECFFilter)">Todos los tipos e-CF</option>
+                    <option value="31" is-selected="@(tipoECFFilter == "31")">E31 - Factura Crédito Fiscal</option>
+                    <option value="32" is-selected="@(tipoECFFilter == "32")">E32 - Factura Consumo</option>
+                    <option value="33" is-selected="@(tipoECFFilter == "33")">E33 - Nota Débito</option>
+                    <option value="34" is-selected="@(tipoECFFilter == "34")">E34 - Nota Crédito</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="estadoDGII" class="form-select">
+                    @{
+                        var estadoDGIISelected = Context.Request.Query["estadoDGII"].ToString();
+                    }
+                    <option value="" is-selected="@string.IsNullOrEmpty(estadoDGIISelected)">Estado DGII</option>
+                    <option value="Pendiente" is-selected="@(estadoDGIISelected == "Pendiente")">Pendiente</option>
+                    <option value="Firmado" is-selected="@(estadoDGIISelected == "Firmado")">Firmado</option>
+                    <option value="Enviado" is-selected="@(estadoDGIISelected == "Enviado")">Enviado</option>
+                    <option value="EnProceso" is-selected="@(estadoDGIISelected == "EnProceso")">En Proceso</option>
+                    <option value="Aprobado" is-selected="@(estadoDGIISelected == "Aprobado")">Aprobado</option>
+                    <option value="Rechazado" is-selected="@(estadoDGIISelected == "Rechazado")">Rechazado</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary w-100">
+                    <i class="ri-filter-search-line me-1"></i>
+                    Filtrar
+                </button>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="@Url.Action("ConsultarEstadoPendientes")" class="btn btn-soft-info">
+                    <i class="ri-refresh-line me-1"></i>
+                    Actualizar Estados
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive-sm">
+            <table class="table table-centered mb-0" id="tablaFacturas">
+                <thead class="table-light">
+                    <tr>
+                        <th>e-CF</th>
+                        <th>Tipo</th>
+                        <th>Cliente</th>
+                        <th>Fecha Emisión</th>
+                        <th>Total</th>
+                        <th>Estado DGII</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaFacturasBody">
+                    @foreach (var item in Model)
+                    {
+                        var estadoDGIIClass = item.EstadoDGII switch
+                        {
+                            "Aprobado" => "bg-success",
+                            "Firmado" => "bg-primary",
+                            "Enviado" => "bg-warning",
+                            "Rechazado" => "bg-danger",
+                            _ => "bg-secondary"
+                        };
+
+                        <tr>
+                            <td>
+                                <strong>@(item.eNCF ?? "-")</strong>
+                                <br />
+                                <small class="text-muted">@item.NumeroFactura</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">E@(item.TipoECF ?? "31")</span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm rounded-circle bg-soft-primary text-primary d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 0.8rem; font-weight: 600;">
+                                        @(item.Cliente?.Nombre?.Substring(0, 1).ToUpper() ?? "?")
+                                    </div>
+                                    <span>@(item.Cliente?.Nombre ?? "-")</span>
+                                </div>
+                            </td>
+                            <td>@item.FechaEmision.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <span class="fw-bold text-primary">@item.Total.ToString("C", cultura)</span>
+                            </td>
+                            <td>
+                                <span class="badge @estadoDGIIClass">@(item.EstadoDGII ?? "Pendiente")</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <a href="@Url.Action("Details", "Facturas", new { id = item.Id })" class="btn btn-sm btn-soft-info" title="Ver detalles"><i class="ri-eye-line"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div id="noResults" style="display: none;">
+            <div class="text-center py-5">
+                <i class="ri-file-search-line display-4 text-muted"></i>
+                <h5 class="fw-semibold mt-3">No se encontraron facturas</h5>
+                <p class="text-muted">Prueba cambiando los filtros</p>
+            </div>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-3 gap-3">
+            <div class="text-muted small">
+                Mostrando <span id="spanStart">0</span> a <span id="spanEnd">0</span> de <span id="spanTotal">0</span> facturas
+            </div>
+            <nav aria-label="Navegación de facturas">
+                <ul class="pagination pagination-rounded mb-0" id="paginationContainer">
+                    <!-- Dinámico -->
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentPage = 1;
+        const pageSize = 10;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Solo interceptar el form de filtros (es el segundo form del DOM, no el de logout)
+            const filterForm = document.getElementById('filterForm');
+            if (filterForm) {
+                filterForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    currentPage = 1;
+                    cargarFacturas();
+                });
+            }
+            cargarFacturas();
+        });
+
+        function cargarFacturas(page = 1) {
+            currentPage = page;
+            const tipoECF = document.querySelector('select[name="tipoECF"]').value;
+            const estadoDGII = document.querySelector('select[name="estadoDGII"]').value;
+            const body = document.getElementById('tablaFacturasBody');
+            const noResults = document.getElementById('noResults');
+
+            window.Skeleton.show('#tablaFacturasBody', 'tableRow', 8);
+
+            fetch(`/Facturas/GetFacturasJson?tipoECF=${tipoECF}&estadoDGII=${estadoDGII}&page=${currentPage}&pageSize=${pageSize}`)
+                .then(r => r.json())
+                .then(data => {
+                    const facturas = data.items;
+                    if (facturas.length === 0) {
+                        body.innerHTML = '';
+                        noResults.style.display = 'block';
+                        updatePaginationInfo(0, 0, 0);
+                        renderPagination(0);
+                        return;
+                    }
+
+                    noResults.style.display = 'none';
+                    const html = facturas.map(item => {
+                        const estadoClass = getEstadoDGIIClass(item.estadoDGII);
+                        return `
+                            <tr>
+                                <td>
+                                    <strong>${item.eNCF || '-'}</strong>
+                                    <br />
+                                    <small class="text-muted">${item.numeroFactura}</small>
+                                </td>
+                                <td><span class="badge bg-info">E${item.tipoECF || '31'}</span></td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm rounded-circle bg-soft-primary text-primary d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 0.8rem; font-weight: 600;">
+                                            ${(item.clienteNombre || "C").substring(0, 1).toUpperCase()}
+                                        </div>
+                                        <span>${item.clienteNombre}</span>
+                                    </div>
+                                </td>
+                                <td>${item.fechaEmision}</td>
+                                <td><span class="fw-bold text-primary">${new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</span></td>
+                                <td><span class="badge ${estadoClass}">${item.estadoDGII || 'Pendiente'}</span></td>
+                                <td>
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        ${getAccionesHtml(item)}
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+
+                    window.Skeleton.hide('#tablaFacturasBody', html);
+                    
+                    const start = ((currentPage - 1) * pageSize) + 1;
+                    const end = Math.min(currentPage * pageSize, data.totalItems);
+                    updatePaginationInfo(start, end, data.totalItems);
+                    renderPagination(data.totalPages);
+                });
+        }
+
+        function updatePaginationInfo(start, end, total) {
+            document.getElementById('spanStart').textContent = start;
+            document.getElementById('spanEnd').textContent = end;
+            document.getElementById('spanTotal').textContent = total;
+        }
+
+        function renderPagination(totalPages) {
+            const container = document.getElementById('paginationContainer');
+            container.innerHTML = '';
+
+            if (totalPages <= 1) return;
+
+            // Botón Anterior
+            container.innerHTML += `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="javascript:void(0)" onclick="cargarFacturas(${currentPage - 1})">
+                        <i class="ri-arrow-left-s-line"></i>
+                    </a>
+                </li>
+            `;
+
+            // Páginas (Lógica simplificada para mostrar hasta 5 páginas)
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    container.innerHTML += `
+                        <li class="page-item ${i === currentPage ? 'active' : ''}">
+                            <a class="page-link" href="javascript:void(0)" onclick="cargarFacturas(${i})">${i}</a>
+                        </li>
+                    `;
+                } else if (i === currentPage - 3 || i === currentPage + 3) {
+                    container.innerHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+            }
+
+            // Botón Siguiente
+            container.innerHTML += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="javascript:void(0)" onclick="cargarFacturas(${currentPage + 1})">
+                        <i class="ri-arrow-right-s-line"></i>
+                    </a>
+                </li>
+            `;
+        }
+
+        function getEstadoDGIIClass(estado) {
+            switch (estado) {
+                case "Aprobado": return "bg-success";
+                case "Firmado": return "bg-primary";
+                case "Enviado": return "bg-warning";
+                case "Rechazado": return "bg-danger";
+                default: return "bg-secondary";
+            }
+        }
+
+        function getAccionesHtml(item) {
+            let html = '';
+
+            // Botón WhatsApp si tiene teléfono
+            if (item.clienteTelefono) {
+                html += `<a href="/Facturas/EnviarWhatsApp/${item.id}" class="btn btn-sm btn-success" target="_blank" title="Enviar por WhatsApp">
+                            <i class="ri-whatsapp-line"></i>
+                         </a>`;
+            }
+
+            if (item.estadoDGII === "Pendiente" || item.estadoDGII === "Rechazado") {
+                // Botón 1: Firma individual (acción clásica)
+                html += `<a href="/Facturas/Firmar/${item.id}" class="btn btn-sm btn-soft-primary" title="Firmar factura con certificado digital" data-action="firmar" data-id="${item.id}"><i class="ri-ball-pen-line"></i></a>`;
+
+                // Botón 2: Firma + Envío en 1 clic (flujo combinado). Requiere POST
+                // por seguridad (CSRF), así que va en un <form> inline.
+                html += `<form method="post" action="/Facturas/FirmarYEnviar/${item.id}" class="d-inline" data-action="firmar-enviar" data-id="${item.id}">
+                            <input type="hidden" name="__RequestVerificationToken" value="${window.__antiForgeryToken || ''}" />
+                            <button type="submit" class="btn btn-sm btn-soft-success" title="Firmar y enviar a DGII en 1 clic">
+                                <i class="ri-rocket-2-line"></i>
+                            </button>
+                         </form>`;
+            }
+            else if (item.estadoDGII === "Firmado") {
+                html += `<a href="/Facturas/EnviarDGII/${item.id}" class="btn btn-sm btn-soft-warning" title="Enviar a DGII" data-action="enviar" data-id="${item.id}"><i class="ri-send-plane-line"></i></a>`;
+            }
+
+            html += `<a href="/Facturas/Details/${item.id}" class="btn btn-sm btn-soft-info" title="Ver detalles"><i class="ri-eye-line"></i></a>`;
+
+            // Link a PDF si existe
+            html += `<a href="/Facturas/DescargarPDF/${item.id}" class="btn btn-sm btn-soft-secondary" target="_blank" title="PDF"><i class="ri-file-pdf-line"></i></a>`;
+
+            return html;
+        }
+
+        // Cargar token anti-forgery para los formularios inline de FirmarYEnviar.
+        // Razor coloca el token en una meta etiqueta al renderizar la página.
+        document.addEventListener('DOMContentLoaded', function() {
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            if (meta) {
+                window.__antiForgeryToken = meta.getAttribute('content');
+            }
+        });
+
+        // Interceptar clicks en Firmar/Enviar/FirmarYEnviar para confirmar visualmente
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a[data-action], form[data-action]');
+            if (!link) return;
+            const action = link.getAttribute('data-action');
+            if (!action) return;
+
+            // Para el flujo combinado, mostrar un confirm antes de proceder.
+            if (action === 'firmar-enviar') {
+                if (!confirm('¿Firmar y enviar a la DGII en un solo paso?\n\nLa factura será firmada digitalmente y enviada a la DGII. Si la DGII está caída, se reintentará automáticamente con backoff (1s, 3s, 9s).')) {
+                    e.preventDefault();
+                    return;
+                }
+            }
+
+            // Mostrar feedback visual inmediato
+            const target = link.querySelector('button') || link;
+            const original = target.innerHTML;
+            target.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
+            target.classList.add('disabled');
+            if (target.tagName === 'BUTTON') target.disabled = true;
+
+            // Permitir que la navegación continúe, el feedback se verá hasta que se recargue
+            setTimeout(() => {
+                target.innerHTML = original;
+                target.classList.remove('disabled');
+                if (target.tagName === 'BUTTON') target.disabled = false;
+            }, 3000);
+        });
+    </script>
+}

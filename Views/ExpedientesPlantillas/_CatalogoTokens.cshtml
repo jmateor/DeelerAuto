@@ -1,0 +1,526 @@
+<div class="card mt-3 shadow-sm border-0" id="catalogo-tokens-card">
+    <div class="card-header bg-primary-subtle d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <h3 class="card-title text-primary mb-0">
+                <i class="ri-book-open-line me-2"></i>Catálogo Completo de Tokens Disponibles
+            </h3>
+            <div class="text-muted small">
+                Todos los datos cargados en el sistema están disponibles como tokens. Haga clic en cualquier token para copiarlo a su portapapeles.
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <div class="input-icon">
+                <span class="input-icon-addon">
+                    <i class="ri-search-line"></i>
+                </span>
+                <input type="text" id="token-filter-input" class="form-control form-control-sm" placeholder="Buscar token (ej: cedula, calle)..." style="width: 240px;" oninput="filtrarTokens(this.value)">
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+            <table class="table table-vcenter table-hover table-striped mb-0" id="tabla-tokens-catalogo">
+                <thead class="sticky-top bg-white border-bottom">
+                    <tr>
+                        <th style="width: 250px;">Token</th>
+                        <th style="width: 140px;">Categoría</th>
+                        <th>Descripción</th>
+                        <th style="width: 200px;">Ejemplo de salida</th>
+                        <th class="text-center" style="width: 100px;">Copiar</th>
+                    </tr>
+                </thead>
+                <tbody id="tokens-table-body">
+                    @* ===== CLIENTE & DATOS PERSONALES ===== *@
+                    <tr data-categoria="cliente" data-keywords="cedula nif rnc identificacion documento">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{cedula}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Cédula o NIF con guiones (o RNC si es empresa).</td>
+                        <td class="text-muted small"><code>402-1234567-8</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{cedula}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="cedula_sin_guiones nif numeros">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{cedula_sin_guiones}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Cédula únicamente en dígitos numéricos sin guiones.</td>
+                        <td class="text-muted small"><code>40212345678</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{cedula_sin_guiones}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="nombre nombre_completo comprador adquirente">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{nombre}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Nombre completo del cliente o razón social.</td>
+                        <td class="text-muted small"><code>Juan Carlos Pérez Rodríguez</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{nombre}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="cliente_nombre_completo">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{cliente_nombre_completo}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Alias formal para nombre completo del cliente.</td>
+                        <td class="text-muted small"><code>Juan Carlos Pérez Rodríguez</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{cliente_nombre_completo}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="cliente_apellido apellidos">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{apellidos}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Apellidos del cliente.</td>
+                        <td class="text-muted small"><code>Pérez Rodríguez</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{apellidos}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="calle direccion via">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{calle}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Nombre de la calle o avenida del domicilio.</td>
+                        <td class="text-muted small"><code>Av. 27 de Febrero</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{calle}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="numero no casa edificio">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{numero}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Número de casa o edificio del cliente. Alias: <code>{{no}}</code></td>
+                        <td class="text-muted small"><code>45</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{numero}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="calle_no calle_numero direccion casa">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{calle_no}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Calle combinada con su número (ej. Calle No. X).</td>
+                        <td class="text-muted small"><code>Av. 27 de Febrero No. 45</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{calle_no}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="direccion domicilio">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{direccion}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Dirección completa del cliente.</td>
+                        <td class="text-muted small"><code>Av. 27 de Febrero No. 45, Piantini</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{direccion}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="sector barrio">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{sector}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Sector o barrio de residencia.</td>
+                        <td class="text-muted small"><code>Piantini</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{sector}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="ciudad municipio">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{ciudad}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Ciudad de residencia del cliente.</td>
+                        <td class="text-muted small"><code>Santo Domingo</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{ciudad}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="provincia">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{provincia}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Provincia de residencia del cliente.</td>
+                        <td class="text-muted small"><code>Distrito Nacional</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{provincia}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="estado_civil estadocivil soltero casado union libre">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{estado_civil}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Estado civil del cliente (Soltero(a), Casado(a), etc.).</td>
+                        <td class="text-muted small"><code>Casado(a)</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{estado_civil}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="nacionalidad pais dominicana extranjero">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{nacionalidad}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Nacionalidad del cliente.</td>
+                        <td class="text-muted small"><code>Dominicana</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{nacionalidad}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="profesion oficio ocupacion trabajo">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{profesion}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Profesión u ocupación del cliente. Alias: <code>{{oficio}}</code>, <code>{{ocupacion}}</code></td>
+                        <td class="text-muted small"><code>Ingeniero Comercial</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{profesion}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="telefono celular movil">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{telefono}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Teléfono o celular del cliente. Alias: <code>{{celular}}</code></td>
+                        <td class="text-muted small"><code>809-555-1234</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{telefono}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="email correo">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{email}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Correo electrónico del cliente. Alias: <code>{{correo}}</code></td>
+                        <td class="text-muted small"><code>cliente@email.com</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{email}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="genero sexo masculino femenino">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{genero}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Género del cliente (Masculino / Femenino). Alias: <code>{{sexo}}</code></td>
+                        <td class="text-muted small"><code>Masculino</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{genero}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="edad mayor_de_edad anos">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{edad}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Edad numérica calculada a partir de la fecha de nacimiento.</td>
+                        <td class="text-muted small"><code>38</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{edad}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="edad_letras legal mayor">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{edad_letras}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Edad en palabras para contratos legales.</td>
+                        <td class="text-muted small"><code>TREINTA Y OCHO (38) AÑOS</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{edad_letras}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="fecha_nacimiento nacimiento">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{fecha_nacimiento}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Fecha de nacimiento en formato dd/mm/aaaa.</td>
+                        <td class="text-muted small"><code>15/04/1988</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{fecha_nacimiento}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="licencia licencia_numero intrant conducir">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{licencia}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Número de licencia de conducir INTRANT. Alias: <code>{{licencia_numero}}</code></td>
+                        <td class="text-muted small"><code>001-1234567-8</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{licencia}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="licencia_categoria categoria">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{licencia_categoria}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Categoría de la licencia de conducir.</td>
+                        <td class="text-muted small"><code>Categoría 02</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{licencia_categoria}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="cliente" data-keywords="licencia_vencimiento vence">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{licencia_vencimiento}}</code></td>
+                        <td><span class="badge bg-blue-lt">Cliente</span></td>
+                        <td>Fecha de vencimiento de la licencia de conducir.</td>
+                        <td class="text-muted small"><code>12/08/2028</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{licencia_vencimiento}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+
+                    @* ===== VEHÍCULO ===== *@
+                    <tr data-categoria="vehiculo" data-keywords="marca vehiculo_marca">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{marca}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Marca del vehículo.</td>
+                        <td class="text-muted small"><code>Toyota</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{marca}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="modelo vehiculo_modelo">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{modelo}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Modelo del vehículo.</td>
+                        <td class="text-muted small"><code>RAV4 XLE</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{modelo}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="marca_modelo vehiculo_descripcion descripcion_vehiculo">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{vehiculo_descripcion}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Marca, Modelo y Año combinados. Alias: <code>{{marca_modelo}}</code></td>
+                        <td class="text-muted small"><code>Toyota RAV4 XLE 2022</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{vehiculo_descripcion}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="anio ano anio_vehiculo">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{anio}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Año de fabricación del vehículo. Alias: <code>{{ano}}</code></td>
+                        <td class="text-muted small"><code>2022</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{anio}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="chasis vin numero_chasis">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{chasis}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Número de chasis o VIN del vehículo. Alias: <code>{{vin}}</code></td>
+                        <td class="text-muted small"><code>2T3C1RFV5NC123456</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{chasis}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="placa numero_placa matricula">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{placa}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Número de placa / matrícula o "En Trámite".</td>
+                        <td class="text-muted small"><code>G-123456</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{placa}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="motor numero_motor serie">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{motor}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Número de serie o motor del vehículo.</td>
+                        <td class="text-muted small"><code>A25A-FKS-987654</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{motor}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="color vehiculo_color">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{color}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Color del vehículo.</td>
+                        <td class="text-muted small"><code>Blanco Perla</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{color}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="tipo_vehiculo carroceria categoria_vehiculo">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{tipo_vehiculo}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Tipo o carrocería (Jeepeta, Sedán, Camioneta, etc.). Alias: <code>{{carroceria}}</code></td>
+                        <td class="text-muted small"><code>Jeepeta / SUV</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{tipo_vehiculo}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="transmision transmision_vehiculo automatica manual">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{transmision}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Transmisión del vehículo (Automática, Mecánica, etc.).</td>
+                        <td class="text-muted small"><code>Automática</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{transmision}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="combustible gasolina diesel hibrido">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{combustible}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Tipo de combustible.</td>
+                        <td class="text-muted small"><code>Gasolina</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{combustible}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="vehiculo" data-keywords="kilometraje km millaje">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{kilometraje}}</code></td>
+                        <td><span class="badge bg-green-lt">Vehículo</span></td>
+                        <td>Kilometraje con separadores de miles. Alias: <code>{{km}}</code></td>
+                        <td class="text-muted small"><code>45,200</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{kilometraje}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+
+                    @* ===== PRECIOS & CONDICIONES ECONÓMICAS ===== *@
+                    <tr data-categoria="precios" data-keywords="precio precio_venta monto total">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{precio}}</code></td>
+                        <td><span class="badge bg-yellow-lt">Precios & Finanzas</span></td>
+                        <td>Precio de venta formateado en moneda local.</td>
+                        <td class="text-muted small"><code>RD$ 1,450,000.00</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{precio}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="precios" data-keywords="precio_en_letras precio_enletras precio_letras">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{precio_en_letras}}</code></td>
+                        <td><span class="badge bg-yellow-lt">Precios & Finanzas</span></td>
+                        <td>Monto total expresado en palabras legales con centavos.</td>
+                        <td class="text-muted small"><code>UN MILLÓN CUATROCIENTOS CINCUENTA MIL PESOS DOMINICANOS CON 00/100 (RD$ 1,450,000.00)</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{precio_en_letras}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="precios" data-keywords="reserva inicial monto_inicial">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{inicial}}</code></td>
+                        <td><span class="badge bg-yellow-lt">Precios & Finanzas</span></td>
+                        <td>Monto del inicial o reserva entregada. Alias: <code>{{reserva}}</code></td>
+                        <td class="text-muted small"><code>RD$ 300,000.00</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{inicial}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="precios" data-keywords="saldo saldo_monto pendiente">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{saldo}}</code></td>
+                        <td><span class="badge bg-yellow-lt">Precios & Finanzas</span></td>
+                        <td>Saldo restante por pagar (Precio - Inicial).</td>
+                        <td class="text-muted small"><code>RD$ 1,150,000.00</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{saldo}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="precios" data-keywords="metodo_pago forma_pago contado credito transferencia cheque">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{metodo_pago}}</code></td>
+                        <td><span class="badge bg-yellow-lt">Precios & Finanzas</span></td>
+                        <td>Método o forma de pago acordada (Contado, Crédito, etc.).</td>
+                        <td class="text-muted small"><code>Transferencia Bancaria</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{metodo_pago}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="precios" data-keywords="fecha_entrega entrega">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{fecha_entrega}}</code></td>
+                        <td><span class="badge bg-yellow-lt">Precios & Finanzas</span></td>
+                        <td>Fecha pactada para la entrega del vehículo.</td>
+                        <td class="text-muted small"><code>12/09/2026</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{fecha_entrega}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="precios" data-keywords="cuotas numero_cuotas financiamiento">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{cuotas}}</code></td>
+                        <td><span class="badge bg-yellow-lt">Precios & Finanzas</span></td>
+                        <td>Cantidad total de cuotas acordadas. Alias: <code>{{numero_cuotas}}</code></td>
+                        <td class="text-muted small"><code>24</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{cuotas}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="precios" data-keywords="monto_cuota valor_cuota mensualidad">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{monto_cuota}}</code></td>
+                        <td><span class="badge bg-yellow-lt">Precios & Finanzas</span></td>
+                        <td>Monto de cada cuota de pago.</td>
+                        <td class="text-muted small"><code>RD$ 47,916.67</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{monto_cuota}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+
+                    @* ===== EMPRESA & ASESOR ===== *@
+                    <tr data-categoria="empresa" data-keywords="empresa empresa_nombre dealer concesionario">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{empresa}}</code></td>
+                        <td><span class="badge bg-purple-lt">Empresa & Asesor</span></td>
+                        <td>Nombre o razón social de la empresa emisora / dealer. Alias: <code>{{empresa_nombre}}</code></td>
+                        <td class="text-muted small"><code>AutoDealer Pro, SRL</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{empresa}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="empresa" data-keywords="empresa_rnc rnc_empresa">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{empresa_rnc}}</code></td>
+                        <td><span class="badge bg-purple-lt">Empresa & Asesor</span></td>
+                        <td>RNC del concesionario / dealer emisor.</td>
+                        <td class="text-muted small"><code>1-31-98765-4</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{empresa_rnc}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="empresa" data-keywords="empresa_direccion direccion_empresa">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{empresa_direccion}}</code></td>
+                        <td><span class="badge bg-purple-lt">Empresa & Asesor</span></td>
+                        <td>Dirección física del dealer / sucursal.</td>
+                        <td class="text-muted small"><code>Av. John F. Kennedy Km 6.5, Santo Domingo</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{empresa_direccion}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="empresa" data-keywords="vendedor vendedor_nombre asesor usuario_creador">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{vendedor}}</code></td>
+                        <td><span class="badge bg-purple-lt">Empresa & Asesor</span></td>
+                        <td>Nombre del vendedor o asesor que genera el documento. Alias: <code>{{vendedor_nombre}}</code></td>
+                        <td class="text-muted small"><code>Carlos Manuel Martínez</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{vendedor}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="empresa" data-keywords="numero_contrato numero_documento contrato codigo">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{numero_contrato}}</code></td>
+                        <td><span class="badge bg-purple-lt">Empresa & Asesor</span></td>
+                        <td>Código único de contrato o documento generado.</td>
+                        <td class="text-muted small"><code>ACT-0042-20260905165000</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{numero_contrato}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+
+                    @* ===== FECHAS & CALENDARIO ===== *@
+                    <tr data-categoria="fechas" data-keywords="fecha fecha_larga fecha_actual fecha_hoy">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{fecha}}</code></td>
+                        <td><span class="badge bg-cyan-lt">Fechas</span></td>
+                        <td>Fecha en formato extendido natural.</td>
+                        <td class="text-muted small"><code>05 de septiembre de 2026</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{fecha}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="fechas" data-keywords="fecha_corta dd/mm/yyyy">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{fecha_corta}}</code></td>
+                        <td><span class="badge bg-cyan-lt">Fechas</span></td>
+                        <td>Fecha en formato corto dd/mm/aaaa.</td>
+                        <td class="text-muted small"><code>05/09/2026</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{fecha_corta}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="fechas" data-keywords="fecha_formal legal dias mes anio">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{fecha_formal}}</code></td>
+                        <td><span class="badge bg-cyan-lt">Fechas</span></td>
+                        <td>Fórmula notarial para actos y contratos legales.</td>
+                        <td class="text-muted small"><code>a los 05 (CINCO) días del mes de septiembre del año 2026 (DOS MIL VEINTISÉIS)</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{fecha_formal}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="fechas" data-keywords="ciudad_fecha lugar ciudad fecha">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{ciudad_fecha}}</code></td>
+                        <td><span class="badge bg-cyan-lt">Fechas</span></td>
+                        <td>Ciudad y fecha combinadas listas para el pie de firma.</td>
+                        <td class="text-muted small"><code>Santo Domingo, República Dominicana, a los 05 días del mes de septiembre del año 2026</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{ciudad_fecha}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="fechas" data-keywords="dia dia_numero dia_letras">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{dia}}</code></td>
+                        <td><span class="badge bg-cyan-lt">Fechas</span></td>
+                        <td>Día del mes (número de 2 dígitos). Alias en letras: <code>{{dia_letras}}</code></td>
+                        <td class="text-muted small"><code>05</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{dia}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="fechas" data-keywords="mes mes_nombre">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{mes}}</code></td>
+                        <td><span class="badge bg-cyan-lt">Fechas</span></td>
+                        <td>Nombre del mes actual en español.</td>
+                        <td class="text-muted small"><code>Septiembre</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{mes}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                    <tr data-categoria="fechas" data-keywords="hora tiempo">
+                        <td><code class="token-badge" onclick="copiarToken(this)">{{hora}}</code></td>
+                        <td><span class="badge bg-cyan-lt">Fechas</span></td>
+                        <td>Hora de emisión del documento.</td>
+                        <td class="text-muted small"><code>04:50 PM</code></td>
+                        <td class="text-center"><button type="button" class="btn btn-xs btn-ghost-primary" onclick="copiarTokenText('{{hora}}', this)" title="Copiar"><i class="ri-file-copy-line"></i></button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer bg-light py-2">
+        <div class="d-flex align-items-center justify-content-between text-muted small">
+            <div>
+                <i class="ri-lightbulb-line text-warning me-1"></i>
+                <strong>Tip:</strong> Todos los tokens funcionan sin importar si los escribe en minúsculas <code>{{cedula}}</code>, mayúsculas <code>{{CEDULA}}</code> o formato mixto <code>{{Cliente_Cedula}}</code>.
+            </div>
+            <div id="tokens-count-label" class="fw-medium">Mostrando todos los tokens</div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .token-badge {
+        font-size: .88rem;
+        cursor: pointer;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background-color: #f1f5f9;
+        color: #0f172a;
+        transition: all .15s ease;
+        border: 1px solid #e2e8f0;
+        display: inline-block;
+    }
+    .token-badge:hover {
+        background-color: #e0f2fe;
+        color: #0369a1;
+        border-color: #7dd3fc;
+        transform: scale(1.04);
+    }
+    .btn-xs {
+        padding: 0.15rem 0.4rem;
+        font-size: 0.75rem;
+    }
+</style>
+
+<script>
+    function copiarToken(element) {
+        const text = element.innerText.trim();
+        navigator.clipboard.writeText(text).then(() => {
+            const originalText = element.innerText;
+            element.innerText = "¡Copiado!";
+            element.classList.add("bg-success-subtle", "text-success");
+            setTimeout(() => {
+                element.innerText = originalText;
+                element.classList.remove("bg-success-subtle", "text-success");
+            }, 1200);
+        });
+    }
+
+    function copiarTokenText(token, btnElement) {
+        navigator.clipboard.writeText(token).then(() => {
+            if (btnElement) {
+                const icon = btnElement.querySelector('i');
+                if (icon) {
+                    const origClass = icon.className;
+                    icon.className = "ri-check-line text-success";
+                    setTimeout(() => {
+                        icon.className = origClass;
+                    }, 1200);
+                }
+            }
+        });
+    }
+
+    function filtrarTokens(filtro) {
+        const term = filtro.toLowerCase().trim();
+        const rows = document.querySelectorAll('#tokens-table-body tr');
+        let count = 0;
+
+        rows.forEach(row => {
+            const tokenText = row.querySelector('td:nth-child(1)')?.innerText.toLowerCase() || '';
+            const descText = row.querySelector('td:nth-child(3)')?.innerText.toLowerCase() || '';
+            const keywords = row.getAttribute('data-keywords') || '';
+            const categoria = row.getAttribute('data-categoria') || '';
+
+            if (term === '' || tokenText.includes(term) || descText.includes(term) || keywords.includes(term) || categoria.includes(term)) {
+                row.style.display = '';
+                count++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const countLabel = document.getElementById('tokens-count-label');
+        if (countLabel) {
+            countLabel.innerText = term ? `Encontrados: ${count} tokens` : "Mostrando todos los tokens";
+        }
+    }
+</script>

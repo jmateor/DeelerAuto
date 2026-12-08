@@ -1,0 +1,592 @@
+@model Facturapro.Models.Entities.VehiculoGarantia
+@{
+    ViewData["Title"] = $"Certificado de Garantía #{Model.NumeroCertificado}";
+    var empresa = ViewBag.Empresa as Facturapro.Models.Entities.ConfiguracionEmpresa;
+    var nombreEmpresa = !string.IsNullOrEmpty(empresa?.NombreComercial) ? empresa.NombreComercial : (!string.IsNullOrEmpty(empresa?.RazonSocialEmisor) ? empresa.RazonSocialEmisor : "AUTODEALER PRO");
+    var rncEmpresa = empresa?.RNCEmisor ?? "1-30-XXXXX-X";
+    var telEmpresa = empresa?.TelefonoEmisor ?? "(809) 000-0000";
+    var dirEmpresa = empresa?.DireccionEmisor ?? "República Dominicana";
+    var logoEmpresa = empresa?.LogoPath;
+    var estaVencida = Model.Estado == "Vencida" || Model.FechaVencimiento < DateTime.Today;
+}
+
+<div class="container py-3">
+    <!-- Non-printable Actions Bar -->
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left me-1"></i> Volver a Garantías
+            </a>
+            <span class="badge @(Model.Estado == "Vigente" ? "bg-success" : Model.Estado == "EnReclamo" ? "bg-warning text-dark" : "bg-danger") fs-6 px-3 py-2">
+                <i class="bi @(Model.Estado == "Vigente" ? "bi-shield-check" : Model.Estado == "EnReclamo" ? "bi-tools" : "bi-shield-x") me-1"></i>
+                Estado: @Model.Estado
+            </span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary fw-semibold shadow-sm" onclick="window.print()">
+                <i class="bi bi-printer-fill me-1"></i> Imprimir Certificado (1 Página)
+            </button>
+            @if (Model.Estado != "Vencida" && Model.Estado != "Anulada")
+            {
+                <button type="button" class="btn btn-warning text-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#modalReclamo">
+                    <i class="bi bi-wrench-adjustable-circle-fill me-1"></i> Reportar Falla / Reclamo
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show no-print" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show no-print" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Printable Certificate Document (Single Page Optimized) -->
+    <div class="card shadow-sm border certificate-container bg-white p-4 mb-4 position-relative">
+        <!-- Security Border -->
+        <div class="certificate-inner-border">
+            <!-- Header -->
+            <div class="row align-items-center border-bottom pb-3 mb-3 cert-header">
+                <div class="col-8">
+                    <div class="d-flex align-items-center gap-3">
+                        @if (!string.IsNullOrEmpty(logoEmpresa))
+                        {
+                            <img src="@logoEmpresa" alt="@nombreEmpresa" class="cert-logo img-fluid" style="max-height: 48px; max-width: 150px; object-fit: contain;" />
+                        }
+                        <div>
+                            <h3 class="text-primary fw-bold mb-0 letter-spacing-1 cert-title-empresa">@nombreEmpresa</h3>
+                            <p class="text-muted small mb-0 cert-meta">RNC: @rncEmpresa | Tel: @telEmpresa | @dirEmpresa</p>
+                        </div>
+                    </div>
+                    <h5 class="fw-bold text-dark text-uppercase mt-2 mb-1 letter-spacing-1 cert-subtitle">
+                        Póliza y Certificado Oficial de Garantía Vehicular
+                    </h5>
+                    <span class="badge bg-dark text-white px-2 py-1 cert-badge-legal">Conforme a la Ley No. 358-05 de Protección al Consumidor</span>
+                </div>
+                <div class="col-4 text-end">
+                    <div class="border border-2 border-primary rounded p-2 bg-light d-inline-block text-center cert-box-no" style="min-width: 160px;">
+                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.72rem;">Certificado No.</small>
+                        <span class="fs-5 fw-bolder text-primary font-monospace">@Model.NumeroCertificado</span>
+                        <div class="mt-1">
+                            <span class="badge bg-secondary" style="font-size: 0.72rem;">Emisión: @Model.FechaInicio.ToString("dd/MM/yyyy")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Beneficiary & Vehicle Info Grid -->
+            <div class="row g-2 mb-3 cert-info-grid">
+                <!-- Beneficiary Card -->
+                <div class="col-6">
+                    <div class="p-2 bg-light rounded border h-100 info-card-wrap">
+                        <h6 class="fw-bold text-uppercase text-secondary mb-1 border-bottom pb-1" style="font-size: 0.8rem;">
+                            <i class="bi bi-person-badge-fill me-1 text-primary"></i> Titular / Propietario
+                        </h6>
+                        <table class="table table-sm table-borderless mb-0 cert-table">
+                            <tr>
+                                <th class="text-muted py-0" style="width: 32%;">Nombre:</th>
+                                <td class="fw-bold text-dark py-0">@(Model.Cliente?.Nombre ?? "Cliente Particular")</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted py-0">RNC/Cédula:</th>
+                                <td class="fw-bold text-dark py-0">@(Model.Cliente?.RNC ?? "N/D")</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted py-0">Teléfono:</th>
+                                <td class="py-0">@(Model.Cliente?.Telefono ?? "N/D")</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted py-0">Dirección:</th>
+                                <td class="py-0 text-truncate" style="max-width: 220px;">@(Model.Cliente?.Direccion ?? "República Dominicana")</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Vehicle Card -->
+                <div class="col-6">
+                    <div class="p-2 bg-light rounded border h-100 info-card-wrap">
+                        <h6 class="fw-bold text-uppercase text-secondary mb-1 border-bottom pb-1" style="font-size: 0.8rem;">
+                            <i class="bi bi-car-front-fill me-1 text-primary"></i> Datos del Vehículo
+                        </h6>
+                        <table class="table table-sm table-borderless mb-0 cert-table">
+                            <tr>
+                                <th class="text-muted py-0" style="width: 30%;">Vehículo:</th>
+                                <td class="fw-bold text-dark py-0">
+                                    @Model.Vehiculo?.Marca?.Nombre @Model.Vehiculo?.Modelo?.Nombre @Model.Vehiculo?.Anio
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted py-0">Chasis/VIN:</th>
+                                <td class="fw-bold text-primary py-0 font-monospace">@Model.Vehiculo?.VIN</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted py-0">Placa/Color:</th>
+                                <td class="py-0">@(Model.Vehiculo?.Placa ?? "En Trámite") / @(Model.Vehiculo?.Color?.Nombre ?? "N/D")</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted py-0">KM Inicial:</th>
+                                <td class="fw-bold text-dark py-0">@(Model.KilometrajeInicial.ToString("N0")) KM</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Warranty Terms Box -->
+            <div class="card border-primary border-2 mb-3 warranty-terms-card">
+                <div class="card-header bg-primary text-white py-1 px-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-uppercase small"><i class="bi bi-shield-check me-1"></i>Condiciones de la Póliza: @Model.TipoCobertura</span>
+                        <span class="badge bg-light text-dark fw-bold">Duración: @Model.MesesGarantia Meses</span>
+                    </div>
+                </div>
+                <div class="card-body p-2">
+                    <div class="row g-2 text-center mb-2">
+                        <div class="col-4">
+                            <div class="border rounded p-1 bg-light warranty-metric-box">
+                                <small class="text-muted d-block" style="font-size: 0.72rem;">Fecha de Inicio</small>
+                                <strong class="text-dark">@Model.FechaInicio.ToString("dd/MM/yyyy")</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-1 bg-light warranty-metric-box">
+                                <small class="text-muted d-block" style="font-size: 0.72rem;">Fecha de Vencimiento</small>
+                                <strong class="text-danger">@Model.FechaVencimiento.ToString("dd/MM/yyyy")</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-1 bg-light warranty-metric-box">
+                                <small class="text-muted d-block" style="font-size: 0.72rem;">Kilometraje Límite</small>
+                                <strong class="text-primary">@((Model.KilometrajeInicial + Model.KilometrajeLimite).ToString("N0")) KM</strong>
+                                <small class="text-muted d-block" style="font-size: 0.65rem;">(Tope: +@(Model.KilometrajeLimite.ToString("N0")) KM)</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.ClausulasEspeciales))
+                    {
+                        <div class="mb-1">
+                            <strong class="text-dark small d-block mb-0" style="font-size: 0.75rem;"><i class="bi bi-info-circle text-primary me-1"></i>Términos y Cláusulas Especiales:</strong>
+                            <p class="text-muted mb-0 p-1 bg-light rounded" style="font-size: 0.72rem; line-height: 1.25; white-space: pre-line;">@Model.ClausulasEspeciales</p>
+                        </div>
+                    }
+
+                    <div class="text-muted small mt-1 d-flex justify-content-between align-items-center" style="font-size: 0.72rem;">
+                        <span><strong>Taller Técnico Autorizado:</strong> Red de talleres autorizados @nombreEmpresa</span>
+                        <span><strong>Cobertura:</strong> Partes mecánicas estipuladas en contrato</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Signatures Block -->
+            <div class="row pt-3 mt-3 text-center signatures-row align-items-end">
+                <div class="col-5">
+                    <div class="border-top border-dark pt-1">
+                        <p class="fw-bold mb-0 text-dark small">@nombreEmpresa</p>
+                        <small class="text-muted" style="font-size: 0.7rem;">Firma Autorizada / Sello de la Empresa</small>
+                    </div>
+                </div>
+                <div class="col-2 text-center">
+                    <div class="seal-box mx-auto border rounded-circle d-flex align-items-center justify-content-center">
+                        <i class="bi bi-shield-shaded text-muted"></i>
+                    </div>
+                    <small class="text-muted d-block mt-0" style="font-size: 8px;">SELLO OFICIAL</small>
+                </div>
+                <div class="col-5">
+                    <div class="border-top border-dark pt-1">
+                        <p class="fw-bold mb-0 text-dark small">@(Model.Cliente?.Nombre ?? "El Comprador")</p>
+                        <small class="text-muted" style="font-size: 0.7rem;">Firma del Cliente / Beneficiario Conforme</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technical Claims / Post-Sale Service Orders Section (Screen Only) -->
+    <div class="card shadow-sm border-0 no-print mb-5">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 fw-bold text-dark">
+                <i class="bi bi-wrench-adjustable text-warning me-2"></i>Historial de Reclamos & Órdenes de Servicio Post-Venta
+            </h5>
+            @if (Model.Estado != "Vencida" && Model.Estado != "Anulada")
+            {
+                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalReclamo">
+                    <i class="bi bi-plus-lg me-1"></i> Nuevo Reclamo
+                </button>
+            }
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Reclamos == null || !Model.Reclamos.Any())
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-check-circle fs-1 text-success d-block mb-2"></i>
+                    <p class="mb-0">Excelente, este vehículo no tiene ningún reclamo técnico ni fallas reportadas.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Orden #</th>
+                                <th>Fecha Reporte</th>
+                                <th>KM al Reporte</th>
+                                <th>Descripción de Falla</th>
+                                <th>Taller / Técnico</th>
+                                <th>Estado</th>
+                                <th>Costo Garantía</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.Reclamos.OrderByDescending(x => x.FechaReclamo))
+                            {
+                                <tr>
+                                    <td class="fw-bold text-primary font-monospace">@r.NumeroOrden</td>
+                                    <td>@r.FechaReclamo.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td><span class="badge bg-light text-dark">@(r.KilometrajeActual.ToString("N0")) KM</span></td>
+                                    <td>
+                                        <p class="mb-1 fw-semibold text-dark">@r.FallaReportada</p>
+                                        @if (!string.IsNullOrEmpty(r.SolucionAplicada))
+                                        {
+                                            <small class="text-success d-block"><i class="bi bi-check2 me-1"></i><strong>Solución:</strong> @r.SolucionAplicada</small>
+                                        }
+                                    </td>
+                                    <td>@(string.IsNullOrEmpty(r.TallerAsignado) ? "Taller Central" : r.TallerAsignado)</td>
+                                    <td>
+                                        @if (r.Estado == "Abierto")
+                                        {
+                                            <span class="badge bg-warning text-dark">Abierto</span>
+                                        }
+                                        else if (r.Estado == "EnTaller" || r.Estado == "EnReparacion" || r.Estado == "EnDiagnostico")
+                                        {
+                                            <span class="badge bg-info text-dark">@r.Estado</span>
+                                        }
+                                        else if (r.Estado == "Resuelto")
+                                        {
+                                            <span class="badge bg-success">Resuelto</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@r.Estado</span>
+                                        }
+                                    </td>
+                                    <td class="fw-bold text-dark">@(r.CostoReparacion.ToString("C2"))</td>
+                                    <td class="text-end">
+                                        @if (r.Estado != "Resuelto" && r.Estado != "Rechazado")
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-success" 
+                                                    onclick="abrirModalCierre(@r.Id, '@r.NumeroOrden', @r.CostoReparacion)">
+                                                <i class="bi bi-check-lg me-1"></i> Cerrar / Resolver
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Registrar Reclamo -->
+<div class="modal fade" id="modalReclamo" tabindex="-1" aria-labelledby="modalReclamoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow">
+            <form asp-action="RegistrarReclamo" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="VehiculoGarantiaId" value="@Model.Id" />
+
+                <div class="modal-header bg-warning text-dark py-3">
+                    <h5 class="modal-title fw-bold" id="modalReclamoLabel">
+                        <i class="bi bi-wrench-adjustable me-2"></i>Registrar Reclamo de Garantía Post-Venta
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Kilometraje Actual del Vehículo *</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-speedometer2"></i></span>
+                                <input type="number" name="KilometrajeActual" class="form-control" min="@Model.KilometrajeInicial" value="@Model.KilometrajeInicial" required />
+                            </div>
+                            <small class="text-muted">Tope permitido: @((Model.KilometrajeInicial + Model.KilometrajeLimite).ToString("N0")) KM</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Taller Asignado</label>
+                            <input type="text" name="TallerAsignado" class="form-control" placeholder="Taller Central" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Descripción Detallada de la Falla / Ruido / Avería *</label>
+                            <textarea name="FallaReportada" class="form-control" rows="4" required placeholder="Describa el síntoma reportado por el cliente (ej: cascabeleo en revoluciones bajas, pérdida de tracción en reversa, luz de Check Engine encendida)..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning text-dark fw-bold">
+                        <i class="bi bi-send-fill me-1"></i> Abrir Orden de Servicio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Resolver Reclamo -->
+<div class="modal fade" id="modalCerrarReclamo" tabindex="-1" aria-labelledby="modalCerrarLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <form asp-action="ResolverReclamo" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="cerrarReclamoId" name="reclamoId" value="0" />
+                <input type="hidden" name="garantiaId" value="@Model.Id" />
+
+                <div class="modal-header bg-success text-white py-3">
+                    <h5 class="modal-title fw-bold" id="modalCerrarLabel">
+                        <i class="bi bi-check2-circle me-2"></i>Cerrar y Resolver Reclamo <span id="lblOrdenNumero"></span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Solución Aplicada / Piezas Reemplazadas *</label>
+                        <textarea name="solucion" class="form-control" rows="3" required placeholder="Ej: Se reemplazó el solenoide de transmisión y se purgó fluido hidráulico. Prueba de ruta superada."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Costo Final de la Reparación (Asumido por Dealer en DOP $)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">RD$</span>
+                            <input type="number" id="cerrarCostoFinal" name="costoFinal" class="form-control" step="0.01" min="0" value="0.00" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success fw-bold">
+                        <i class="bi bi-check-lg me-1"></i> Confirmar Resolución y Cerrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .letter-spacing-1 { letter-spacing: 0.5px; }
+    .certificate-container {
+        border: 2px solid #0d6efd !important;
+        border-radius: 8px;
+    }
+    .certificate-inner-border {
+        border: 1px solid #cbd5e1;
+        padding: 18px 20px;
+        border-radius: 6px;
+    }
+    .seal-box {
+        width: 46px;
+        height: 46px;
+    }
+    .seal-box i {
+        font-size: 1.4rem;
+    }
+
+    /* Print Optimization: Strict 1-Page Layout */
+    @@media print {
+        @@page {
+            size: auto;
+            margin: 4mm 6mm !important;
+        }
+
+        html, body {
+            background: #ffffff !important;
+            color: #000000 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            font-size: 11px !important;
+            line-height: 1.2 !important;
+            height: auto !important;
+            overflow: visible !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* Hide unwanted UI elements */
+        .no-print,
+        .leftside-menu,
+        .navbar-custom,
+        .topbar,
+        .footer,
+        footer,
+        .page-title-box,
+        #wrapper > header,
+        .content-page > .content > .container-fluid > *:not(.container) {
+            display: none !important;
+        }
+
+        .content-page {
+            margin-left: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: auto !important;
+        }
+
+        .content {
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .container {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .certificate-container {
+            box-shadow: none !important;
+            border: 2px solid #0d6efd !important;
+            padding: 4px !important;
+            margin: 0 auto !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+            page-break-after: avoid !important;
+            break-after: avoid !important;
+            max-height: 98vh !important;
+        }
+
+        .certificate-inner-border {
+            border: 1px solid #94a3b8 !important;
+            padding: 8px 12px !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        .cert-header {
+            padding-bottom: 4px !important;
+            margin-bottom: 6px !important;
+        }
+
+        .cert-title-empresa {
+            font-size: 1.15rem !important;
+            margin-bottom: 1px !important;
+        }
+
+        .cert-meta {
+            font-size: 0.72rem !important;
+        }
+
+        .cert-subtitle {
+            font-size: 0.82rem !important;
+            margin-top: 2px !important;
+            margin-bottom: 1px !important;
+        }
+
+        .cert-badge-legal {
+            font-size: 0.65rem !important;
+            padding: 1px 4px !important;
+        }
+
+        .cert-box-no {
+            padding: 3px 6px !important;
+        }
+
+        .cert-box-no .fs-5 {
+            font-size: 1rem !important;
+        }
+
+        .cert-info-grid {
+            margin-bottom: 6px !important;
+        }
+
+        .info-card-wrap {
+            padding: 4px 8px !important;
+        }
+
+        .info-card-wrap h6 {
+            font-size: 0.75rem !important;
+            margin-bottom: 2px !important;
+            padding-bottom: 1px !important;
+        }
+
+        .cert-table th, .cert-table td {
+            padding: 0px 2px !important;
+            font-size: 0.75rem !important;
+            line-height: 1.15 !important;
+        }
+
+        .warranty-terms-card {
+            margin-bottom: 6px !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        .warranty-terms-card .card-header {
+            padding: 2px 6px !important;
+            font-size: 0.75rem !important;
+        }
+
+        .warranty-terms-card .card-body {
+            padding: 4px 6px !important;
+        }
+
+        .warranty-metric-box {
+            padding: 2px 4px !important;
+        }
+
+        .warranty-metric-box strong {
+            font-size: 0.8rem !important;
+        }
+
+        .signatures-row {
+            margin-top: 14px !important;
+            padding-top: 4px !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        .signatures-row p {
+            font-size: 0.78rem !important;
+            margin-bottom: 0 !important;
+        }
+
+        .signatures-row small {
+            font-size: 0.68rem !important;
+        }
+
+        .seal-box {
+            width: 38px !important;
+            height: 38px !important;
+        }
+
+        .seal-box i {
+            font-size: 1.1rem !important;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        function abrirModalCierre(reclamoId, numeroOrden, costoActual) {
+            document.getElementById('cerrarReclamoId').value = reclamoId;
+            document.getElementById('lblOrdenNumero').textContent = numeroOrden;
+            document.getElementById('cerrarCostoFinal').value = costoActual || 0;
+            var modal = new bootstrap.Modal(document.getElementById('modalCerrarReclamo'));
+            modal.show();
+        }
+    </script>
+}

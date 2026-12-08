@@ -1,0 +1,268 @@
+@model List<Facturapro.Models.Entities.LeadVehiculo>
+@{
+    ViewData["Title"] = "CRM Automotriz — Pipeline de Ventas";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var resumen = ViewBag.Resumen as Facturapro.Services.Vehiculos.ResumenCrmDto ?? new();
+    var vendedores = ViewBag.Vendedores as List<Facturapro.Models.ApplicationUser> ?? new();
+    var vendedorSeleccionado = ViewBag.VendedorSeleccionado as string;
+    var buscar = ViewBag.Buscar as string;
+
+    var etapas = Facturapro.Models.Entities.EtapasPipelineLead.Catalogo;
+}
+
+<div class="page-header d-print-none mb-3">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title text-primary">
+                    <i class="ri-user-star-line me-2"></i>CRM Automotriz &mdash; Pipeline de Oportunidades
+                </h2>
+                <p class="text-muted mb-0">Embudo comercial de prospectos, seguimiento de llamadas, citas y pruebas de manejo.</p>
+            </div>
+            <div class="col-auto">
+                <div class="btn-list">
+                    <a asp-action="TestDrives" class="btn btn-outline-purple">
+                        <i class="ri-steering-2-line me-1"></i> Control de Test Drives
+                    </a>
+                    <a asp-action="NuevoLead" class="btn btn-primary">
+                        <i class="ri-user-add-line me-1"></i> Nuevo Prospecto (Lead)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <!-- Stat Tiles -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="avatar avatar-sm bg-primary-subtle text-primary rounded me-2">
+                            <i class="ri-user-search-line fs-5"></i>
+                        </span>
+                        <span class="text-muted text-uppercase fw-semibold fs-7">Total Prospectos</span>
+                    </div>
+                    <h3 class="mb-0 text-primary">@resumen.TotalLeads</h3>
+                    <small class="text-muted">@resumen.LeadsNuevos nuevos en cola</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="avatar avatar-sm bg-purple-subtle text-purple rounded me-2">
+                            <i class="ri-steering-2-line fs-5"></i>
+                        </span>
+                        <span class="text-muted text-uppercase fw-semibold fs-7">Test Drives Activos</span>
+                    </div>
+                    <h3 class="mb-0 text-purple">@resumen.TestDrivesActivos</h3>
+                    <small class="text-muted">@resumen.TestDrivesTotalMes pruebas este mes</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="avatar avatar-sm bg-indigo-subtle text-indigo rounded me-2">
+                            <i class="ri-exchange-dollar-line fs-5"></i>
+                        </span>
+                        <span class="text-muted text-uppercase fw-semibold fs-7">En Negociación</span>
+                    </div>
+                    <h3 class="mb-0 text-indigo">@resumen.LeadsNegociacion</h3>
+                    <small class="text-muted">Ofertas y cierres próximos</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="avatar avatar-sm bg-success-subtle text-success rounded me-2">
+                            <i class="ri-trophy-line fs-5"></i>
+                        </span>
+                        <span class="text-muted text-uppercase fw-semibold fs-7">Ventas Ganadas</span>
+                    </div>
+                    <h3 class="mb-0 text-success">@resumen.LeadsGanados <span class="fs-6 fw-normal text-muted">(@resumen.TasaConversion% conv.)</span></h3>
+                    <small class="text-muted">Convertidos a clientes</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <form method="get" class="row g-2">
+                <div class="col-md-6">
+                    <input type="text" name="buscar" class="form-control" placeholder="Buscar por nombre, teléfono, WhatsApp, email o VIN..." value="@buscar" />
+                </div>
+                <div class="col-md-4">
+                    <select name="vendedorId" class="form-select">
+                        <option value="">-- Todos los Asesores / Vendedores --</option>
+                        @foreach (var v in vendedores)
+                        {
+                            <option value="@v.Id" selected="@(vendedorSeleccionado == v.Id)">@v.NombreCompleto</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="ri-search-line me-1"></i> Filtrar</button>
+                    @if (!string.IsNullOrEmpty(buscar) || !string.IsNullOrEmpty(vendedorSeleccionado))
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary" title="Limpiar"><i class="ri-refresh-line"></i></a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tablero Kanban Pipeline de 7 Columnas -->
+    <div class="kanban-board-container" style="overflow-x: auto; padding-bottom: 20px;">
+        <div class="d-flex gap-3" style="min-width: 1400px;">
+            @foreach (var etapa in etapas)
+            {
+                var leadsEtapa = Model.Where(l => l.EtapaPipeline == etapa.Key).ToList();
+                <div class="kanban-column flex-fill" style="min-width: 250px; max-width: 320px;">
+                    <!-- Cabecera de Columna -->
+                    <div class="card border-0 shadow-sm mb-3 bg-light border-top border-4 border-@etapa.Value.Color">
+                        <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                            <div class="fw-bold text-dark fs-6">
+                                <i class="@etapa.Value.Icono me-1 text-@etapa.Value.Color"></i> @etapa.Value.Nombre
+                            </div>
+                            <span class="badge @etapa.Value.BadgeClass rounded-pill">@leadsEtapa.Count</span>
+                        </div>
+                    </div>
+
+                    <!-- Tarjetas de Leads -->
+                    <div class="kanban-cards d-flex flex-column gap-3">
+                        @if (leadsEtapa.Any())
+                        {
+                            @foreach (var lead in leadsEtapa)
+                            {
+                                var cleanPhone = lead.Telefono.Replace("-", "").Replace(" ", "").Replace("(", "").Replace(")", "");
+                                if (!cleanPhone.StartsWith("1") && cleanPhone.Length == 10) cleanPhone = "1" + cleanPhone;
+
+                                <div class="card border-0 shadow-sm hover-shadow transition">
+                                    <div class="card-body p-3">
+                                        <!-- Header de Tarjeta -->
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h5 class="mb-0 text-dark fw-bold">@lead.NombreCompleto</h5>
+                                            <span class="badge bg-light text-muted border fs-8" title="Canal de Origen">
+                                                <i class="ri-links-line me-1"></i>@lead.CanalOrigen
+                                            </span>
+                                        </div>
+
+                                        <!-- Vehículo de Interés o Búsqueda -->
+                                        <div class="p-2 bg-light rounded mb-2 border">
+                                            @if (lead.VehiculoInteres != null)
+                                            {
+                                                <div class="fw-semibold text-primary fs-7">
+                                                    <i class="ri-car-line me-1"></i>@lead.VehiculoInteres.Marca?.Nombre @lead.VehiculoInteres.Modelo?.Nombre @lead.VehiculoInteres.Anio
+                                                </div>
+                                                <div class="text-muted fs-8">VIN: <code>@lead.VehiculoInteres.VIN</code></div>
+                                            }
+                                            else if (!string.IsNullOrEmpty(lead.MarcaInteres) || !string.IsNullOrEmpty(lead.ModeloInteres))
+                                            {
+                                                <div class="fw-semibold text-dark fs-7">
+                                                    <i class="ri-search-eye-line me-1 text-muted"></i>Busca: @lead.MarcaInteres @lead.ModeloInteres
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="text-muted fs-8">Interés general en inventario</div>
+                                            }
+
+                                            @if (lead.PresupuestoMaximo.HasValue && lead.PresupuestoMaximo > 0)
+                                            {
+                                                <div class="text-success fw-bold fs-8 font-monospace mt-1">
+                                                    Presupuesto: @lead.PresupuestoMaximo.Value.ToString("C2", cultura)
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <!-- Contacto & WhatsApp Directo -->
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="small text-muted"><i class="ri-phone-line me-1"></i>@lead.Telefono</span>
+                                            <a href="https://wa.me/@cleanPhone?text=Hola%20@(Uri.EscapeDataString(lead.Nombre)),%20le%20escribimos%20de%20AutoDealer%20Pro%20sobre%20su%20consulta."
+                                               target="_blank" class="btn btn-sm btn-success py-0 px-2" title="Abrir WhatsApp">
+                                                <i class="ri-whatsapp-line"></i> Chat
+                                            </a>
+                                        </div>
+
+                                        <!-- Próxima Acción -->
+                                        @if (lead.ProximaAccionFecha.HasValue)
+                                        {
+                                            <div class="fs-8 text-warning-emphasis bg-warning-subtle p-1 rounded mb-2">
+                                                <i class="ri-alarm-line me-1"></i><strong>@lead.ProximaAccionFecha.Value.ToString("dd/MM"):</strong> @(lead.ProximaAccionDetalle ?? "Seguimiento")
+                                            </div>
+                                        }
+
+                                        <!-- Footer / Acciones de Pipeline -->
+                                        <div class="border-top pt-2 mt-1 d-flex justify-content-between align-items-center">
+                                            <small class="text-muted fs-8">
+                                                <i class="ri-user-line me-1"></i>@(lead.VendedorAsignado?.NombreCompleto ?? "Sin Asesor")
+                                            </small>
+
+                                            <div class="dropdown">
+                                                <button class="btn btn-sm btn-outline-secondary py-0 px-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                                    Mover
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end shadow">
+                                                    <li class="dropdown-header">Cambiar Etapa Pipeline</li>
+                                                    @foreach (var targetEtapa in etapas)
+                                                    {
+                                                        if (targetEtapa.Key != lead.EtapaPipeline)
+                                                        {
+                                                            <li>
+                                                                <form asp-action="MoverEtapa" method="post">
+                                                                    @Html.AntiForgeryToken()
+                                                                    <input type="hidden" name="id" value="@lead.Id" />
+                                                                    <input type="hidden" name="nuevaEtapa" value="@targetEtapa.Key" />
+                                                                    <button type="submit" class="dropdown-item">
+                                                                        <i class="@targetEtapa.Value.Icono me-2 text-@targetEtapa.Value.Color"></i> @targetEtapa.Value.Nombre
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                        }
+                                                    }
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    @if (lead.VehiculoInteresId.HasValue)
+                                                    {
+                                                        <li>
+                                                            <a asp-action="NuevoTestDrive" asp-route-vehiculoId="@lead.VehiculoInteresId" asp-route-leadId="@lead.Id" class="dropdown-item text-purple">
+                                                                <i class="ri-steering-2-line me-2"></i> Iniciar Test Drive
+                                                            </a>
+                                                        </li>
+                                                        <li>
+                                                            <a asp-controller="VehiculosVenta" asp-action="Cerrar" asp-route-id="@lead.VehiculoInteresId" class="dropdown-item text-success fw-bold">
+                                                                <i class="ri-hand-coin-line me-2"></i> Cerrar Venta (Deal Wizard)
+                                                            </a>
+                                                        </li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="p-3 text-center text-muted bg-white rounded border border-dashed fs-8">
+                                Sin prospectos en esta etapa
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

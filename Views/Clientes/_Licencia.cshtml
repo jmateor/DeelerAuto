@@ -1,0 +1,119 @@
+@model Facturapro.Models.Entities.Cliente
+
+@{
+    var c = Model;
+}
+
+<h6 class="text-muted text-uppercase small mb-3">
+    <i class="ri-id-card-line me-1"></i>Licencia de Conducir (INTRANT)
+</h6>
+
+@if (string.IsNullOrEmpty(c.NumeroLicencia))
+{
+    <div class="alert alert-warning">
+        <i class="ri-alert-line me-1"></i>Este cliente no tiene registrada una licencia de conducir.
+        <a href="@Url.Action("Edit", new { id = c.Id })" class="alert-link ms-1">Editar perfil</a>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <dl class="row">
+                <dt class="col-sm-5">Número</dt>
+                <dd class="col-sm-7"><code>@c.NumeroLicencia</code></dd>
+
+                <dt class="col-sm-5">Categoría INTRANT</dt>
+                <dd class="col-sm-7">
+                    @if (c.CategoriaLicencia.HasValue)
+                    {
+                        var catNombre = c.CategoriaLicencia switch
+                        {
+                            Facturapro.Models.Entities.Enums.CategoriaLicenciaINTRANT.Aprendizaje => "00 - Aprendizaje",
+                            Facturapro.Models.Entities.Enums.CategoriaLicenciaINTRANT.Motocicletas => "01 - Motocicletas",
+                            Facturapro.Models.Entities.Enums.CategoriaLicenciaINTRANT.Particulares => "02 - Particulares",
+                            Facturapro.Models.Entities.Enums.CategoriaLicenciaINTRANT.TransportePublico => "03 - Transporte Público",
+                            Facturapro.Models.Entities.Enums.CategoriaLicenciaINTRANT.VehiculosPesados => "04 - Vehículos Pesados",
+                            _ => c.CategoriaLicencia.ToString()
+                        };
+                        <span class="badge bg-primary">@catNombre</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">No especificada</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-5">Restricciones</dt>
+                <dd class="col-sm-7">@(c.RestriccionesLicencia ?? "-")</dd>
+            </dl>
+        </div>
+        <div class="col-md-6">
+            <dl class="row">
+                <dt class="col-sm-5">Fecha emisión</dt>
+                <dd class="col-sm-7">@(c.FechaEmisionLicencia?.ToString("dd/MM/yyyy") ?? "-")</dd>
+
+                <dt class="col-sm-5">Fecha vencimiento</dt>
+                <dd class="col-sm-7">
+                    @(c.FechaVencimientoLicencia?.ToString("dd/MM/yyyy") ?? "-")
+                    @if (c.LicenciaVigente)
+                    {
+                        <span class="badge bg-success ms-1">Vigente</span>
+                    }
+                    else if (c.FechaVencimientoLicencia.HasValue)
+                    {
+                        <span class="badge bg-danger ms-1">Vencida</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-5">Días para vencer</dt>
+                <dd class="col-sm-7">
+                    @if (c.DiasParaVencimientoLicencia.HasValue)
+                    {
+                        var dias = c.DiasParaVencimientoLicencia.Value;
+                        if (dias < 0)
+                        {
+                            <strong class="text-danger">Venció hace @(Math.Abs(dias)) días</strong>
+                        }
+                        else if (dias <= 30)
+                        {
+                            <strong class="text-warning">@dias días (alerta)</strong>
+                        }
+                        else
+                        {
+                            <strong>@dias días</strong>
+                        }
+                    }
+                </dd>
+            </dl>
+        </div>
+    </div>
+}
+
+<h6 class="text-muted text-uppercase small mb-2 mt-3">Imágenes de la licencia</h6>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card border">
+            <div class="card-body text-center">
+                <i class="ri-id-card-line display-4 text-muted"></i>
+                <h6 class="mt-2 mb-1">Anverso</h6>
+                <p class="text-muted small mb-2">Cargue la foto del frente de la licencia</p>
+                <a href="@Url.Action("Details", new { id = c.Id, tab = "documentos" })" class="btn btn-sm btn-soft-primary">
+                    <i class="ri-upload-line me-1"></i>Subir
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border">
+            <div class="card-body text-center">
+                <i class="ri-id-card-line display-4 text-muted"></i>
+                <h6 class="mt-2 mb-1">Reverso</h6>
+                <p class="text-muted small mb-2">Cargue la foto del reverso de la licencia</p>
+                <a href="@Url.Action("Details", new { id = c.Id, tab = "documentos" })" class="btn btn-sm btn-soft-primary">
+                    <i class="ri-upload-line me-1"></i>Subir
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

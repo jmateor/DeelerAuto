@@ -1,0 +1,95 @@
+@model Facturapro.Models.ViewModels.ComisionCalculoViewModel
+@{
+    ViewData["Title"] = $"Detalle Comisión #{Model.Id}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-information-line me-2"></i>Detalle Comisión #@Model.Id</h2>
+                <p class="text-muted">Cálculo generado el @Model.FechaCalculo.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+            <div class="col-auto">
+                <a href="@Url.Action("Index", "ComisionesCalculos")" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Información de la Comisión</h3></div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Estado</dt>
+                            <dd class="col-sm-8"><span class="badge @Model.EstadoBadgeClass">@Model.EstadoNombre</span></dd>
+
+                            <dt class="col-sm-4">Vendedor</dt>
+                            <dd class="col-sm-8">@Model.VendedorNombre</dd>
+
+                            <dt class="col-sm-4">Factura</dt>
+                            <dd class="col-sm-8">
+                                <a href="@Url.Action("Details", "Facturas", new { id = Model.FacturaId })">
+                                    @(Model.NumeroFactura ?? $"#{Model.FacturaId}")
+                                </a>
+                                <small class="text-muted d-block">@Model.Ecnf</small>
+                            </dd>
+
+                            <dt class="col-sm-4">Vehículo</dt>
+                            <dd class="col-sm-8">@(Model.VehiculoResumen ?? "—")</dd>
+
+                            <dt class="col-sm-4">Precio Base</dt>
+                            <dd class="col-sm-8">@Model.PrecioBase.ToString("C2", cultura)</dd>
+
+                            <dt class="col-sm-4">% Aplicado</dt>
+                            <dd class="col-sm-8">@Model.PorcentajeAplicado.ToString("F2")%</dd>
+
+                            <dt class="col-sm-4">Monto Comisión</dt>
+                            <dd class="col-sm-8"><span class="fs-3 fw-semibold text-success">@Model.MontoComision.ToString("C2", cultura)</span></dd>
+
+                            @if (!string.IsNullOrEmpty(Model.DetalleCalculo))
+                            {
+                                <dt class="col-sm-4">Detalle</dt>
+                                <dd class="col-sm-8 text-muted small">@Model.DetalleCalculo</dd>
+                            }
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                @if (Model.Estado == Facturapro.Models.Entities.Enums.EstadoComision.Cancelada)
+                {
+                    <div class="card">
+                        <div class="card-header bg-secondary text-white"><h3 class="card-title text-white">Cancelación</h3></div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Fecha</dt>
+                                <dd class="col-sm-8">@Model.FechaCancelacion?.ToString("dd/MM/yyyy HH:mm")</dd>
+                                <dt class="col-sm-4">Motivo</dt>
+                                <dd class="col-sm-8">@Model.MotivoCancelacion</dd>
+                            </dl>
+                        </div>
+                    </div>
+                }
+                else if (Model.Estado == Facturapro.Models.Entities.Enums.EstadoComision.Pagada)
+                {
+                    <div class="card">
+                        <div class="card-header bg-success text-white"><h3 class="card-title text-white">Pagada</h3></div>
+                        <div class="card-body">
+                            <p>Esta comisión ya fue pagada. Ver el pago asociado en la sección de Pagos.</p>
+                            <a href="@Url.Action("Index", "ComisionesPagos")" class="btn btn-success">Ver Pagos</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

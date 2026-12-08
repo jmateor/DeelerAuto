@@ -1,0 +1,215 @@
+@model List<Facturapro.Models.Entities.Vehiculo>
+@{
+    Layout = "_Layout";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Catálogo";
+}
+
+<section class="hero-section">
+    <div class="container">
+        <h1 class="display-4 fw-bold"><i class="ri-car-line me-2"></i>Nuestro Catálogo</h1>
+        <p class="lead">Explora todos los vehículos disponibles</p>
+    </div>
+</section>
+
+<section class="container my-5">
+    <div class="row g-4">
+        <!-- Sidebar de Filtros -->
+        <div class="col-lg-3">
+            <div class="filter-sidebar sticky-top" style="top: 2rem; z-index: 1;">
+                <h5 class="mb-3"><i class="ri-filter-line me-2"></i>Filtros</h5>
+                <form asp-action="Catalogo" method="get">
+
+                    @if (ViewBag.Configuracion?.BusquedaTexto == true)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Búsqueda</label>
+                            <input type="text" name="busqueda" class="form-control" placeholder="VIN, marca, modelo..." value="@ViewBag.FiltroBusqueda" />
+                        </div>
+                    }
+
+                    @if (ViewBag.Configuracion?.FiltroPorMarca == true)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Marca</label>
+                            <select name="marcaId" class="form-select">
+                                <option value="">Todas</option>
+                                @foreach (var m in ViewBag.Marcas ?? new List<Facturapro.Models.Entities.Marca>())
+                                {
+                                    <option value="@m.Id" selected="@(ViewBag.FiltroMarcaId == m.Id)">@m.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                    }
+
+                    @if (ViewBag.Configuracion?.FiltroPorAnio == true)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Año Desde</label>
+                            <select name="anioDesde" class="form-select">
+                                <option value="">Cualquiera</option>
+                                @foreach (var anio in ViewBag.Anios ?? new List<int>())
+                                {
+                                    <option value="@anio" selected="@(ViewBag.FiltroAnioDesde == anio)">@anio</option>
+                                }
+                            </select>
+                        </div>
+                    }
+
+                    @if (ViewBag.Configuracion?.FiltroPorPrecio == true)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Precio Mín</label>
+                            <input type="number" name="precioMin" class="form-control" placeholder="RD$" value="@ViewBag.FiltroPrecioMin" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Precio Máx</label>
+                            <input type="number" name="precioMax" class="form-control" placeholder="RD$" value="@ViewBag.FiltroPrecioMax" />
+                        </div>
+                    }
+
+                    @if (ViewBag.Configuracion?.FiltroPorCombustible == true)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Combustible</label>
+                            <select name="combustible" class="form-select">
+                                <option value="">Todos</option>
+                                <option value="Gasolina" selected="@(ViewBag.FiltroCombustible == "Gasolina")">Gasolina</option>
+                                <option value="Diesel" selected="@(ViewBag.FiltroCombustible == "Diesel")">Diesel</option>
+                                <option value="Híbrido" selected="@(ViewBag.FiltroCombustible == "Híbrido")">Híbrido</option>
+                                <option value="Eléctrico" selected="@(ViewBag.FiltroCombustible == "Eléctrico")">Eléctrico</option>
+                            </select>
+                        </div>
+                    }
+
+                    @if (ViewBag.Configuracion?.FiltroPorTransmision == true)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Transmisión</label>
+                            <select name="transmision" class="form-select">
+                                <option value="">Todas</option>
+                                <option value="Automática" selected="@(ViewBag.FiltroTransmision == "Automática")">Automática</option>
+                                <option value="Manual" selected="@(ViewBag.FiltroTransmision == "Manual")">Manual</option>
+                            </select>
+                        </div>
+                    }
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ri-search-line me-1"></i>Filtrar
+                        </button>
+                        <a asp-action="Catalogo" class="btn btn-outline-secondary">
+                            <i class="ri-refresh-line me-1"></i>Limpiar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Listado de Vehículos -->
+        <div class="col-lg-9">
+            <!-- Resultados y Paginación -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <p class="mb-0 text-muted">
+                    <strong>@ViewBag.TotalVehiculos</strong> vehículos encontrados
+                </p>
+                @if (ViewBag.TotalPaginas > 1)
+                {
+                    <nav>
+                        <ul class="pagination mb-0">
+                            <li class="page-item @(ViewBag.PaginaActual <= 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Catalogo" asp-route-pagina="@(ViewBag.PaginaActual - 1)">Anterior</a>
+                            </li>
+                            @for (int i = 1; i <= ViewBag.TotalPaginas; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.PaginaActual ? "active" : "")">
+                                    <a class="page-link" asp-action="Catalogo" asp-route-pagina="@i">@i</a>
+                                </li>
+                            }
+                            <li class="page-item @(ViewBag.PaginaActual >= ViewBag.TotalPaginas ? "disabled" : "")">
+                                <a class="page-link" asp-action="Catalogo" asp-route-pagina="@(ViewBag.PaginaActual + 1)">Siguiente</a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+
+            <!-- Grid de Vehículos -->
+            <div class="row g-4">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var vehiculo in Model)
+                    {
+                        var fotoPrincipal = vehiculo.Fotos?.FirstOrDefault(f => f.EsPortada) ?? vehiculo.Fotos?.FirstOrDefault();
+                        <div class="col-md-6">
+                            <div class="card vehicle-card h-100">
+                                <div class="position-relative">
+                                    @if (fotoPrincipal != null)
+                                    {
+                                        <img src="@fotoPrincipal.RutaArchivo" class="card-img-top" alt="@vehiculo.Marca?.Nombre @vehiculo.Modelo?.Nombre" />
+                                    }
+                                    else
+                                    {
+                                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                                            <i class="ri-car-line text-white" style="font-size: 4rem;"></i>
+                                        </div>
+                                    }
+                                    <span class="vehicle-badge">@vehiculo.Anio</span>
+                                </div>
+                                <div class="card-body">
+                                    <h5 class="card-title">@vehiculo.Marca?.Nombre @vehiculo.Modelo?.Nombre</h5>
+                                    <p class="text-muted small">
+                                        <i class="ri-gas-station-line me-1"></i>@vehiculo.Combustible &bull;
+                                        <i class="ri-settings-line me-1"></i>@vehiculo.Transmision &bull;
+                                        <i class="ri-roadster-line me-1"></i>@vehiculo.Kilometraje.ToString("N0") km
+                                    </p>
+                                    @if (ViewBag.Configuracion?.MostrarPrecios == true)
+                                    {
+                                        <p class="vehicle-price">
+                                            @vehiculo.PrecioVentaPublico?.ToString("C2", cultura)
+                                        </p>
+                                    }
+                                    <a href="@Url.Action("Detalle", "Portal", new { id = vehiculo.Id })" class="btn btn-primary w-100">
+                                        <i class="ri-eye-line me-1"></i>Ver Detalles
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center py-5">
+                        <i class="ri-car-line text-muted" style="font-size: 5rem;"></i>
+                        <h5 class="mt-3">No se encontraron vehículos</h5>
+                        <p class="text-muted">Intenta ajustar los filtros de búsqueda</p>
+                        <a asp-action="Catalogo" class="btn btn-outline-primary">
+                            <i class="ri-refresh-line me-1"></i>Ver todos
+                        </a>
+                    </div>
+                }
+            </div>
+
+            <!-- Paginación Inferior -->
+            @if (ViewBag.TotalPaginas > 1)
+            {
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(ViewBag.PaginaActual <= 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Catalogo" asp-route-pagina="@(ViewBag.PaginaActual - 1)">Anterior</a>
+                        </li>
+                        @for (int i = 1; i <= ViewBag.TotalPaginas; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.PaginaActual ? "active" : "")">
+                                <a class="page-link" asp-action="Catalogo" asp-route-pagina="@i">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(ViewBag.PaginaActual >= ViewBag.TotalPaginas ? "disabled" : "")">
+                            <a class="page-link" asp-action="Catalogo" asp-route-pagina="@(ViewBag.PaginaActual + 1)">Siguiente</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</section>

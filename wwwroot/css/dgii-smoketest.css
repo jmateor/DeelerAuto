@@ -1,0 +1,50 @@
+/* P0#2-E — Tablero de Certificación DGII
+ * Estilos específicos del dashboard. Cargado solo en Views/DGIIValidacion/Dashboard.cshtml
+ * para no contaminar el resto del layout.
+ */
+
+/* Tiles KPI más compactos en pantallas chicas */
+@media (max-width: 575.98px) {
+    .page-header .container-xl {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .display-4 {
+        font-size: 2.5rem;
+    }
+}
+
+/* Las stat tiles usan bg-soft-* que ya está en custom-velonic.
+   Acá solo afinamos el grid responsive del chart. */
+.row .col-md-6 .card .card-body {
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Chart canvases deben respetar la altura del card body */
+canvas#chart-tipos,
+canvas#chart-evolucion {
+    max-height: 320px;
+}
+
+/* Tabla "Últimas ejecuciones": columnas más angostas */
+.table-vcenter td code.small {
+    color: var(--bs-secondary-color, #6c757d);
+    font-size: 0.75rem;
+}
+
+/* Progress bar inline en celda "Tasa" */
+.table .progress {
+    margin-bottom: 0.25rem;
+}
+
+/* Empty state con icono grande */
+.text-muted .display-1 {
+    opacity: 0.4;
+}
+
+/* Sidebar link "Tablero Certificación" (si está visible) */
+.nav-link .ri-bar-chart-2-line {
+    color: var(--bs-success, #198754);
+}

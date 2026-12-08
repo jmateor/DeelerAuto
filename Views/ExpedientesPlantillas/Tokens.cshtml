@@ -1,0 +1,249 @@
+@model Facturapro.Models.Entities.ExpedientePlantilla
+@{
+    ViewData["Title"] = $"Tokens — {Model.NombreArchivo}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var tokensNoDescartados = Model.Tokens.Count(t => !t.Descartado);
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="d-flex align-items-center">
+                    <a asp-action="Index" class="btn btn-link p-0 me-2" title="Volver al listado">
+                        <i class="ri-arrow-left-line"></i>
+                    </a>
+                    <div>
+                        <h2 class="page-title">
+                            <span class="avatar bg-@ViewData["CategoriaColor"] text-white me-2">
+                                <i class="@ViewData["CategoriaIcono"]"></i>
+                            </span>
+                            Revisar tokens — @ViewData["CategoriaNombre"]
+                        </h2>
+                        <p class="text-muted">
+                            Plantilla <strong>@Model.NombreArchivo</strong> — @(Model.TamanoBytes / 1024) KB
+                            @if (Model.Activa)
+                            {
+                                <span class="badge bg-success ms-2"><i class="ri-checkbox-circle-line me-1"></i>Activa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary ms-2">Inactiva</span>
+                            }
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-auto">
+                <a asp-action="Descargar" asp-route-id="@Model.Id" class="btn btn-outline-secondary" target="_blank">
+                    <i class="ri-download-line me-1"></i>Descargar original
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        @* Flash *@
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible">
+                <i class="ri-check-double-line me-2"></i>@TempData["SuccessMessage"]
+                <a class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></a>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible">
+                <i class="ri-error-warning-line me-2"></i>@TempData["ErrorMessage"]
+                <a class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></a>
+            </div>
+        }
+
+        <form asp-action="Tokens" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <div class="row">
+                @* ===== Columna izquierda: descripción + tokens ===== *@
+                <div class="col-lg-8">
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="ri-information-line me-2"></i>Descripción de la plantilla</h3>
+                        </div>
+                        <div class="card-body">
+                            <textarea name="descripcion" class="form-control" rows="2" maxlength="1000"
+                                      placeholder="Ej. 'Plantilla legal aprobada por el departamento legal en enero 2026'">@Model.Descripcion</textarea>
+                            <div class="form-hint">Visible en la pantalla de gestión de plantillas.</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header d-flex align-items-center justify-content-between">
+                            <h3 class="card-title mb-0">
+                                <i class="ri-code-s-slash-line me-2"></i>Tokens detectados
+                                <span class="badge bg-blue-lt ms-2">@Model.Tokens.Count</span>
+                                <span class="badge bg-success-lt ms-1">@tokensNoDescartados activos</span>
+                            </h3>
+                            <div>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.querySelectorAll('.token-descartado').forEach(c => c.checked = false);">
+                                    <i class="ri-check-double-line me-1"></i>Activar todos
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.querySelectorAll('.token-descartado').forEach(c => c.checked = true);">
+                                    <i class="ri-close-circle-line me-1"></i>Descartar todos
+                                </button>
+                            </div>
+                        </div>
+
+                        @if (Model.Tokens.Count == 0)
+                        {
+                            <div class="card-body">
+                                <div class="empty">
+                                    <div class="empty-icon"><i class="ri-search-line"></i></div>
+                                    <p class="empty-title">No se detectaron tokens <code>{{Token}}</code></p>
+                                    <p class="empty-subtitle text-muted">
+                                        El archivo se subio correctamente pero no contiene ningún token con el formato
+                                        <code>{{NombreToken}}</code>. El documento generado usará el archivo tal cual.
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-vcenter card-table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Token</th>
+                                            <th>Ocurrencias</th>
+                                            <th>Descripción</th>
+                                            <th class="text-center">Descartado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (var i = 0; i < Model.Tokens.Count; i++)
+                                        {
+                                            var t = Model.Tokens.ElementAt(i);
+                                            <tr class="@(t.Descartado ? "text-muted" : "")">
+                                                <td>
+                                                    <code class="@(t.Descartado ? "text-decoration-line-through" : "")">{{@t.Token}}</code>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-secondary-lt">@(t.Ocurrencias)x</span>
+                                                </td>
+                                                <td>
+                                                    <input type="hidden" name="tokens[@i].Token" value="@t.Token" />
+                                                    <input type="text" name="tokens[@i].Descripcion" value="@t.Descripcion"
+                                                           class="form-control form-control-sm"
+                                                           placeholder="Ej. 'Nombre completo del cliente'"
+                                                           maxlength="300" />
+                                                </td>
+                                                <td class="text-center">
+                                                    <input type="hidden" name="tokens[@i].Descartado" value="false" />
+                                                    <input type="checkbox" name="tokens[@i].Descartado" value="true"
+                                                           class="form-check-input token-descartado"
+                                                           @(t.Descartado ? "checked" : "") />
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="card-footer">
+                                <div class="text-muted small">
+                                    <i class="ri-information-line me-1"></i>
+                                    <strong>Descartar</strong> un token hace que se mantenga literal en el documento generado
+                                    (no se reemplaza). Úselo para notas legales fijas como
+                                    <code>{{NOTA_LEGAL:texto sugerido}}</code>.
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* ===== Columna derecha: acciones + info ===== *@
+                <div class="col-lg-4">
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="ri-save-line me-2"></i>Acciones</h3>
+                        </div>
+                        <div class="card-body">
+                            <button type="submit" name="accion" value="Guardar" class="btn btn-outline-primary w-100 mb-2">
+                                <i class="ri-save-line me-1"></i>Guardar cambios
+                            </button>
+
+                            @if (!Model.Activa && tokensNoDescartados > 0)
+                            {
+                                <button type="submit" name="accion" value="GuardarYActivar" class="btn btn-success w-100 mb-2"
+                                        onclick="return confirm('¿Activar esta plantilla? Los nuevos documentos del expediente usarán este archivo.');">
+                                    <i class="ri-rocket-line me-1"></i>Guardar y activar
+                                </button>
+                            }
+                            else if (!Model.Activa && tokensNoDescartados == 0 && Model.Tokens.Count > 0)
+                            {
+                                <button type="button" class="btn btn-secondary w-100 mb-2" disabled
+                                        data-bs-toggle="tooltip" data-bs-placement="top"
+                                        title="No se puede activar: todos los tokens están descartados. Active al menos uno.">
+                                    <i class="ri-rocket-line me-1"></i>No se puede activar
+                                </button>
+                            }
+                            else if (Model.Activa)
+                            {
+                                <div class="alert alert-success small mb-2">
+                                    <i class="ri-checkbox-circle-line me-1"></i>
+                                    Esta plantilla está activa. Los nuevos documentos del expediente la usan.
+                                </div>
+                            }
+
+                            <a asp-action="Index" class="btn btn-link w-100">Volver al listado</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="ri-information-line me-2"></i>Información</h3>
+                        </div>
+                        <div class="card-body small">
+                            <dl class="mb-0">
+                                <dt>Categoría</dt>
+                                <dd>@Model.CategoriaSlug</dd>
+
+                                <dt class="mt-2">Archivo</dt>
+                                <dd class="text-break">@Model.NombreArchivo</dd>
+
+                                <dt class="mt-2">Tamaño</dt>
+                                <dd>@(Model.TamanoBytes / 1024) KB</dd>
+
+                                <dt class="mt-2">Subido</dt>
+                                <dd>@Model.FechaSubida.ToString("dd/MM/yyyy HH:mm")</dd>
+                                @if (Model.SubidoPor != null)
+                                {
+                                    <dd class="text-muted">por @Model.SubidoPor.Nombre @Model.SubidoPor.Apellido</dd>
+                                }
+
+                                @if (Model.Activa)
+                                {
+                                    <dt class="mt-2">Activada</dt>
+                                    <dd>@Model.FechaActivacion?.ToString("dd/MM/yyyy HH:mm")</dd>
+                                }
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+        </form>
+
+        @* ============ Catálogo de Referencia de Tokens ============ *@
+        <partial name="_CatalogoTokens" />
+
+    </div>
+</div>
+
+<style>
+    /* Estilo para inputs en celdas de la tabla */
+    .table .form-control-sm { font-size: .85rem; }
+    .empty { padding: 3rem 1rem; text-align: center; }
+    .empty-icon { font-size: 4rem; color: #adb5bd; margin-bottom: 1rem; }
+    .empty-title { font-size: 1.1rem; font-weight: 500; margin-bottom: .5rem; }
+</style>

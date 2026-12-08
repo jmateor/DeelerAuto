@@ -1,0 +1,156 @@
+@model Facturapro.Models.ViewModels.Reportes.ReporteBalanceViewModel
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Balance Mensual";
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-scales-3-line me-1"></i>
+                Balance Mensual
+            </h4>
+            <p class="text-muted mb-0">Estado de resultados simplificado: ingresos vs egresos</p>
+        </div>
+        <a href="@Url.Action("DescargarBalanceMensualPDF", new { mes = Model.Mes, anio = Model.Anio })" class="btn btn-soft-danger">
+            <i class="ri-file-pdf-line me-1"></i> Descargar PDF
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Mes</label>
+                <select name="mes" class="form-select" asp-items="ViewBag.Meses"></select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Año</label>
+                <select name="anio" class="form-select" asp-items="ViewBag.Anios"></select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ri-filter-3-line me-1"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- KPIs principales -->
+<div class="row mt-3">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Ventas</h6>
+                <h3 class="text-success">@Model.TotalVentas.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Compras</h6>
+                <h3 class="text-danger">@Model.TotalCompras.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Utilidad Bruta</h6>
+                <h3 class="@(Model.UtilidadBruta >= 0 ? "text-primary" : "text-danger")">@Model.UtilidadBruta.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Balance Neto</h6>
+                <h3 class="@(Model.Balance >= 0 ? "text-success" : "text-danger")">@Model.Balance.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detalle del estado -->
+<div class="row mt-3">
+    <div class="col-lg-6">
+        <div class="card border-success border-1">
+            <div class="card-header bg-success-subtle">
+                <h5 class="card-title text-success mb-0"><i class="ri-arrow-up-circle-line me-1"></i> Ingresos</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Ventas de Bienes y Servicios</span>
+                    <span class="fw-bold">@Model.TotalVentas.ToString("C2", cultura)</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold">
+                    <span>Total Ingresos</span>
+                    <span class="text-success">@Model.TotalVentas.ToString("C2", cultura)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-danger border-1">
+            <div class="card-header bg-danger-subtle">
+                <h5 class="card-title text-danger mb-0"><i class="ri-arrow-down-circle-line me-1"></i> Egresos</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Compras / Inventario</span>
+                    <span class="fw-bold">@Model.TotalCompras.ToString("C2", cultura)</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Gastos Operativos</span>
+                    <span class="fw-bold">@Model.TotalGastos.ToString("C2", cultura)</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold">
+                    <span>Total Egresos</span>
+                    <span class="text-danger">@((Model.TotalCompras + Model.TotalGastos).ToString("C2", cultura))</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resumen -->
+<div class="card mt-3">
+    <div class="card-body">
+        <h5 class="card-title">Resumen del Período: @Model.MesNombre @Model.Anio</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <tbody>
+                    <tr>
+                        <td class="fw-bold">Ventas</td>
+                        <td class="text-end text-success fw-bold">@Model.TotalVentas.ToString("C2", cultura)</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">(-) Compras</td>
+                        <td class="text-end text-danger">@Model.TotalCompras.ToString("C2", cultura)</td>
+                    </tr>
+                    <tr class="table-light">
+                        <td class="fw-bold">= Utilidad Bruta</td>
+                        <td class="text-end fw-bold @(Model.UtilidadBruta >= 0 ? "text-primary" : "text-danger")">@Model.UtilidadBruta.ToString("C2", cultura)</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">(-) Gastos Operativos</td>
+                        <td class="text-end text-danger">@Model.TotalGastos.ToString("C2", cultura)</td>
+                    </tr>
+                    <tr class="table-success fw-bold">
+                        <td>= BALANCE NETO</td>
+                        <td class="text-end @(Model.Balance >= 0 ? "text-success" : "text-danger")">@Model.Balance.ToString("C2", cultura)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

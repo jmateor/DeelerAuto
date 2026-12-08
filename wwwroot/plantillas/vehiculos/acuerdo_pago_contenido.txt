@@ -1,0 +1,54 @@
+ACUERDO DE PAGO
+
+En la ciudad de {{Sucursal_Ciudad}}, República Dominicana, a los {{Fecha}} días del mes de {{Mes}} del año {{Anio}}, entre las partes siguientes:
+
+EL ACREEDOR: {{Empresa_Nombre}}, empresa constituida conforme a las leyes de la República Dominicana, RNC No. {{Empresa_RNC}}, domicilio social en {{Empresa_Direccion}}, representada por {{Vendedor_Nombre}};
+
+Y EL DEUDOR: {{Cliente_Nombre}}, {{Estado_Civil}}, de oficio {{Cliente_Oficio}}, portador de la cédula/RNC No. {{Cliente_RNC}}, domiciliado en {{Cliente_Direccion}}, teléfono {{Cliente_Telefono}};
+
+DATOS DEL VEHÍCULO
+- Marca: {{Vehiculo_Marca}}
+- Modelo: {{Vehiculo_Modelo}}
+- Año: {{Vehiculo_Anio}}
+- VIN: {{Vehiculo_VIN}}
+- Placa: {{Vehiculo_Placa}}
+
+PRIMERO: {{NOTA_LEGAL:Objeto del contrato. EL ACREEDOR vende a EL DEUDOR el vehículo de motor descrito, y este último se obliga a pagar el precio en las cuotas y condiciones aquí estipuladas. Ambas partes reconocen que el vehículo se entrega simultáneamente a la firma del presente acuerdo.}}
+
+SEGUNDO: {{NOTA_LEGAL:Precio total. El precio total de la venta es la suma de {{Precio_EnLetras}} ({{Precio_Numero}}), que EL DEUDOR se obliga a pagar conforme al plan detallado en el numeral siguiente.}}
+
+TERCERO: PLAN DE PAGO.
+EL DEUDOR se obliga a pagar la suma de {{Precio_Cuota}} ({{Precio_Cuota_Letras}}) en {{Numero_Cuotas}} cuotas con frecuencia {{Frecuencia}}, conforme al siguiente calendario:
+- Primera cuota: {{Fecha_Primera_Cuota}}
+- Última cuota: {{Fecha_Ultima_Cuota}}
+- Fecha límite de pago de cada cuota: {{NOTA_LEGAL:día del mes/ejecutable por la frecuencia (ej. día 5 de cada mes para frecuencia Mensual)}}
+
+CUARTO: {{NOTA_LEGAL:Garantía prendaria sobre el vehículo. EL DEUDOR constituye prenda a favor de EL ACREEDOR sobre el vehículo objeto del presente acuerdo, en garantía del cumplimiento íntegro y oportuno de las obligaciones aquí asumidas. La prenda se entiende constituida por la posesión del título de propiedad del vehículo y/o anotación en el registro correspondiente mientras subsista saldo adeudado.}}
+
+QUINTO: {{NOTA_LEGAL:Cláusula penal moratoria. En caso de retraso en el pago de una cuota por más de {{Dias_Gracia}} días calendario desde la fecha de vencimiento, EL DEUDOR acepta el pago de un interés moratorio del {{Porcentaje_Mora}}% mensual sobre la cuota vencida, exigible desde el día del vencimiento hasta la cancelación efectiva.}}
+
+SEXTO: {{NOTA_LEGAL:Cláusula de incumplimiento y resolución. Si EL DEUDOR incurre en mora por más de {{Dias_Gracia}} días calendario en dos o más cuotas consecutivas, EL ACREEDOR podrá considerar vencido el plazo total de la obligación y exigir el saldo insoluto íntegro, más intereses moratorios acumulados, gastos de cobranza y honorarios legales si correspondiere, sin necesidad de intimación previa.}}
+
+SÉPTIMO: GARANTÍA ADICIONAL.
+{{Garantia}}
+
+OCTAVO: {{NOTA_LEGAL:Cláusula de jurisdicción y derecho aplicable. Para todo litigio derivado del presente acuerdo, las partes se someten a los tribunales competentes de {{Sucursal_Ciudad}}, República Dominicana, renunciando expresamente a cualquier otro fuero. El presente acuerdo se rige por las leyes de la República Dominicana, en particular por las disposiciones del Código Civil sobre obligaciones y contratos.}}
+
+NOVENO: {{NOTA_LEGAL:Cláusula de aceptación. Las partes reconocen haber leído el presente acuerdo, entenderlo en todas sus partes, y firmarlo en señal de conformidad. Cualquier modificación posterior requiere consentimiento escrito de ambas partes.}}
+
+GARANTÍA
+{{Garantia}}
+
+MORA
+En caso de retraso mayor a {{Dias_Gracia}} días calendario, la cuota generará un interés moratorio del {{Porcentaje_Mora}}% mensual.
+
+ACEPTACIÓN
+Ambas partes firman en señal de conformidad en la ciudad de {{Sucursal_Ciudad}}, República Dominicana, a los {{Fecha}}.
+
+
+______________________________          ______________________________
+{{Vendedor_Nombre}}                      {{Cliente_Nombre}}
+EL ACREEDOR                              EL DEUDOR
+RNC {{Empresa_RNC}}                      Cédula/RNC {{Cliente_RNC}}
+
+{{NOTA_MODELO}}

@@ -1,0 +1,419 @@
+@model Facturapro.Models.Entities.VehiculoInspeccion
+@{
+    ViewData["Title"] = "Inspección Digital de Patio";
+    var v = ViewBag.Vehiculo as Facturapro.Models.Entities.Vehiculo ?? Model.Vehiculo ?? new();
+}
+
+<div class="page-header d-print-none mb-3">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-controller="VehiculosExpediente" asp-action="Index">Inventario</a></li>
+                        <li class="breadcrumb-item"><a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@v.Id">@v.Marca?.Nombre @v.Modelo?.Nombre</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Nueva Inspección</li>
+                    </ol>
+                </nav>
+                <h2 class="page-title text-primary">
+                    <i class="ri-clipboard-line me-2"></i>Inspección Pericial y Acta de Entrega / Recepción
+                </h2>
+                <p class="text-muted mb-0">
+                    Vehículo: <strong>@v.Marca?.Nombre @v.Modelo?.Nombre @v.Anio</strong> &bull; VIN: <code>@v.VIN</code> &bull; Placa: <strong>@(string.IsNullOrEmpty(v.Placa) ? "Sin Placa" : v.Placa)</strong>
+                </p>
+            </div>
+            <div class="col-auto">
+                <a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@v.Id" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line me-1"></i> Cancelar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <form asp-action="Nueva" method="post" id="formInspeccion">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="VehiculoId" />
+        <input type="hidden" asp-for="DiagramaDanosJson" id="inpDiagramaJson" />
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Tipo y Odómetro -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-settings-4-line me-2 text-primary"></i>Tipo y Condiciones Generales</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required">Tipo de Inspección</label>
+                                <select asp-for="TipoInspeccion" class="form-select" required>
+                                    @foreach (var t in Facturapro.Models.Entities.TiposInspeccionVehiculo.Catalogo)
+                                    {
+                                        <option value="@t.Key" selected="@(t.Key == Model.TipoInspeccion)">@t.Value.Nombre</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Kilometraje del Odómetro</label>
+                                <div class="input-group">
+                                    <input type="number" asp-for="Kilometraje" class="form-control font-monospace fw-bold" required />
+                                    <span class="input-group-text">km</span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Nivel de Combustible</label>
+                                <select asp-for="NivelCombustible" class="form-select">
+                                    <option value="1/4">1/4 Tanque</option>
+                                    <option value="1/2" selected>1/2 Tanque</option>
+                                    <option value="3/4">3/4 Tanque</option>
+                                    <option value="Full">Tanque Lleno (Full)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Estado de Batería</label>
+                                <select asp-for="BateriaEstado" class="form-select">
+                                    <option value="Buena" selected>Buena (Óptima)</option>
+                                    <option value="Regular">Regular</option>
+                                    <option value="RequiereReemplazo">Requiere Reemplazo</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Estado de Neumáticos</label>
+                                <select asp-for="NeumaticosEstado" class="form-select">
+                                    <option value="Excelente">Excelente (Nuevos)</option>
+                                    <option value="Bueno" selected>Bueno (>70% Vida)</option>
+                                    <option value="Desgastado">Desgastado (30-50%)</option>
+                                    <option value="RequiereCambio">Requiere Cambio Inmediato</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagrama SVG Interactivo de Carrocería -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0 text-white"><i class="ri-car-line me-2"></i>Diagrama Digital de Carrocería (Marcado de Daños)</h4>
+                        <span class="badge bg-white text-primary">Toque o haga clic en el auto para marcar un daño</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="text-muted small mb-3">
+                            Haga clic sobre cualquier parte del diagrama (frontal, posterior, laterales o techo) para registrar rayones, abolladuras o golpes.
+                        </p>
+
+                        <!-- Contenedor SVG Interactivo -->
+                        <div class="position-relative border rounded p-3 bg-white text-center" id="svgContainer" style="cursor: crosshair; user-select: none;">
+                            <svg id="carDiagramSvg" viewBox="0 0 800 450" class="img-fluid" style="max-height: 420px;" onclick="registrarDanoEnSvg(event)">
+                                <!-- Fondo de referencia y líneas guía -->
+                                <rect width="800" height="450" fill="#f8fafc" rx="8" />
+
+                                <!-- VISTA SUPERIOR / PLANTA (Centro) -->
+                                <g id="vistaPlanta" transform="translate(260, 40)">
+                                    <rect x="0" y="0" width="280" height="150" rx="30" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+                                    <!-- Parabrisas y Vidrios -->
+                                    <path d="M 40 25 L 80 40 L 80 110 L 40 125 Z" fill="#94a3b8" />
+                                    <path d="M 240 25 L 200 40 L 200 110 L 240 125 Z" fill="#94a3b8" />
+                                    <rect x="90" y="30" width="100" height="90" rx="10" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="3,3" />
+                                    <!-- Ruedas -->
+                                    <rect x="40" y="-12" width="40" height="12" rx="3" fill="#1e293b" />
+                                    <rect x="200" y="-12" width="40" height="12" rx="3" fill="#1e293b" />
+                                    <rect x="40" y="150" width="40" height="12" rx="3" fill="#1e293b" />
+                                    <rect x="200" y="150" width="40" height="12" rx="3" fill="#1e293b" />
+                                    <text x="140" y="80" text-anchor="middle" fill="#475569" font-size="12" font-weight="bold">TECHO / CAPÓ</text>
+                                    <text x="15" y="80" text-anchor="middle" fill="#64748b" font-size="10">Frente</text>
+                                    <text x="265" y="80" text-anchor="middle" fill="#64748b" font-size="10">Atrás</text>
+                                </g>
+
+                                <!-- VISTA FRONTAL (Izquierda Superior) -->
+                                <g id="vistaFrontal" transform="translate(40, 50)">
+                                    <path d="M 20 50 Q 20 20 90 15 Q 160 20 160 50 L 165 90 L 15 90 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+                                    <rect x="40" y="25" width="100" height="35" rx="5" fill="#94a3b8" />
+                                    <!-- Luces Delanteras -->
+                                    <polygon points="25,60 45,55 45,70 25,70" fill="#fef08a" stroke="#ca8a04" />
+                                    <polygon points="155,60 135,55 135,70 155,70" fill="#fef08a" stroke="#ca8a04" />
+                                    <rect x="65" y="65" width="50" height="20" fill="#334155" rx="3" />
+                                    <text x="90" y="115" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">FRENTE</text>
+                                </g>
+
+                                <!-- VISTA POSTERIOR (Derecha Superior) -->
+                                <g id="vistaPosterior" transform="translate(580, 50)">
+                                    <path d="M 20 50 Q 20 20 90 15 Q 160 20 160 50 L 165 90 L 15 90 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+                                    <rect x="40" y="25" width="100" height="35" rx="5" fill="#94a3b8" />
+                                    <!-- Luces Traseras -->
+                                    <polygon points="25,58 50,58 50,72 25,72" fill="#ef4444" stroke="#991b1b" />
+                                    <polygon points="155,58 130,58 130,72 155,72" fill="#ef4444" stroke="#991b1b" />
+                                    <rect x="65" y="65" width="50" height="15" fill="#e2e8f0" stroke="#64748b" rx="2" />
+                                    <text x="90" y="115" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">POSTERIOR</text>
+                                </g>
+
+                                <!-- VISTA LATERAL IZQUIERDA (Abajo) -->
+                                <g id="vistaLateral" transform="translate(180, 240)">
+                                    <path d="M 20 80 L 70 80 L 120 40 L 320 40 L 390 70 L 420 80 L 420 110 L 20 110 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+                                    <polygon points="125,45 220,45 220,75 80,75" fill="#94a3b8" />
+                                    <polygon points="230,45 315,45 370,75 230,75" fill="#94a3b8" />
+                                    <!-- Ruedas -->
+                                    <circle cx="90" cy="110" r="28" fill="#1e293b" stroke="#64748b" stroke-width="3" />
+                                    <circle cx="90" cy="110" r="14" fill="#94a3b8" />
+                                    <circle cx="350" cy="110" r="28" fill="#1e293b" stroke="#64748b" stroke-width="3" />
+                                    <circle cx="350" cy="110" r="14" fill="#94a3b8" />
+                                    <text x="220" y="160" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">LATERAL / COSTADO</text>
+                                </g>
+
+                                <!-- Capa de Marcadores de Daños (Generada dinámicamente) -->
+                                <g id="gDanosMarcadores"></g>
+                            </svg>
+                        </div>
+
+                        <!-- Lista de Daños Registrados -->
+                        <div class="mt-3">
+                            <h5 class="fw-bold text-dark mb-2"><i class="ri-error-warning-line me-1 text-warning"></i>Daños Marcados (<span id="lblTotalDanos">0</span>)</h5>
+                            <div id="listaDanosContainer" class="list-group list-group-flush border rounded">
+                                <div class="p-3 text-center text-muted small" id="lblSinDanos">
+                                    No se han marcado daños en la carrocería. (Vehículo en perfecto estado).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Checklist de 50 Puntos y Accesorios -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-checkbox-multiple-line me-2 text-primary"></i>Equipamiento, Herramientas y Documentación</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="TieneGatoYHerramientas">
+                                    <label class="form-check-label fw-semibold" asp-for="TieneGatoYHerramientas">Gato Hidráulico y Llave de Ruedas</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="TieneGomaRepuesto">
+                                    <label class="form-check-label fw-semibold" asp-for="TieneGomaRepuesto">Neumático de Repuesto</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="TieneBotiquinYTriangulo">
+                                    <label class="form-check-label fw-semibold" asp-for="TieneBotiquinYTriangulo">Botiquín de Primeros Auxilios y Triángulo</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="TieneManualesYDosLlaves">
+                                    <label class="form-check-label fw-semibold" asp-for="TieneManualesYDosLlaves">Manuales de Usuario y 2 Juegos de Llaves</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="TieneAlfombrasOriginales">
+                                    <label class="form-check-label fw-semibold" asp-for="TieneAlfombrasOriginales">Juego de Alfombras Originales</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="TieneTuercaSeguridad">
+                                    <label class="form-check-label fw-semibold" asp-for="TieneTuercaSeguridad">Tuerca / Dado de Seguridad para Ruedas</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Lateral: Calificación y Dictamen -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="card-title mb-0 text-white"><i class="ri-award-line me-2"></i>Calificación y Dictamen</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label required">Resultado de Aprobación</label>
+                            <select asp-for="ResultadoAprobacion" class="form-select" required>
+                                @foreach (var r in Facturapro.Models.Entities.ResultadosInspeccionVehiculo.Catalogo)
+                                {
+                                    <option value="@r.Key" selected="@(r.Key == Model.ResultadoAprobacion)">@r.Value.Nombre</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label required">Puntuación General de Calidad (1-100)</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="range" class="form-range flex-grow-1" min="1" max="100" asp-for="PuntuacionGeneral" id="rngPuntos" oninput="document.getElementById('lblPuntos').innerText = this.value + ' / 100 pts'">
+                                <span class="badge bg-primary fs-6 font-monospace" id="lblPuntos">95 / 100 pts</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Observaciones y Dictamen Técnico</label>
+                            <textarea asp-for="ObservacionesGenerales" class="form-control" rows="4" placeholder="Detalles de carrocería, estado mecánico general, recomendaciones para detailing o entrega..."></textarea>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold" onclick="guardarInspeccion(event)">
+                                <i class="ri-save-line me-2"></i> Guardar Acta de Inspección
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Modal para Registrar Detalle de Daño al hacer clic en SVG -->
+<div class="modal fade" id="modalAgregarDano" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="ri-pin-distance-line me-2"></i>Registrar Detalle de Daño</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="modalDanoX" />
+                <input type="hidden" id="modalDanoY" />
+
+                <div class="mb-3">
+                    <label class="form-label required">Tipo de Daño</label>
+                    <select id="modalTipoDano" class="form-select">
+                        <option value="Rayon">Rayón / Raspadura</option>
+                        <option value="Abolladura">Abolladura / Hendidura</option>
+                        <option value="Golpe">Golpe / Impacto</option>
+                        <option value="PinturaDanada">Pintura Quemada / Desprendida</option>
+                        <option value="Roto">Pieza Rota / Fisurada</option>
+                        <option value="Desgaste">Desgaste Excesivo</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label required">Severidad del Daño</label>
+                    <select id="modalSeveridad" class="form-select">
+                        <option value="Leve">Leve (Detalle estético menor)</option>
+                        <option value="Moderado" selected>Moderado (Requiere pulido o pintura)</option>
+                        <option value="Grave">Grave (Requiere desabollado o cambio de pieza)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción / Detalle</label>
+                    <input type="text" id="modalDescripcion" class="form-control" placeholder="Ej: Rayón de 5 cm en guardafangos..." />
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="confirmarAgregarDano()">
+                    <i class="ri-check-line me-1"></i> Marcar Daño
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var danosLista = [];
+
+    function registrarDanoEnSvg(evt) {
+        var svg = document.getElementById('carDiagramSvg');
+        var rect = svg.getBoundingClientRect();
+        var x = ((evt.clientX - rect.left) / rect.width) * 800;
+        var y = ((evt.clientY - rect.top) / rect.height) * 450;
+
+        document.getElementById('modalDanoX').value = Math.round(x);
+        document.getElementById('modalDanoY').value = Math.round(y);
+        document.getElementById('modalDescripcion').value = '';
+
+        new bootstrap.Modal(document.getElementById('modalAgregarDano')).show();
+    }
+
+    function confirmarAgregarDano() {
+        var x = parseFloat(document.getElementById('modalDanoX').value);
+        var y = parseFloat(document.getElementById('modalDanoY').value);
+        var tipo = document.getElementById('modalTipoDano').value;
+        var severidad = document.getElementById('modalSeveridad').value;
+        var desc = document.getElementById('modalDescripcion').value || tipo;
+
+        danosLista.push({
+            X: x,
+            Y: y,
+            TipoDano: tipo,
+            Severidad: severidad,
+            Descripcion: desc
+        });
+
+        bootstrap.Modal.getInstance(document.getElementById('modalAgregarDano')).hide();
+        renderizarDanos();
+    }
+
+    function eliminarDano(index) {
+        danosLista.splice(index, 1);
+        renderizarDanos();
+    }
+
+    function renderizarDanos() {
+        var g = document.getElementById('gDanosMarcadores');
+        g.innerHTML = '';
+
+        var container = document.getElementById('listaDanosContainer');
+        container.innerHTML = '';
+
+        document.getElementById('lblTotalDanos').innerText = danosLista.length;
+
+        if (danosLista.length === 0) {
+            container.innerHTML = '<div class="p-3 text-center text-muted small">No se han marcado daños en la carrocería. (Vehículo en perfecto estado).</div>';
+            return;
+        }
+
+        danosLista.forEach(function(d, index) {
+            var color = '#eab308'; // Leve
+            if (d.Severidad === 'Moderado') color = '#f97316';
+            if (d.Severidad === 'Grave') color = '#ef4444';
+
+            // Dibujar Pin en SVG
+            var circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', d.X);
+            circle.setAttribute('cy', d.Y);
+            circle.setAttribute('r', '10');
+            circle.setAttribute('fill', color);
+            circle.setAttribute('stroke', '#ffffff');
+            circle.setAttribute('stroke-width', '2');
+            g.appendChild(circle);
+
+            var text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', d.X);
+            text.setAttribute('y', d.Y + 4);
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('fill', '#ffffff');
+            text.setAttribute('font-size', '10');
+            text.setAttribute('font-weight', 'bold');
+            text.textContent = (index + 1).toString();
+            g.appendChild(text);
+
+            // Agregar a la lista
+            var item = document.createElement('div');
+            item.className = 'list-group-item d-flex justify-content-between align-items-center p-2';
+            item.innerHTML = `
+                <div>
+                    <span class="badge rounded-circle text-white me-2" style="background-color: ${color}; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;">${index + 1}</span>
+                    <strong>${d.TipoDano}</strong> <span class="text-muted small">(${d.Severidad})</span>: ${d.Descripcion}
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="eliminarDano(${index})" title="Eliminar marcador">&times;</button>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function guardarInspeccion(e) {
+        document.getElementById('inpDiagramaJson').value = JSON.stringify(danosLista);
+    }
+</script>

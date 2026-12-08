@@ -1,0 +1,71 @@
+@model Facturapro.Models.ViewModels.ClienteDetalleViewModel
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<h6 class="text-muted text-uppercase small mb-3">
+    <i class="ri-shopping-bag-line me-1"></i>Historial de Compras y Documentos
+</h6>
+
+<div class="row">
+    <div class="col-md-6">
+        <h6 class="small text-muted mb-2">Facturas (@Model.Facturas.Count)</h6>
+        @if (!Model.Facturas.Any())
+        {
+            <p class="text-muted small">Este cliente no tiene facturas emitidas.</p>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var f in Model.Facturas.Take(10))
+                {
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong>@f.NumeroFactura</strong>
+                                <br />
+                                <small class="text-muted">@f.FechaEmision.ToString("dd/MM/yyyy")</small>
+                            </div>
+                            <div class="text-end">
+                                <strong>@f.Total.ToString("C", cultura)</strong>
+                                <br />
+                                <span class="badge bg-soft-@(f.Estado == "Pagada" ? "success" : "warning") text-@(f.Estado == "Pagada" ? "success" : "warning")">@f.Estado</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <h6 class="small text-muted mb-2">Documentos de venta (@Model.DocumentosDeVenta.Count)</h6>
+        @if (!Model.DocumentosDeVenta.Any())
+        {
+            <p class="text-muted small">No hay documentos de venta donde figure como comprador.</p>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var d in Model.DocumentosDeVenta.Take(10))
+                {
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <i class="ri-file-text-line me-1"></i>@d.TipoDocumento
+                                <br />
+                                <small class="text-muted">
+                                    Vehículo: @(d.Vehiculo?.VIN ?? $"#{d.VehiculoId}")
+                                </small>
+                            </div>
+                            <a href="@Url.Action("Descargar", "VehiculosExpediente" + d.TipoDocumento, new { documentoId = d.Id })" class="btn btn-sm btn-soft-primary">
+                                <i class="ri-download-line"></i>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

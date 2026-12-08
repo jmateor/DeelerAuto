@@ -1,0 +1,36 @@
+@model Facturapro.Models.Entities.Marca
+@{ ViewData["Title"] = "Eliminar Marca"; }
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col"><h2 class="page-title text-danger">Eliminar Marca</h2></div>
+            <div class="col-auto"><a asp-action="Index" class="btn btn-link">--  Volver</a></div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="alert alert-warning">
+            <i class="ri-alert-line"></i> Si la marca tiene vehículos asociados, se desactivará en lugar de eliminarse.
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Nombre</dt>
+                    <dd class="col-sm-9">@Model.Nombre</dd>
+                    <dt class="col-sm-3">País</dt>
+                    <dd class="col-sm-9">@Model.PaisOrigen</dd>
+                    <dt class="col-sm-3">Modelos</dt>
+                    <dd class="col-sm-9">@Model.Modelos.Count</dd>
+                </dl>
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger"><i class="ri-delete-bin-line"></i> Confirmar eliminación</button>
+                    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

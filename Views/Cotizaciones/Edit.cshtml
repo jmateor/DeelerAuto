@@ -1,0 +1,370 @@
+@model Facturapro.Models.Entities.Cotizacion
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Editar Cotizacion";
+    var saldo = Model.Total;
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-file-paper-line me-1"></i>
+                Editar Cotizacion
+            </h4>
+            <p class="text-muted mb-0"><span class="fw-bold">@Model.NumeroCotizacion</span> — Estado: <span class="badge @(Model.Estado == "Aprobada" ? "bg-success" : Model.Estado == "Facturada" ? "bg-primary" : "bg-secondary")">@Model.Estado</span></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-soft-info">
+                <i class="ri-eye-line me-1"></i> Ver
+            </a>
+            <a href="@Url.Action("Index")" class="btn btn-soft-secondary">
+                <i class="ri-arrow-left-line me-1"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Columna izquierda -->
+    <div class="col-xl-8">
+        <!-- Encabezado -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ClienteId" class="form-label">Cliente</label>
+                            <select asp-for="ClienteId" class="form-select" asp-items="ViewBag.Clientes"></select>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="FechaEmision" class="form-label">Fecha Emision</label>
+                            <input asp-for="FechaEmision" type="date" class="form-control" />
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="FechaVencimiento" class="form-label">Vence</label>
+                            <input asp-for="FechaVencimiento" type="date" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Moneda" class="form-label">Moneda</label>
+                            <select asp-for="Moneda" class="form-select">
+                                <option value="DOP">DOP</option>
+                                <option value="USD">USD</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="TasaCambio" class="form-label">Tasa</label>
+                            <input asp-for="TasaCambio" type="number" step="0.000001" class="form-control" />
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label asp-for="Notas" class="form-label">Notas</label>
+                            <textarea asp-for="Notas" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ri-save-line me-1"></i> Guardar Encabezado
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Lineas -->
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="card-title mb-0"><i class="ri-list-check-2 me-1"></i> Lineas</h5>
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalAgregarLinea">
+                        <i class="ri-add-line me-1"></i> Agregar Linea
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Descripcion</th>
+                                <th class="text-end">Cant</th>
+                                <th class="text-end">Precio</th>
+                                <th class="text-end">ITBIS</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-center"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Lineas != null && Model.Lineas.Any())
+                            {
+                                foreach (var linea in Model.Lineas.OrderBy(l => l.Orden))
+                                {
+                                    <tr>
+                                        <td>@linea.NumeroLinea</td>
+                                        <td>@linea.Descripcion</td>
+                                        <td class="text-end">@linea.Cantidad.ToString("N2")</td>
+                                        <td class="text-end">@linea.PrecioUnitario.ToString("C2", cultura)</td>
+                                        <td class="text-end">@linea.MontoITBIS.ToString("C2", cultura)</td>
+                                        <td class="text-end fw-bold">@linea.TotalLinea.ToString("C2", cultura)</td>
+                                        <td class="text-center">
+                                            <form asp-action="EliminarLinea" method="post" class="d-inline" onsubmit="return confirm('Eliminar esta linea?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@linea.Id" />
+                                                <button type="submit" class="btn btn-sm btn-soft-danger">
+                                                    <i class="ri-delete-bin-line"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-3">No hay lineas agregadas.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna derecha -->
+    <div class="col-xl-4">
+        <!-- Totales -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Totales</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Subtotal</span>
+                    <span class="fw-bold">@Model.Subtotal.ToString("C2", cultura)</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">ITBIS</span>
+                    <span class="fw-bold">@Model.MontoITBIS.ToString("C2", cultura)</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <span class="fs-5">Total</span>
+                    <span class="fs-5 fw-bold text-primary">@Model.Total.ToString("C2", cultura)</span>
+                </div>
+                @if (Model.Moneda == "USD")
+                {
+                    <div class="d-flex justify-content-between mt-1">
+                        <span class="text-muted small">Total DOP</span>
+                        <span class="fw-bold small">@Model.TotalDOP.ToString("C2", cultura)</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Acciones</h5>
+
+                <form asp-action="CambiarEstado" method="post" class="mb-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="input-group">
+                        <select name="nuevoEstado" class="form-select">
+                            <option value="Borrador" selected="@(Model.Estado == "Borrador" ? "selected" : null)">Borrador</option>
+                            <option value="Enviada" selected="@(Model.Estado == "Enviada" ? "selected" : null)">Enviada</option>
+                            <option value="Aprobada" selected="@(Model.Estado == "Aprobada" ? "selected" : null)">Aprobada</option>
+                            <option value="Rechazada" selected="@(Model.Estado == "Rechazada" ? "selected" : null)">Rechazada</option>
+                        </select>
+                        <button type="submit" class="btn btn-outline-primary">Cambiar</button>
+                    </div>
+                </form>
+
+                @if (Model.Estado == "Aprobada" && !Model.FacturaId.HasValue)
+                {
+                    <form asp-action="ConvertirAFactura" method="post" onsubmit="return confirm('Convertir esta cotizacion en factura?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="ri-file-transfer-line me-1"></i> Convertir a Factura
+                        </button>
+                    </form>
+                }
+                else if (Model.FacturaId.HasValue)
+                {
+                    <a href="@Url.Action("Details", "Facturas", new { id = Model.FacturaId })" class="btn btn-primary w-100">
+                        <i class="ri-eye-line me-1"></i> Ver Factura
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Agregar Linea (con busqueda de productos) -->
+<div class="modal fade" id="modalAgregarLinea" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="AgregarLinea" method="post" id="formAgregarLinea">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="cotizacionId" value="@Model.Id" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="ri-search-line me-1"></i> Seleccionar Producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Buscador y categorias -->
+                    <div class="mb-3">
+                        <div class="pos-input-wrapper">
+                            <i class="ri-search-line"></i>
+                            <input type="text" id="modalBuscarProducto" class="form-control"
+                                   placeholder="Buscar por nombre o codigo..." autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="mb-3" id="modalCategoriasList" style="overflow-x: auto; white-space: nowrap;"></div>
+
+                    <!-- Grid de productos -->
+                    <div id="modalProductosGrid" style="max-height: 40vh; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px;">
+                        <div class="text-center text-muted py-4 w-100">Cargando productos...</div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Datos de la linea (autollenados al seleccionar producto) -->
+                    <div class="row g-2">
+                        <div class="col-md-12 mb-2">
+                            <label class="form-label small">Producto</label>
+                            <input type="text" name="descripcion" id="lineaDescripcion" class="form-control" required maxlength="500" />
+                            <input type="hidden" name="productoId" id="lineaProductoId" />
+                        </div>
+                        <div class="col-4 mb-2">
+                            <label class="form-label small">Cantidad</label>
+                            <input type="number" name="cantidad" id="lineaCantidad" class="form-control" step="0.01" min="0.01" value="1" required />
+                        </div>
+                        <div class="col-4 mb-2">
+                            <label class="form-label small">Precio Unit.</label>
+                            <input type="number" name="precioUnitario" id="lineaPrecio" class="form-control" step="0.01" min="0" required />
+                        </div>
+                        <div class="col-4 mb-2">
+                            <label class="form-label small">ITBIS</label>
+                            <select name="indicadorITBIS" id="lineaITBIS" class="form-select">
+                                <option value="1">Gravado 18%</option>
+                                <option value="2">Exento</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mb-2">
+                            <label class="form-label small">Descuento</label>
+                            <input type="number" name="descuento" class="form-control" step="0.01" min="0" value="0" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnConfirmarLinea" disabled>
+                        <i class="ri-add-line me-1"></i> Agregar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let modalCategoriaActual = 0;
+        let modalTermino = '';
+
+        document.getElementById('modalAgregarLinea').addEventListener('shown.bs.modal', function() {
+            cargarModalCategorias();
+            cargarModalProductos();
+        });
+
+        // Buscador con debounce
+        let modalSearchTimer;
+        document.getElementById('modalBuscarProducto').addEventListener('input', function(e) {
+            clearTimeout(modalSearchTimer);
+            modalSearchTimer = setTimeout(() => {
+                modalTermino = e.target.value.toLowerCase().trim();
+                cargarModalProductos();
+            }, 250);
+        });
+
+        async function cargarModalCategorias() {
+            try {
+                const res = await fetch('/Cotizaciones/GetCategorias');
+                const categorias = await res.json();
+                let html = `<div class="pos-categoria-chip active" data-cat="0" onclick="seleccionarModalCategoria(0, this)" style="display:inline-block; padding:4px 10px; margin-right:6px; border-radius:16px; background:#eef2f7; cursor:pointer; font-size:0.85em;">Todos</div>`;
+                categorias.forEach(c => {
+                    html += `<div class="pos-categoria-chip" data-cat="${c.id}" onclick="seleccionarModalCategoria(${c.id}, this)" style="display:inline-block; padding:4px 10px; margin-right:6px; border-radius:16px; background:#eef2f7; cursor:pointer; font-size:0.85em;">${c.nombre}</div>`;
+                });
+                document.getElementById('modalCategoriasList').innerHTML = html;
+            } catch (e) { console.error('Error cargando categorias', e); }
+        }
+
+        function seleccionarModalCategoria(id, btn) {
+            modalCategoriaActual = id;
+            document.querySelectorAll('#modalCategoriasList .pos-categoria-chip').forEach(b => {
+                b.style.background = '#eef2f7';
+                b.classList.remove('active');
+            });
+            btn.style.background = '#0d6efd';
+            btn.style.color = 'white';
+            btn.classList.add('active');
+            cargarModalProductos();
+        }
+
+        async function cargarModalProductos() {
+            const grid = document.getElementById('modalProductosGrid');
+            grid.innerHTML = '<div class="text-center text-muted py-4 w-100">Buscando...</div>';
+            try {
+                const res = await fetch(`/Cotizaciones/BuscarProductos?categoriaId=${modalCategoriaActual}&termino=${encodeURIComponent(modalTermino)}`);
+                const productos = await res.json();
+                if (!productos || productos.length === 0) {
+                    grid.innerHTML = '<div class="text-center text-muted py-4 w-100">No se encontraron productos</div>';
+                    return;
+                }
+                grid.innerHTML = productos.map(p => `
+                    <div class="pos-product-card" style="border:1px solid #e9ecef; border-radius:8px; padding:8px; cursor:pointer; background:white;"
+                         onclick="seleccionarProductoModal(this)"
+                         data-id="${p.id}"
+                         data-codigo="${p.codigo}"
+                         data-nombre="${p.nombre}"
+                         data-precio="${parseFloat(p.precio).toFixed(2)}"
+                         data-icono="${p.icono || 'ri-box-3-line'}">
+                        <div style="font-size: 1.5rem; text-align:center; color:#0d6efd;"><i class="${p.icono || 'ri-box-3-line'}"></i></div>
+                        <div style="font-size:0.85em; font-weight:600; margin-top:4px; height:2.4em; overflow:hidden;">${p.nombre}</div>
+                        <div style="font-size:0.75em; color:#6c757d;">${p.codigo}</div>
+                        <div style="font-weight:700; color:#0d6efd; margin-top:2px;">RD$ ${parseFloat(p.precio).toFixed(2)}</div>
+                        <div style="font-size:0.7em; color:#6c757d;">Stock: ${p.stock}</div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Error cargando productos', e);
+                grid.innerHTML = '<div class="text-center text-danger py-4 w-100">Error cargando productos</div>';
+            }
+        }
+
+        function seleccionarProductoModal(card) {
+            // Marcar visualmente
+            document.querySelectorAll('#modalProductosGrid .pos-product-card').forEach(c => c.style.border = '1px solid #e9ecef');
+            card.style.border = '2px solid #0d6efd';
+
+            // Autollenar
+            document.getElementById('lineaProductoId').value = card.dataset.id;
+            document.getElementById('lineaDescripcion').value = card.dataset.nombre;
+            document.getElementById('lineaPrecio').value = card.dataset.precio;
+            document.getElementById('lineaCantidad').value = 1;
+            document.getElementById('btnConfirmarLinea').disabled = false;
+        }
+    </script>
+}

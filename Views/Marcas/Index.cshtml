@@ -1,0 +1,80 @@
+@model IEnumerable<Facturapro.Models.Entities.Marca>
+@{
+    ViewData["Title"] = "Marcas";
+}
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col">
+                <div class="page-pretitle">AutoDealer Pro</div>
+                <h2 class="page-title"><i class="ri-price-tag-2-line me-2"></i>Marcas de Vehículos</h2>
+                <p class="text-muted">Catálogo de marcas (Toyota, Honda, BMW, etc.) para clasificar vehículos.</p>
+            </div>
+            <div class="col-auto ms-auto d-print-none">
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="ri-add-line"></i> Nueva Marca
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar por nombre o país..." />
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary"><i class="ri-search-line"></i> Buscar</button>
+                        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-hover table-centered">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>País de Origen</th>
+                                <th>Modelos</th>
+                                <th>Vehículos</th>
+                                <th>Activo</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td><strong>@item.Nombre</strong></td>
+                                    <td>@item.PaisOrigen</td>
+                                    <td><span class="badge bg-info">@item.Modelos.Count</span></td>
+                                    <td><span class="badge bg-secondary">@item.Vehiculos.Count</span></td>
+                                    <td>
+                                        @if (item.Activo)
+                                        {
+                                            <span class="badge bg-success">Activo</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Inactivo</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info"><i class="ri-eye-line"></i></a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning"><i class="ri-edit-line"></i></a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger"><i class="ri-delete-bin-line"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

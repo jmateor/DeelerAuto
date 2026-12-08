@@ -1,0 +1,109 @@
+@model Facturapro.Models.ViewModels.VehiculoExpedienteViewModel
+
+<div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Documentos</h5>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalSubirDoc">
+            <i class="ri-upload-line"></i> Subir documento
+        </button>
+    </div>
+
+    @if (!Model.Documentos.Any())
+    {
+        <div class="text-center text-muted py-5">
+            <i class="ri-file-line" style="font-size:3rem;"></i>
+            <p class="mt-2">Aún no hay documentos cargados.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Archivo</th>
+                        <th>Emisión</th>
+                        <th>Vencimiento</th>
+                        <th>Tamaño</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Documentos)
+                    {
+                        <tr>
+                            <td><span class="badge bg-info">@d.TipoDocumento</span></td>
+                            <td>@d.NombreArchivo</td>
+                            <td>@(d.FechaEmision?.ToString("dd/MM/yyyy") ?? "—")</td>
+                            <td>@(d.FechaVencimiento?.ToString("dd/MM/yyyy") ?? "—")</td>
+                            <td>@((d.TamanoBytes / 1024.0).ToString("0.0")) KB</td>
+                            <td>
+                                <a asp-action="ImprimirDocumento" asp-route-id="@d.Id" class="btn btn-sm btn-success" title="Ver / Imprimir" target="_blank"><i class="ri-printer-line"></i></a>
+                                <a asp-action="DescargarDocumento" asp-route-id="@d.Id" class="btn btn-sm btn-info" title="Descargar"><i class="ri-download-line"></i></a>
+                                <form method="post" asp-action="EliminarDocumento" asp-route-documentoId="@d.Id" asp-route-id="@Model.VehiculoId" onsubmit="return confirm('¿Eliminar documento?');" class="d-inline">
+                                    <button class="btn btn-sm btn-danger" title="Eliminar"><i class="ri-delete-bin-line"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="modalSubirDoc" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="post" asp-action="SubirDocumento" enctype="multipart/form-data" class="modal-content" data-val="false" novalidate>
+            <input type="hidden" name="id" value="@Model.VehiculoId" />
+            <div class="modal-header">
+                <h5 class="modal-title">Subir documento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Tipo de documento</label>
+                    <select name="tipoDocumento" class="form-select" data-no-validate data-val="false" required>
+                        <option>TituloPropiedad</option>
+                        <option>Placa</option>
+                        <option>Seguro</option>
+                        <option>Verificacion</option>
+                        <option>Matricula</option>
+                        <option>CedulaAnterior</option>
+                        <option>ContratoFirmado</option>
+                        <option>ActoVenta</option>
+                        <option>ContratoCompraventa</option>
+                        <option>CartaRuta</option>
+                        <option>CartaCompromiso</option>
+                        <option>AcuerdoPago</option>
+                        <option>Otro</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Archivo</label>
+                    <input type="file" name="archivo" accept=".pdf,image/jpeg,image/png" class="form-control" data-no-validate data-val="false" required />
+                    <small class="form-text text-muted">Máx 20 MB. PDF, JPG, PNG.</small>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label">Emisión</label>
+                        <input type="date" name="fechaEmision" class="form-control" data-no-validate data-val="false" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Vencimiento</label>
+                        <input type="date" name="fechaVencimiento" class="form-control" data-no-validate data-val="false" />
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <label class="form-label">Notas</label>
+                    <textarea name="notas" class="form-control" data-no-validate data-val="false" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Subir</button>
+            </div>
+        </form>
+    </div>
+</div>

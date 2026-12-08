@@ -1,0 +1,110 @@
+@model Facturapro.Models.ViewModels.VehiculoExpedienteViewModel
+@{
+    ViewData["Title"] = $"Expediente {Model.VIN}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var tab = Context.Request.Query["tab"].ToString();
+    if (string.IsNullOrEmpty(tab)) tab = "resumen";
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-folders-line me-2"></i>Expediente Digital</h2>
+                <p class="text-muted">@Model.Marca @Model.Modelo @Model.Anio &mdash; <code>@Model.VIN</code></p>
+            </div>
+            <div class="col-auto">
+                <div class="btn-list">
+                    <a asp-controller="VehiculosExpediente" asp-action="Index" class="btn btn-link">
+                        <i class="ri-folders-line me-1"></i> Dashboard
+                    </a>
+                    <a asp-controller="Vehiculos" asp-action="Details" asp-route-id="@Model.VehiculoId" class="btn btn-link">
+                        <i class="ri-car-line me-1"></i> Volver al vehículo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link @(tab == "resumen" ? "active" : "")" data-bs-toggle="tab" href="#tab-resumen">
+                    <i class="ri-information-line me-1"></i> Resumen
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(tab == "fotos" ? "active" : "")" data-bs-toggle="tab" href="#tab-fotos">
+                    <i class="ri-camera-line me-1"></i> Fotos (@Model.Fotos.Count)
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(tab == "documentos" ? "active" : "")" data-bs-toggle="tab" href="#tab-documentos">
+                    <i class="ri-file-line me-1"></i> Documentos (@Model.Documentos.Count)
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(tab == "gastos" ? "active" : "")" data-bs-toggle="tab" href="#tab-gastos">
+                    <i class="ri-money-dollar-circle-line me-1"></i> Costeo & Gastos (@Model.Gastos.Count)
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(tab == "timeline" ? "active" : "")" data-bs-toggle="tab" href="#tab-timeline">
+                    <i class="ri-time-line me-1"></i> Timeline (@Model.Eventos.Count)
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(tab == "datos" ? "active" : "")" data-bs-toggle="tab" href="#tab-datos">
+                    <i class="ri-settings-3-line me-1"></i> Datos técnicos
+                </a>
+            </li>
+        </ul>
+
+        <div class="tab-content card border-top-0">
+            <div id="tab-resumen" class="tab-pane fade @(tab == "resumen" ? "show active" : "")">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4 class="mb-3">@Model.Marca @Model.Modelo @Model.Anio</h4>
+                            <dl class="row">
+                                <dt class="col-sm-4">VIN</dt><dd class="col-sm-8"><code>@Model.VIN</code></dd>
+                                <dt class="col-sm-4">Placa</dt><dd class="col-sm-8">@Model.Placa</dd>
+                                <dt class="col-sm-4">Color</dt><dd class="col-sm-8">@Model.Color</dd>
+                                <dt class="col-sm-4">Estado</dt><dd class="col-sm-8"><span class="badge bg-info">@Model.Estado</span></dd>
+                                <dt class="col-sm-4">Días en inventario</dt><dd class="col-sm-8"><strong>@Model.DiasEnInventario</strong> días</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Precios y Costeo Real</h5>
+                            <dl class="row">
+                                <dt class="col-sm-5">Precio Compra Base</dt><dd class="col-sm-7">@Model.PrecioCompra?.ToString("C2", cultura)</dd>
+                                <dt class="col-sm-5">Gastos Reacondicionamiento</dt><dd class="col-sm-7 text-warning fw-semibold">+ @Model.TotalGastosCapitalizables.ToString("C2", cultura)</dd>
+                                <dt class="col-sm-5">Costo Total Real</dt><dd class="col-sm-7 fw-bold text-dark">@Model.CostoTotalReal.ToString("C2", cultura)</dd>
+                                <dt class="col-sm-5">Precio Lista</dt><dd class="col-sm-7">@Model.PrecioLista?.ToString("C2", cultura)</dd>
+                                <dt class="col-sm-5">Precio Venta Público</dt><dd class="col-sm-7"><strong class="text-primary">@Model.PrecioVentaPublico?.ToString("C2", cultura)</strong></dd>
+                                <dt class="col-sm-5">Margen Neto Real</dt><dd class="col-sm-7 @((Model.MargenNetoReal ?? 0) >= 0 ? "text-success" : "text-danger") fw-bold">@Model.MargenNetoReal?.ToString("C2", cultura) (@(Model.MargenNetoPorcentaje?.ToString("0.0") ?? "0")%)</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="tab-fotos" class="tab-pane fade @(tab == "fotos" ? "show active" : "")">
+                <partial name="_Galeria" model="Model" />
+            </div>
+            <div id="tab-documentos" class="tab-pane fade @(tab == "documentos" ? "show active" : "")">
+                <partial name="_Documentos" model="Model" />
+            </div>
+            <div id="tab-gastos" class="tab-pane fade @(tab == "gastos" ? "show active" : "")">
+                <partial name="_Gastos" model="Model" />
+            </div>
+            <div id="tab-timeline" class="tab-pane fade @(tab == "timeline" ? "show active" : "")">
+                <partial name="_Timeline" model="Model" />
+            </div>
+            <div id="tab-datos" class="tab-pane fade @(tab == "datos" ? "show active" : "")">
+                <partial name="_Datos" model="Model" />
+            </div>
+        </div>
+    </div>
+</div>

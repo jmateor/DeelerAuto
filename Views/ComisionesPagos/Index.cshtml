@@ -1,0 +1,73 @@
+@model Facturapro.Models.ViewModels.ComisionPagoListViewModel
+@{
+    ViewData["Title"] = "Pagos de Comisiones";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-bank-card-line me-2"></i>Pagos de Comisiones</h2>
+                <p class="text-muted">Pagos en lote realizados a vendedores.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Pagos realizados — Total: @Model.MontoTotalPeriodo.ToString("C2", cultura)</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Vendedor</th>
+                            <th>Método</th>
+                            <th>Referencia</th>
+                            <th class="text-end">Monto</th>
+                            <th class="text-end">Comisiones</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Pagos.Any())
+                        {
+                            foreach (var p in Model.Pagos)
+                            {
+                                <tr>
+                                    <td>#@p.Id</td>
+                                    <td>@p.FechaPago.ToString("dd/MM/yyyy")</td>
+                                    <td>@p.VendedorNombre</td>
+                                    <td>@p.MetodoPago</td>
+                                    <td class="text-muted small">@(p.Referencia ?? "—")</td>
+                                    <td class="text-end fw-semibold">@p.MontoTotal.ToString("C2", cultura)</td>
+                                    <td class="text-end">@p.CantidadComisiones</td>
+                                    <td><a href="@Url.Action("Details", "ComisionesPagos", new { id = p.Id })" class="btn btn-sm btn-outline-primary"><i class="ri-eye-line"></i></a></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="8" class="text-center text-muted py-4">No hay pagos registrados. Ve a Comisiones > Cálculos, selecciona Pendientes y haz clic en "Pagar selección".</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

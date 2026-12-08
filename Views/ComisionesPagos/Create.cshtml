@@ -1,0 +1,123 @@
+@model Facturapro.Models.ViewModels.ComisionPagoViewModel
+@{
+    ViewData["Title"] = "Registrar Pago de Comisiones";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-bank-card-line me-2"></i>Registrar Pago de Comisiones</h2>
+                <p class="text-muted">@Model.VendedorNombre — @Model.CantidadComisiones comisión(es) — Total: @Model.MontoTotal.ToString("C2", cultura)</p>
+            </div>
+            <div class="col-auto">
+                <a href="@Url.Action("Index", "ComisionesPagos")" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row">
+            <div class="col-md-7">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Datos del Pago</h3></div>
+                    <div class="card-body">
+                        @if (TempData["Error"] != null)
+                        {
+                            <div class="alert alert-danger">@TempData["Error"]</div>
+                        }
+                        <form method="post" asp-action="Create">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" asp-for="VendedorUsuarioId" />
+                            <input type="hidden" asp-for="VendedorNombre" />
+                            <input type="hidden" asp-for="MontoTotal" />
+                            <input type="hidden" asp-for="CantidadComisiones" />
+                            @foreach (var id in Model.ComisionCalculoIds)
+                            {
+                                <input type="hidden" name="ComisionCalculoIds" value="@id" />
+                            }
+
+                            <div class="mb-3">
+                                <label asp-for="FechaPago" class="form-label"></label>
+                                <input asp-for="FechaPago" type="date" class="form-control" />
+                                <span asp-validation-for="FechaPago" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="MetodoPago" class="form-label"></label>
+                                <select asp-for="MetodoPago" class="form-select">
+                                    <option>Transferencia</option>
+                                    <option>Efectivo</option>
+                                    <option>Cheque</option>
+                                    <option>Tarjeta</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Referencia" class="form-label"></label>
+                                <input asp-for="Referencia" class="form-control" maxlength="200" placeholder="Número de transferencia, cheque, etc." />
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Notas" class="form-label"></label>
+                                <textarea asp-for="Notas" class="form-control" rows="3" maxlength="1000"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="ri-check-double-line"></i> Confirmar Pago de @Model.MontoTotal.ToString("C2", cultura)
+                            </button>
+                            <a href="@Url.Action("Index", "ComisionesCalculos")" class="btn btn-outline-secondary">Cancelar</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Comisiones a Pagar</h3></div>
+                    <div class="table-responsive">
+                        <table class="table table-vcenter card-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Factura</th>
+                                    <th class="text-end">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.ComisionesSeleccionadas.Any())
+                                {
+                                    foreach (var c in Model.ComisionesSeleccionadas)
+                                    {
+                                        <tr>
+                                            <td>#@c.Id</td>
+                                            <td><small>@c.NumeroFactura<br />@c.Ecnf</small></td>
+                                            <td class="text-end">@c.MontoComision.ToString("C2", cultura)</td>
+                                        </tr>
+                                    }
+                                    <tr class="table-light">
+                                        <td colspan="2" class="text-end fw-semibold">TOTAL</td>
+                                        <td class="text-end fw-semibold">@Model.MontoTotal.ToString("C2", cultura)</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    <tr><td colspan="3" class="text-center text-muted">Sin comisiones</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

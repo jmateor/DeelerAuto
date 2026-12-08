@@ -1,0 +1,186 @@
+@model IEnumerable<Facturapro.Models.Entities.VehiculoGarantiaReclamo>
+@{
+    ViewData["Title"] = "Órdenes de Servicio Técnico y Reclamos de Garantía";
+    var estadoSeleccionado = ViewBag.Estado as string;
+    var totalReclamos = Model.Count();
+    var abiertos = Model.Count(r => r.Estado == "Abierto" || r.Estado == "EnTaller" || r.Estado == "EnDiagnostico" || r.Estado == "EnReparacion");
+    var resueltos = Model.Count(r => r.Estado == "Resuelto");
+    var costoTotal = Model.Sum(r => r.CostoReparacion);
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a asp-action="Index">Garantías</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Reclamos & Servicio Técnico</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-tools text-warning me-2"></i>Órdenes de Servicio y Reclamos Post-Venta
+            </h1>
+            <p class="text-muted small mb-0">Control integral de asistencias técnicas mecánicas cubiertas por pólizas notariales y comerciales</p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-shield-check me-1"></i> Ver Pólizas Emitidas
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-primary text-white">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-white-50 small text-uppercase fw-bold">Total Reclamos</span>
+                            <h3 class="fw-bold mb-0 mt-1">@totalReclamos</h3>
+                        </div>
+                        <div class="fs-1 text-white-50"><i class="bi bi-journal-text"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-warning text-dark">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-dark-50 small text-uppercase fw-bold">En Taller / Abiertos</span>
+                            <h3 class="fw-bold mb-0 mt-1">@abiertos</h3>
+                        </div>
+                        <div class="fs-1 text-dark-50"><i class="bi bi-cone-striped"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-success text-white">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-white-50 small text-uppercase fw-bold">Resueltos / Cerrados</span>
+                            <h3 class="fw-bold mb-0 mt-1">@resueltos</h3>
+                        </div>
+                        <div class="fs-1 text-white-50"><i class="bi bi-check2-circle"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-dark text-white">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-white-50 small text-uppercase fw-bold">Costo Acumulado Dealer</span>
+                            <h3 class="fw-bold mb-0 mt-1">@costoTotal.ToString("C2")</h3>
+                        </div>
+                        <div class="fs-1 text-white-50"><i class="bi bi-currency-dollar"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters & Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="card-title mb-0 fw-bold text-dark">Listado de Órdenes Post-Venta</h5>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <a asp-action="Reclamos" class="btn @(string.IsNullOrEmpty(estadoSeleccionado) ? "btn-dark" : "btn-outline-secondary")">Todos</a>
+                        <a asp-action="Reclamos" asp-route-estado="Abierto" class="btn @(estadoSeleccionado == "Abierto" ? "btn-warning" : "btn-outline-secondary")">Abiertos</a>
+                        <a asp-action="Reclamos" asp-route-estado="EnTaller" class="btn @(estadoSeleccionado == "EnTaller" ? "btn-info" : "btn-outline-secondary")">En Taller</a>
+                        <a asp-action="Reclamos" asp-route-estado="Resuelto" class="btn @(estadoSeleccionado == "Resuelto" ? "btn-success" : "btn-outline-secondary")">Resueltos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-wrench-adjustable fs-1 d-block mb-2 text-warning"></i>
+                    <p class="mb-0">No se encontraron órdenes de reclamos registradas con los filtros seleccionados.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Orden #</th>
+                                <th>Póliza / Certificado</th>
+                                <th>Vehículo</th>
+                                <th>Cliente</th>
+                                <th>Fecha Reporte</th>
+                                <th>Descripción de Falla</th>
+                                <th>Taller</th>
+                                <th>Estado</th>
+                                <th>Costo</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold font-monospace text-primary">@r.NumeroOrden</td>
+                                    <td>
+                                        <a asp-action="Certificado" asp-route-id="@r.VehiculoGarantiaId" class="badge bg-light text-primary border text-decoration-none">
+                                            @(r.VehiculoGarantia?.NumeroCertificado ?? $"Cert. #{r.VehiculoGarantiaId}")
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <strong>@r.VehiculoGarantia?.Vehiculo?.Marca?.Nombre @r.VehiculoGarantia?.Vehiculo?.Modelo?.Nombre</strong>
+                                        <small class="text-muted d-block font-monospace">VIN: @r.VehiculoGarantia?.Vehiculo?.VIN</small>
+                                    </td>
+                                    <td>@(r.VehiculoGarantia?.Cliente?.Nombre ?? "N/D")</td>
+                                    <td>@r.FechaReclamo.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        <p class="mb-0 fw-semibold text-dark text-truncate" style="max-width: 250px;" title="@r.FallaReportada">
+                                            @r.FallaReportada
+                                        </p>
+                                    </td>
+                                    <td>@(string.IsNullOrEmpty(r.TallerAsignado) ? "Taller Central" : r.TallerAsignado)</td>
+                                    <td>
+                                        @if (r.Estado == "Abierto")
+                                        {
+                                            <span class="badge bg-warning text-dark">Abierto</span>
+                                        }
+                                        else if (r.Estado == "EnTaller" || r.Estado == "EnDiagnostico" || r.Estado == "EnReparacion")
+                                        {
+                                            <span class="badge bg-info text-dark">@r.Estado</span>
+                                        }
+                                        else if (r.Estado == "Resuelto")
+                                        {
+                                            <span class="badge bg-success">Resuelto</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@r.Estado</span>
+                                        }
+                                    </td>
+                                    <td class="fw-bold">@(r.CostoReparacion.ToString("C2"))</td>
+                                    <td class="text-end">
+                                        <a asp-action="Certificado" asp-route-id="@r.VehiculoGarantiaId" class="btn btn-sm btn-outline-primary" title="Ver Expediente de Garantía">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

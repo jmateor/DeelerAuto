@@ -1,0 +1,66 @@
+@model Facturapro.Models.ViewModels.VehiculoExpedienteViewModel
+
+<div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Galería de Fotos</h5>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalSubirFoto">
+            <i class="ri-upload-line"></i> Subir fotos
+        </button>
+    </div>
+
+    @if (!Model.Fotos.Any())
+    {
+        <div class="text-center text-muted py-5">
+            <i class="ri-image-line" style="font-size:3rem;"></i>
+            <p class="mt-2">Aún no hay fotos para este vehículo.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-2">
+            @foreach (var f in Model.Fotos)
+            {
+                <div class="col-md-3 col-sm-4 col-6">
+                    <div class="position-relative">
+                        <img src="@f.RutaArchivo" class="img-fluid rounded" alt="Foto vehículo" />
+                        @if (f.EsPortada)
+                        {
+                            <span class="badge bg-warning position-absolute top-0 start-0 m-1">Portada</span>
+                        }
+                        <div class="position-absolute bottom-0 end-0 m-1 d-flex gap-1">
+                            @if (!f.EsPortada)
+                            {
+                                <form method="post" asp-action="EstablecerPortada" asp-route-fotoId="@f.Id" asp-route-id="@Model.VehiculoId">
+                                    <button class="btn btn-sm btn-warning" title="Marcar como portada"><i class="ri-star-line"></i></button>
+                                </form>
+                            }
+                            <form method="post" asp-action="EliminarFoto" asp-route-fotoId="@f.Id" asp-route-id="@Model.VehiculoId" onsubmit="return confirm('¿Eliminar foto?');">
+                                <button class="btn btn-sm btn-danger" title="Eliminar"><i class="ri-delete-bin-line"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="modalSubirFoto" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="post" asp-action="SubirFoto" enctype="multipart/form-data" class="modal-content">
+            <input type="hidden" name="id" value="@Model.VehiculoId" />
+            <div class="modal-header">
+                <h5 class="modal-title">Subir fotos</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="file" name="archivos" multiple accept="image/jpeg,image/png,image/webp" class="form-control" data-no-validate data-val="false" required />
+                <small class="form-text text-muted">Máx 5 MB por imagen. Formatos: JPG, PNG, WEBP.</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Subir</button>
+            </div>
+        </form>
+    </div>
+</div>

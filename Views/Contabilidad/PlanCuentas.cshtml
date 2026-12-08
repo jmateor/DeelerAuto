@@ -1,0 +1,95 @@
+@model IEnumerable<Facturapro.Models.Entities.CuentaContable>
+
+@{
+    ViewData["Title"] = "Plan de Cuentas";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-account-book-line me-1"></i>
+                Plan de Cuentas
+            </h4>
+            <p class="text-muted mb-0">Catálogo contable del sistema</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="@Url.Action("CreateCuenta")" class="btn btn-primary">
+                <i class="ri-add-line me-1"></i> Nueva Cuenta
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Nivel</th>
+                        <th class="text-end">Saldo</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var indent = item.Nivel == 1 ? "" : $"padding-left: {(item.Nivel - 1) * 24}px;";
+                        var boldClass = item.Nivel == 1 ? "fw-bold" : "";
+                        <tr>
+                            <td style="@indent" class="@boldClass">@item.Codigo</td>
+                            <td style="@indent" class="@boldClass">@item.Nombre</td>
+                            <td>
+                                <span class="badge @GetBadgeClass(item.Tipo)">@item.Tipo</span>
+                            </td>
+                            <td>@(item.Nivel == 1 ? "Mayor" : "Subcuenta")</td>
+                            <td class="text-end">@item.Saldo.ToString("C2", cultura)</td>
+                            <td>
+                                @if (item.Activo)
+                                {
+                                    <span class="badge bg-success">Activa</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactiva</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a href="@Url.Action("EditCuenta", new { id = item.Id })" class="btn btn-sm btn-soft-warning">
+                                    <i class="ri-pencil-line"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="ri-inbox-line fs-2 d-block mb-2"></i>
+                                No hay cuentas registradas.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetBadgeClass(Facturapro.Models.Entities.TipoCuentaContable tipo) => tipo switch
+    {
+        Facturapro.Models.Entities.TipoCuentaContable.Activo => "bg-primary",
+        Facturapro.Models.Entities.TipoCuentaContable.Pasivo => "bg-danger",
+        Facturapro.Models.Entities.TipoCuentaContable.Patrimonio => "bg-info",
+        Facturapro.Models.Entities.TipoCuentaContable.Ingreso => "bg-success",
+        Facturapro.Models.Entities.TipoCuentaContable.Gasto => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+}

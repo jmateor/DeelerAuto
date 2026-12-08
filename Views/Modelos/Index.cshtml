@@ -1,0 +1,60 @@
+@model IEnumerable<Facturapro.Models.Entities.Modelo>
+@{ ViewData["Title"] = "Modelos"; }
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-shape-line me-2"></i>Modelos de Vehículos</h2>
+                <p class="text-muted">Catálogo de modelos por marca.</p>
+            </div>
+            <div class="col-auto"><a asp-action="Create" class="btn btn-primary"><i class="ri-add-line"></i> Nuevo Modelo</a></div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar..." />
+                    </div>
+                    <div class="col-md-4">
+                        <select name="marcaId" class="form-select" asp-items="@(new SelectList(ViewBag.Marcas, "Id", "Nombre", ViewBag.MarcaId))">
+                            <option value="">Todas las marcas</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary"><i class="ri-search-line"></i> Buscar</button>
+                    </div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-hover table-centered">
+                        <thead>
+                            <tr><th>Marca</th><th>Modelo</th><th>Tipo</th><th>Años</th><th>Activo</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var m in Model)
+                            {
+                                <tr>
+                                    <td>@m.Marca?.Nombre</td>
+                                    <td><strong>@m.Nombre</strong></td>
+                                    <td>@m.CategoriaVehiculo?.Nombre</td>
+                                    <td>@(m.AnioInicio)-@(m.AnioFin?.ToString() ?? "actual")</td>
+                                    <td>@(m.Activo ? "Sí" : "No")</td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@m.Id" class="btn btn-sm btn-info"><i class="ri-eye-line"></i></a>
+                                        <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-warning"><i class="ri-edit-line"></i></a>
+                                        <a asp-action="Delete" asp-route-id="@m.Id" class="btn btn-sm btn-danger"><i class="ri-delete-bin-line"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

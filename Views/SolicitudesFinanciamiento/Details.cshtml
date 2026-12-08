@@ -1,0 +1,376 @@
+@model Facturapro.Models.ViewModels.SolicitudFinanciamientoDetailsViewModel
+@using Facturapro.Models.Entities.Enums
+@{
+    ViewData["Title"] = $"Solicitud #{Model.Solicitud.Id:D6}";
+    var s = Model.Solicitud;
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+
+    var estadoBadge = s.Estado switch
+    {
+        EstadoSolicitudFinanciamiento.Borrador => "bg-secondary",
+        EstadoSolicitudFinanciamiento.Enviada => "bg-info",
+        EstadoSolicitudFinanciamiento.EnRevision => "bg-primary",
+        EstadoSolicitudFinanciamiento.Aprobada => "bg-success",
+        EstadoSolicitudFinanciamiento.Rechazada => "bg-danger",
+        EstadoSolicitudFinanciamiento.Desistida => "bg-warning",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">
+                    <i class="ri-file-shield-2-line me-2"></i>Solicitud #@s.Id.ToString("D6")
+                    <span class="badge @estadoBadge ms-2">@s.Estado.ToString()</span>
+                </h2>
+                <p class="text-muted">
+                    Solicitada el @s.FechaSolicitud.ToString("dd/MM/yyyy HH:mm") por @(s.UsuarioSolicitante?.UserName ?? "Sistema")
+                    @if (s.FechaEnvio.HasValue) { <span>· Enviada el @s.FechaEnvio.Value.ToString("dd/MM/yyyy")</span> }
+                    @if (s.FechaRespuesta.HasValue) { <span>· Respondida el @s.FechaRespuesta.Value.ToString("dd/MM/yyyy")</span> }
+                </p>
+            </div>
+            <div class="col-auto d-flex gap-2 flex-wrap justify-content-end">
+                <a href="@Url.Action("Index", "SolicitudesFinanciamiento")" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line"></i> Volver
+                </a>
+                <a href="@Url.Action("DescargarPaquete", "SolicitudesFinanciamiento", new { id = s.Id })" class="btn btn-outline-primary">
+                    <i class="ri-file-pdf-2-line"></i> Descargar Paquete PDF
+                </a>
+                @if (!s.EstaCerrada)
+                {
+                    <a href="@Url.Action("Respuesta", "SolicitudesFinanciamiento", new { id = s.Id })" class="btn btn-primary">
+                        <i class="ri-checkbox-circle-line"></i> Registrar Respuesta
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row">
+            <!-- COLUMNA PRINCIPAL -->
+            <div class="col-lg-8">
+                <!-- Resumen -->
+                <div class="card mb-3">
+                    <div class="card-header"><h3 class="card-title">Resumen</h3></div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="text-muted small">Cliente</div>
+                                <div class="fw-semibold">
+                                    <a href="@Url.Action("Details", "Clientes", new { id = s.ClienteId })">
+                                        @(s.Cliente?.NombreCompleto ?? "—")
+                                    </a>
+                                </div>
+                                <div class="text-muted small">@(s.Cliente?.RNC ?? "—")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-muted small">Financiera</div>
+                                <div class="fw-semibold">@(s.Financiera?.Nombre ?? "—")</div>
+                                @if (s.Financiera?.Contacto != null)
+                                {
+                                    <div class="text-muted small">Contacto: @s.Financiera.Contacto</div>
+                                }
+                            </div>
+                            <div class="col-md-6 mt-3">
+                                <div class="text-muted small">Vehículo</div>
+                                @if (s.Vehiculo != null)
+                                {
+                                    <a href="@Url.Action("Details", "VehiculosExpediente", new { id = s.VehiculoId })" class="fw-semibold">
+                                        @s.Vehiculo.VIN
+                                    </a>
+                                    <div class="text-muted small">@s.Vehiculo.Anio · @s.Vehiculo.Condicion · @s.Vehiculo.Kilometraje.ToString("N0") km</div>
+                                }
+                            </div>
+                            <div class="col-md-6 mt-3">
+                                <div class="text-muted small">Factura vinculada</div>
+                                @if (s.Factura != null)
+                                {
+                                    <a href="@Url.Action("Details", "Facturas", new { id = s.FacturaId })" class="fw-semibold">
+                                        @s.Factura.NumeroFactura
+                                    </a>
+                                    <div class="text-muted small">@s.Factura.Total.ToString("C2", cultura)</div>
+                                }
+                                else
+                                {
+                                    <div class="text-muted">—</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Condiciones -->
+                <div class="card mb-3">
+                    <div class="card-header"><h3 class="card-title">Condiciones</h3></div>
+                    <div class="card-body">
+                        <h4 class="text-muted small text-uppercase">Solicitadas</h4>
+                        <div class="row mb-3">
+                            <div class="col-md-3"><div class="text-muted small">Monto</div><div class="fs-3 fw-semibold">@s.MontoSolicitado.ToString("C2", cultura)</div></div>
+                            <div class="col-md-3"><div class="text-muted small">Plazo</div><div class="fs-3 fw-semibold">@s.PlazoMeses m.</div></div>
+                            <div class="col-md-3"><div class="text-muted small">Tasa</div><div class="fs-3 fw-semibold">@(s.TasaPropuesta.HasValue ? $"{s.TasaPropuesta:N2}%" : "—")</div></div>
+                            <div class="col-md-3"><div class="text-muted small">Cuota ref.</div><div class="fs-3 fw-semibold">@(s.CuotaMensual?.ToString("C2", cultura) ?? "—")</div></div>
+                        </div>
+
+                        @if (s.FueAprobada)
+                        {
+                            <hr />
+                            <h4 class="text-success small text-uppercase">Aprobadas por la financiera</h4>
+                            <div class="row">
+                                <div class="col-md-3"><div class="text-muted small">Monto aprobado</div><div class="fs-3 fw-semibold text-success">@s.MontoAprobado?.ToString("C2", cultura)</div></div>
+                                <div class="col-md-3"><div class="text-muted small">Plazo</div><div class="fs-3 fw-semibold text-success">@(s.PlazoAprobado ?? s.PlazoMeses) m.</div></div>
+                                <div class="col-md-3"><div class="text-muted small">Tasa</div><div class="fs-3 fw-semibold text-success">@(s.TasaAprobada.HasValue ? $"{s.TasaAprobada:N2}%" : "—")</div></div>
+                                <div class="col-md-3"><div class="text-muted small">Cuota</div><div class="fs-3 fw-semibold text-success">@s.CuotaAprobada?.ToString("C2", cultura)</div></div>
+                                @if (s.FechaPrimerPago.HasValue)
+                                {
+                                    <div class="col-md-3 mt-2"><div class="text-muted small">Primer pago</div><div>@s.FechaPrimerPago.Value.ToString("dd/MM/yyyy")</div></div>
+                                }
+                                @if (s.CuentaPorCobrarId.HasValue)
+                                {
+                                    <div class="col-md-9 mt-2">
+                                        <div class="alert alert-success small mb-0">
+                                            <i class="ri-checkbox-circle-line"></i>
+                                            Se generó automáticamente la
+                                            <a href="@Url.Action("Details", "CuentasPorCobrar", new { id = s.CuentaPorCobrarId })" class="alert-link">
+                                                Cuenta por Cobrar #@s.CuentaPorCobrarId
+                                            </a>.
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else if (s.FueRechazada)
+                        {
+                            <hr />
+                            <h4 class="text-danger small text-uppercase">Rechazo de la financiera</h4>
+                            <div class="alert alert-danger">
+                                <strong>Motivo:</strong> @(s.MotivoRechazo ?? "No especificado")
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(s.Observaciones))
+                        {
+                            <hr />
+                            <h4 class="text-muted small text-uppercase">Observaciones del solicitante</h4>
+                            <p class="mb-0">@s.Observaciones</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- Documentos incluidos -->
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title">Documentos en el paquete</h3>
+                        <span class="badge bg-secondary">@Model.DocumentosIncluidos.Count seleccionados</span>
+                    </div>
+                    <div class="card-body">
+                        @if (!Model.DocumentosIncluidos.Any())
+                        {
+                            <div class="alert alert-warning small mb-0">
+                                <i class="ri-alert-line"></i>
+                                Esta solicitud no incluye documentos del cliente. Puedes adjuntarlos antes de enviar.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="list-group list-group-flush">
+                                @foreach (var d in Model.DocumentosIncluidos)
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div>
+                                            <i class="ri-file-text-line me-2"></i>
+                                            <span class="fw-semibold">@d.TipoDocumento.ToString()</span>
+                                            <span class="text-muted ms-2">@d.NombreArchivo</span>
+                                            @if (d.FechaVencimiento.HasValue)
+                                            {
+                                                <span class="badge @(d.EstaVencido ? "bg-danger" : "bg-secondary-lt") ms-2">
+                                                    Vence: @d.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                                                </span>
+                                            }
+                                        </div>
+                                        <a href="@Url.Action("DescargarDocumento", "Clientes", new { id = d.Id })" target="_blank"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            <i class="ri-download-line"></i>
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Acciones de estado -->
+                @if (!s.EstaCerrada)
+                {
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Acciones</h3></div>
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-2">
+                                @if (s.Estado == EstadoSolicitudFinanciamiento.Borrador)
+                                {
+                                    <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#enviarModal">
+                                        <i class="ri-send-plane-line"></i> Marcar como Enviada
+                                    </button>
+                                }
+                                <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#desistirModal">
+                                    <i class="ri-close-circle-line"></i> Desistir de la solicitud
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- COLUMNA LATERAL -->
+            <div class="col-lg-4">
+                <div class="card mb-3">
+                    <div class="card-header"><h3 class="card-title">Timeline</h3></div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-3">
+                                <i class="ri-add-circle-line text-primary"></i>
+                                <strong>Solicitada</strong>
+                                <div class="text-muted small">@s.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</div>
+                            </li>
+                            @if (s.FechaEnvio.HasValue)
+                            {
+                                <li class="mb-3">
+                                    <i class="ri-send-plane-line text-info"></i>
+                                    <strong>Enviada</strong>
+                                    <div class="text-muted small">@s.FechaEnvio.Value.ToString("dd/MM/yyyy")</div>
+                                </li>
+                            }
+                            @if (s.FechaRespuesta.HasValue)
+                            {
+                                <li class="mb-3">
+                                    @if (s.FueAprobada)
+                                    {
+                                        <i class="ri-checkbox-circle-line text-success"></i>
+                                        <strong class="text-success">Aprobada</strong>
+                                    }
+                                    else if (s.FueRechazada)
+                                    {
+                                        <i class="ri-close-circle-line text-danger"></i>
+                                        <strong class="text-danger">Rechazada</strong>
+                                    }
+                                    else
+                                    {
+                                        <i class="ri-information-line text-warning"></i>
+                                        <strong>Desistida</strong>
+                                    }
+                                    <div class="text-muted small">@s.FechaRespuesta.Value.ToString("dd/MM/yyyy")</div>
+                                    @if (s.UsuarioRespuesta != null)
+                                    {
+                                        <div class="text-muted small">por @s.UsuarioRespuesta.UserName</div>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+                @if (s.Estado == EstadoSolicitudFinanciamiento.Borrador && Model.DocumentosDisponiblesCliente.Any())
+                {
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Agregar documentos</h3></div>
+                        <div class="card-body">
+                            <p class="small text-muted">
+                                Marca los documentos que quieres incluir al enviar la solicitud.
+                            </p>
+                            <form method="post" action="@Url.Action("Enviar", "SolicitudesFinanciamiento", new { id = s.Id })">
+                                @Html.AntiForgeryToken()
+                                @foreach (var d in Model.DocumentosDisponiblesCliente)
+                                {
+                                    <div class="form-check">
+                                        <input type="checkbox" name="documentos" value="@d.Id" class="form-check-input"
+                                               id="agregarDoc_@d.Id" />
+                                        <label class="form-check-label small" for="agregarDoc_@d.Id">
+                                            @d.TipoDocumento.ToString() — @d.NombreArchivo
+                                        </label>
+                                    </div>
+                                }
+                                <button type="submit" class="btn btn-primary w-100 mt-2">
+                                    <i class="ri-send-plane-line"></i> Enviar Solicitud
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Enviar -->
+@if (s.Estado == EstadoSolicitudFinanciamiento.Borrador)
+{
+    <div class="modal fade" id="enviarModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" action="@Url.Action("Enviar", "SolicitudesFinanciamiento", new { id = s.Id })">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title">Marcar como Enviada</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Selecciona los documentos que se incluirán en el paquete enviado a la financiera:</p>
+                        @if (!Model.DocumentosDisponiblesCliente.Any())
+                        {
+                            <div class="alert alert-warning small">
+                                Este cliente no tiene documentos cargados. Puedes enviar la solicitud sin documentos y agregarlos después.
+                            </div>
+                        }
+                        @foreach (var d in Model.DocumentosDisponiblesCliente)
+                        {
+                            <div class="form-check">
+                                <input type="checkbox" name="documentos" value="@d.Id" class="form-check-input"
+                                       id="enviarDoc_@d.Id" />
+                                <label class="form-check-label" for="enviarDoc_@d.Id">
+                                    @d.TipoDocumento.ToString() — @d.NombreArchivo
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-info">
+                            <i class="ri-send-plane-line"></i> Confirmar Envío
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal: Desistir -->
+<div class="modal fade" id="desistirModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="@Url.Action("Desistir", "SolicitudesFinanciamiento", new { id = s.Id })">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Desistir de la solicitud</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">Esta acción cierra la solicitud. Solo se permite si aún no ha sido aprobada o rechazada.</p>
+                    <label class="form-label">Motivo del desistimiento</label>
+                    <textarea name="motivo" class="form-control" rows="3" required
+                              placeholder="Ej: Cliente desistió, vehículo vendido de otra forma, etc."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="ri-close-circle-line"></i> Confirmar Desistimiento
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

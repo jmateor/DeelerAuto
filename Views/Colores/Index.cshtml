@@ -1,0 +1,56 @@
+@model IEnumerable<Facturapro.Models.Entities.Color>
+@{ ViewData["Title"] = "Colores"; }
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-palette-line me-2"></i>Colores</h2>
+                <p class="text-muted">Catálogo de colores para vehículos.</p>
+            </div>
+            <div class="col-auto"><a asp-action="Create" class="btn btn-primary"><i class="ri-add-line"></i> Nuevo Color</a></div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="mb-3">
+                    <div class="row g-2">
+                        <div class="col-md-6"><input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar..." /></div>
+                        <div class="col-md-3"><button class="btn btn-primary"><i class="ri-search-line"></i> Buscar</button></div>
+                    </div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-hover table-centered">
+                        <thead>
+                            <tr><th>Color</th><th>Muestra</th><th>Código</th><th>Activo</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model)
+                            {
+                                <tr>
+                                    <td><strong>@c.Nombre</strong></td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(c.CodigoHex))
+                                        {
+                                            <span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:@c.CodigoHex;border:1px solid #ccc"></span>
+                                        }
+                                    </td>
+                                    <td><code>@c.CodigoHex</code></td>
+                                    <td>@(c.Activo ? "Sí" : "No")</td>
+                                    <td>
+                                        <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-warning"><i class="ri-edit-line"></i></a>
+                                        <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-danger"><i class="ri-delete-bin-line"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

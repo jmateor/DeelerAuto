@@ -1,0 +1,308 @@
+@model Facturapro.Models.ViewModels.RangosIndexViewModel
+
+@{
+    ViewData["Title"] = "Rangos de Numeración e-CF";
+    var estadisticas = Model.Estadisticas;
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+                <a href="@Url.Action("Solicitar")" class="btn btn-soft-info me-2">
+                    <i class="ri-government-line me-1"></i>
+                    Asistente OFV
+                </a>
+                <a href="@Url.Action("Create")" class="btn btn-primary">
+                    <i class="ri-add-circle-line me-1"></i>
+                    Nuevo Rango
+                </a>
+            </div>
+            <h4 class="page-title">
+                <i class="ri-file-list-2-line me-2"></i>
+                Rangos de Numeración
+            </h4>
+            <p class="text-muted mb-0">Gestione los rangos autorizados por la DGII para emitir e-CF</p>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<!-- Alertas Críticas (solo si hay problemas) -->
+@if (estadisticas.RangosAgotados > 0 || estadisticas.RangosVencidos > 0 || estadisticas.RangosConAlerta > 0)
+{
+    <div class="row mb-3">
+        <div class="col-12">
+            @if (estadisticas.RangosVencidos > 0)
+            {
+                <div class="alert alert-danger border-0 alert-dismissible fade show" role="alert">
+                    <i class="ri-error-warning-fill me-2"></i>
+                    <strong>áAtención!</strong> Hay <strong>@estadisticas.RangosVencidos rango(s) vencido(s)</strong>.
+                    <a href="@Url.Action("Solicitar")" class="alert-link ms-1">Solicitar nuevo rango a la DGII -- -</a>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (estadisticas.RangosAgotados > 0)
+            {
+                <div class="alert alert-danger border-0 alert-dismissible fade show" role="alert">
+                    <i class="ri-indeterminate-circle-fill me-2"></i>
+                    <strong>áRangos agotados!</strong> <strong>@estadisticas.RangosAgotados rango(s)</strong> sin números disponibles.
+                    <a href="@Url.Action("Solicitar")" class="alert-link ms-1">Solicitar más números -- -</a>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (estadisticas.RangosConAlerta > 0)
+            {
+                <div class="alert alert-warning border-0 alert-dismissible fade show" role="alert">
+                    <i class="ri-alarm-warning-fill me-2"></i>
+                    <strong>Advertencia:</strong> <strong>@estadisticas.RangosConAlerta rango(s)</strong> están al 80% o más de uso.
+                    <a href="@Url.Action("Solicitar")" class="alert-link ms-1">Planificar nuevo rango -- -</a>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- Resumen Estadístico -->
+<div class="row mb-3">
+    <div class="col-md-3">
+        <div class="card widget-flat text-bg-primary">
+            <div class="card-body">
+                <div class="float-end">
+                    <i class="ri-file-list-3-line widget-icon"></i>
+                </div>
+                <h6 class="text-uppercase mt-0">Total Rangos</h6>
+                <h2 class="my-2">@estadisticas.TotalRangos</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card widget-flat text-bg-success">
+            <div class="card-body">
+                <div class="float-end">
+                    <i class="ri-checkbox-circle-line widget-icon"></i>
+                </div>
+                <h6 class="text-uppercase mt-0">Rangos Activos</h6>
+                <h2 class="my-2">@estadisticas.RangosActivos</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card widget-flat text-bg-warning">
+            <div class="card-body">
+                <div class="float-end">
+                    <i class="ri-alarm-warning-line widget-icon"></i>
+                </div>
+                <h6 class="text-uppercase mt-0">Por Agotarse</h6>
+                <h2 class="my-2">@estadisticas.RangosConAlerta</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card widget-flat text-bg-danger">
+            <div class="card-body">
+                <div class="float-end">
+                    <i class="ri-indeterminate-circle-line widget-icon"></i>
+                </div>
+                <h6 class="text-uppercase mt-0">Agotados / Vencidos</h6>
+                <h2 class="my-2">@(estadisticas.RangosAgotados + estadisticas.RangosVencidos)</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Disponibilidad por Tipo -->
+<div class="card mb-3">
+    <div class="card-header">
+        <h5 class="header-title mb-0">
+            <i class="ri-pie-chart-line me-1"></i>
+            Disponibilidad por Tipo de Comprobante
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive-sm">
+            <table class="table table-centered mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tipo e-CF</th>
+                        <th>Descripción</th>
+                        <th class="text-center">Total Rangos</th>
+                        <th class="text-center">Disponibles</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tipo in estadisticas.DetallePorTipo)
+                    {
+                        var estadoClass = tipo.Disponibles > 100 ? "bg-success" : (tipo.Disponibles > 0 ? "bg-warning" : "bg-danger");
+                        <tr>
+                            <td><span class="badge bg-info">E@tipo.TipoECF</span></td>
+                            <td>@tipo.TipoECFNombre</td>
+                            <td class="text-center">@tipo.Total</td>
+                            <td class="text-center">@tipo.Disponibles</td>
+                            <td><span class="badge @estadoClass">@(tipo.Disponibles > 0 ? "Disponible" : "Agotado")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Rangos -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="header-title mb-0">
+            <i class="ri-folders-line me-1"></i>
+            Rangos Configurados
+        </h5>
+        <span class="text-muted small">Total: @Model.Rangos.Count rangos</span>
+    </div>
+    <div class="card-body">
+        @if (Model.Rangos.Any())
+        {
+            <div class="table-responsive-sm">
+                <table class="table table-centered mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Rango</th>
+                            <th class="text-center">Usados</th>
+                            <th class="text-center">Disponibles</th>
+                            <th>Vencimiento</th>
+                            <th>Estado</th>
+                            <th>Progreso</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var rango in Model.Rangos)
+                        {
+                            // PorcentajeUsado se calcula en la entidad; clamp por seguridad
+                            var porcentaje = Math.Clamp(rango.PorcentajeUsado, 0, 100);
+                            var diasRestantes = (int)((rango.FechaVencimiento - DateTime.Now).TotalDays);
+                            var estadoClass = rango.Estado switch
+                            {
+                                EstadoRango.Activo => porcentaje >= 80 ? "bg-warning" : "bg-success",
+                                EstadoRango.Agotado => "bg-danger",
+                                EstadoRango.Vencido => "bg-danger",
+                                EstadoRango.Suspendido => "bg-secondary",
+                                _ => "bg-secondary"
+                            };
+                            var estadoTexto = rango.Estado switch
+                            {
+                                EstadoRango.Activo => porcentaje >= 80 ? "Por Agotarse" : "Activo",
+                                EstadoRango.Agotado => "Agotado",
+                                EstadoRango.Vencido => "Vencido",
+                                EstadoRango.Suspendido => "Suspendido",
+                                _ => "Desconocido"
+                            };
+                            var vencimientoClass = diasRestantes <= 0 ? "text-danger fw-bold" : (diasRestantes <= 30 ? "text-warning fw-bold" : "text-muted");
+
+                            <tr>
+                                <td><span class="badge bg-info">E@(rango.TipoECF)</span></td>
+                                <td>
+                                    <small class="d-block text-muted">Desde: <strong>@rango.RangoDesde</strong></small>
+                                    <small class="d-block text-muted">Hasta: <strong>@rango.RangoHasta</strong></small>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fw-medium">@(Math.Max(0, rango.NumeroActual).ToString("N0"))</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fw-bold @(rango.CantidadDisponible <= 200 ? "text-danger" : "")">@rango.CantidadDisponible.ToString("N0")</span>
+                                </td>
+                                <td>
+                                    <div>@rango.FechaVencimiento.ToString("dd/MM/yyyy")</div>
+                                    <small class="@vencimientoClass">
+                                        @if (diasRestantes <= 0)
+                                        {
+                                            <i class="ri-error-warning-line"></i> @("Vencido hace " + Math.Abs(diasRestantes) + " días")
+                                        }
+                                        else if (diasRestantes <= 30)
+                                        {
+                                            <i class="ri-time-line"></i> @("Vence en " + diasRestantes + " días")
+                                        }
+                                        else
+                                        {
+                                            <i class="ri-calendar-line"></i> @(diasRestantes + " días restantes")
+                                        }
+                                    </small>
+                                </td>
+                                <td><span class="badge @estadoClass">@estadoTexto</span></td>
+                                <td style="min-width: 140px;">
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar @(porcentaje >= 80 ? "bg-danger" : (porcentaje >= 50 ? "bg-warning" : "bg-success"))"
+                                             role="progressbar"
+                                             style="width: @porcentaje.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%"
+                                             aria-valuenow="@porcentaje.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">@porcentaje.ToString("F1")% usado</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a href="@Url.Action("Details", new { id = rango.Id })" class="btn btn-sm btn-soft-info" title="Ver detalles">
+                                            <i class="ri-eye-line"></i>
+                                        </a>
+                                        <a href="@Url.Action("Edit", new { id = rango.Id })" class="btn btn-sm btn-soft-primary" title="Editar">
+                                            <i class="ri-edit-line"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="ri-file-list-3-line text-muted" style="font-size: 4rem;"></i>
+                <h5 class="fw-semibold mt-3 text-muted">No hay rangos configurados</h5>
+                <p class="text-muted">Configure los rangos autorizados por la DGII para poder emitir comprobantes electrónicos.</p>
+                <div class="d-flex justify-content-center gap-2 mt-3">
+                    <a href="@Url.Action("Solicitar")" class="btn btn-soft-info">
+                        <i class="ri-government-line me-1"></i>
+                        Asistente OFV
+                    </a>
+                    <a href="@Url.Action("Create")" class="btn btn-primary">
+                        <i class="ri-add-circle-line me-1"></i>
+                        Crear Primer Rango
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Información sobre la DGII -->
+<div class="card mt-3 border-info">
+    <div class="card-body">
+        <div class="d-flex align-items-start">
+            <div class="me-3">
+                <div class="avatar-sm bg-info rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                    <i class="ri-government-line text-white fs-4"></i>
+                </div>
+            </div>
+            <div class="flex-grow-1">
+                <h6 class="fw-bold mb-2">ÿNecesita solicitar un nuevo rango a la DGII?</h6>
+                <p class="text-muted mb-3 small">
+                    Los rangos de numeración deben ser solicitados a la DGII a través del portal OFV (Oficina Virtual).
+                    Una vez aprobado, registre aquí el rango autorizado para poder emitir comprobantes.
+                </p>
+                <a href="@Url.Action("Solicitar")" class="btn btn-sm btn-info">
+                    <i class="ri-guide-line me-1"></i>
+                    Ver Asistente Paso a Paso
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

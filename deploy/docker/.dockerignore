@@ -1,0 +1,27 @@
+.git
+.gitignore
+*.md
+!README.md
+Dockerfile*
+docker-compose*
+.dockerignore
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+*.log
+tmp/
+temp/
+
+# Archivos de configuracion local (no incluir en imagen Docker)
+appsettings.Development.json
+appsettings.local.json
+*.pfx
+*.p12
+
+# Archivos de migracion innecesarios para runtime
+Migrations/ # solo si hay migraciones viejas que no se necesitan
+*.Designer.cs

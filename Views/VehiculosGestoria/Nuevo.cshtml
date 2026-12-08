@@ -1,0 +1,254 @@
+@model Facturapro.Models.Entities.VehiculoGestoriaTramite
+@{
+    ViewData["Title"] = "Iniciar Trámite DGII";
+    var vehiculos = ViewBag.Vehiculos as List<Facturapro.Models.Entities.Vehiculo> ?? new();
+    var clientes = ViewBag.Clientes as List<Facturapro.Models.Entities.Cliente> ?? new();
+}
+
+<div class="page-header d-print-none mb-3">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-action="Index">Gestoría DGII</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Nuevo Trámite</li>
+                    </ol>
+                </nav>
+                <h2 class="page-title text-primary">
+                    <i class="ri-government-line me-2"></i>Iniciar Trámite de Vehículo de Motor &mdash; DGII
+                </h2>
+                <p class="text-muted mb-0">Registro y gestión de traspaso de matrícula, primera placa, marbete u oposición prendaria.</p>
+            </div>
+            <div class="col-auto">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line me-1"></i> Volver a Trámites
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <form asp-action="Nuevo" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-car-line me-2 text-primary"></i>Datos del Vehículo y Solicitante</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label required">Vehículo Objeto del Trámite</label>
+                                <select asp-for="VehiculoId" class="form-select select2" id="selVehiculo" onchange="actualizarValoresVehiculo()" required>
+                                    <option value="">-- Seleccionar Vehículo por VIN o Placa --</option>
+                                    @foreach (var v in vehiculos)
+                                    {
+                                        var precioRef = v.PrecioVentaPublico ?? v.PrecioCompra ?? 0m;
+                                        <option value="@v.Id" data-precio="@precioRef" data-cliente="@(v.ClientePropietarioId ?? 0)" selected="@(v.Id == Model.VehiculoId)">
+                                            @v.Marca?.Nombre @v.Modelo?.Nombre @v.Anio &mdash; VIN: @v.VIN &bull; Placa: @(string.IsNullOrEmpty(v.Placa) ? "Sin Placa" : v.Placa) &bull; Valor: RD$ @precioRef.ToString("N2")
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">Cliente / Solicitante</label>
+                                <select asp-for="ClienteId" class="form-select select2" id="selCliente">
+                                    <option value="">-- Seleccione el cliente comprador o titular (opcional) --</option>
+                                    @foreach (var c in clientes)
+                                    {
+                                        <option value="@c.Id" selected="@(c.Id == Model.ClienteId)">
+                                            @c.NombreCompleto &mdash; @(c.RNC ?? c.NIF ?? "Sin Documento") (@c.Telefono)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Tipo de Trámite DGII</label>
+                                <select asp-for="TipoTramite" class="form-select" id="selTipoTramite" onchange="toggleCalculoImpuesto()" required>
+                                    @foreach (var item in Facturapro.Models.Entities.TiposTramiteGestoria.Catalogo)
+                                    {
+                                        <option value="@item.Key" selected="@(item.Key == Model.TipoTramite)">@item.Value.Nombre</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label required">Estado Inicial</label>
+                                <select asp-for="EstadoTramite" class="form-select" required>
+                                    @foreach (var item in Facturapro.Models.Entities.EstadosTramiteGestoria.Catalogo)
+                                    {
+                                        <option value="@item.Key" selected="@(item.Key == Model.EstadoTramite)">@item.Value.Nombre</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-money-dollar-box-line me-2 text-primary"></i>Impuestos DGII y Costos de Gestoría</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required">Monto Impuesto DGII (RD$)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" min="0" asp-for="MontoImpuestoDGII" id="inpImpuesto" class="form-control font-monospace fw-bold" oninput="calcularTotalCosto()" required />
+                                </div>
+                                <small class="text-muted" id="lblAyudaImpuesto">Calculado al 2% para traspaso sobre valor de venta.</small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Honorarios de Gestoría (RD$)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" min="0" asp-for="HonorariosGestoria" id="inpHonorarios" class="form-control font-monospace" oninput="calcularTotalCosto()" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="p-3 bg-light rounded border d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold text-dark fs-5">TOTAL COSTO DEL TRÁMITE:</span>
+                                    <span class="fs-4 fw-bold text-primary font-monospace" id="lblTotalCosto">RD$ 0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-light">
+                        <h4 class="card-title mb-0"><i class="ri-file-settings-line me-2 text-primary"></i>Gestión Operativa y Documentos</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nº de Recibo / Trámite DGII</label>
+                                <input type="text" asp-for="NumeroReciboDGII" class="form-control font-monospace" placeholder="Ej: DGII-TRASP-2026-8899" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Agencia / Administración DGII</label>
+                                <input type="text" asp-for="AgenciaDGII" class="form-control" placeholder="Ej: DGII San Carlos, Herrera, Santiago" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Gestor Responsable</label>
+                                <input type="text" asp-for="GestorResponsable" class="form-control" placeholder="Nombre del tramitador" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha Estimada de Entrega</label>
+                                <input type="date" asp-for="FechaEstimadaEntrega" class="form-control" />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Adjuntar Matrícula / Recibo Inicial (PDF o Imagen)</label>
+                                <input type="file" name="comprobanteArchivo" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Observaciones y Notas</label>
+                                <textarea asp-for="Notas" class="form-control" rows="3" placeholder="Detalles sobre oposiciones previas, autorizaciones notariales, etc."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Lateral: Requisitos Oficiales DGII -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="card-title mb-0 text-white"><i class="ri-checkbox-multiple-line me-2"></i>Checklist de Requisitos DGII</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="text-muted small mb-3">
+                            Verifique que el expediente cuente con todos los recaudos exigidos por la DGII para agilizar el trámite:
+                        </p>
+
+                        <div class="list-group list-group-flush mb-4">
+                            <label class="list-group-item d-flex gap-2">
+                                <input class="form-check-input flex-shrink-0" type="checkbox" checked>
+                                <span><strong>Acto de Venta Notarizado:</strong> Legalizado por la Procuraduría General.</span>
+                            </label>
+                            <label class="list-group-item d-flex gap-2">
+                                <input class="form-check-input flex-shrink-0" type="checkbox" checked>
+                                <span><strong>Matrícula Original:</strong> Sin tachaduras ni enmiendas.</span>
+                            </label>
+                            <label class="list-group-item d-flex gap-2">
+                                <input class="form-check-input flex-shrink-0" type="checkbox" checked>
+                                <span><strong>Cédulas de Identidad:</strong> Copias legibles del comprador y vendedor.</span>
+                            </label>
+                            <label class="list-group-item d-flex gap-2">
+                                <input class="form-check-input flex-shrink-0" type="checkbox">
+                                <span><strong>Carta de Saldo / No Oposición:</strong> Si el vehículo tenía gravamen bancario.</span>
+                            </label>
+                            <label class="list-group-item d-flex gap-2">
+                                <input class="form-check-input flex-shrink-0" type="checkbox">
+                                <span><strong>Pago del 2% DGII:</strong> Sobre valor tasado o venta.</span>
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold">
+                                <i class="ri-save-line me-2"></i> Registrar Trámite DGII
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function actualizarValoresVehiculo() {
+        var sel = document.getElementById('selVehiculo');
+        var opt = sel.options[sel.selectedIndex];
+        if (opt) {
+            var precio = parseFloat(opt.getAttribute('data-precio')) || 0;
+            var clienteId = opt.getAttribute('data-cliente');
+
+            if (precio > 0 && document.getElementById('selTipoTramite').value === 'TraspasoMatricula') {
+                document.getElementById('inpImpuesto').value = (precio * 0.02).toFixed(2);
+            }
+
+            if (clienteId && clienteId !== '0') {
+                document.getElementById('selCliente').value = clienteId;
+            }
+        }
+        calcularTotalCosto();
+    }
+
+    function toggleCalculoImpuesto() {
+        var tipo = document.getElementById('selTipoTramite').value;
+        if (tipo === 'TraspasoMatricula') {
+            document.getElementById('lblAyudaImpuesto').innerText = 'Calculado al 2% para traspaso sobre valor de venta.';
+        } else if (tipo === 'PrimeraPlaca') {
+            document.getElementById('lblAyudaImpuesto').innerText = 'Impuesto de primera placa y marbete.';
+        } else {
+            document.getElementById('lblAyudaImpuesto').innerText = 'Tasa o arancel correspondiente al trámite.';
+        }
+        calcularTotalCosto();
+    }
+
+    function calcularTotalCosto() {
+        var imp = parseFloat(document.getElementById('inpImpuesto').value) || 0;
+        var hon = parseFloat(document.getElementById('inpHonorarios').value) || 0;
+        var total = imp + hon;
+        document.getElementById('lblTotalCosto').innerText = 'RD$ ' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        calcularTotalCosto();
+    });
+</script>

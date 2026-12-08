@@ -1,0 +1,704 @@
+/* Custom styles for Facturapro with Velonic theme */
+
+/* ===================================
+   Core Styles
+   =================================== */
+
+/* ===== TRANSICIONES ELEGANTES ENTRE MÓDULOS ===== */
+
+/* Fade in suave para todo el contenido */
+.content-page {
+    animation: contentFadeIn 0.25s ease-out;
+}
+
+@keyframes contentFadeIn {
+    from {
+        opacity: 0.7;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Transiciones suaves en cards específicas de Facturación */
+.factura-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.15s ease;
+}
+
+.factura-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.075);
+}
+
+/* Transiciones en botones */
+.btn {
+    transition: all 0.15s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Transiciones en inputs */
+.form-control,
+.form-select {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* ====================================================================
+   AUTO DEALER PRO - SIDEBAR EXPANDIDO Y RESPONSIVO
+   Garantiza que ningún texto, módulo ni badge se corte
+   ==================================================================== */
+:root {
+    --tz-leftbar-width: 275px !important;
+}
+
+@media (min-width: 1400px) {
+    :root {
+        --tz-leftbar-width: 280px !important;
+    }
+}
+
+.leftside-menu {
+    width: var(--tz-leftbar-width) !important;
+    min-width: var(--tz-leftbar-width) !important;
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+    z-index: 1000 !important;
+}
+
+.leftside-menu .logo {
+    flex-shrink: 0 !important;
+    height: 70px !important;
+    max-height: 70px !important;
+    display: block !important;
+}
+
+/* Ocultar logo-sm cuando el sidebar está en modo expandido por defecto */
+html:not([data-sidenav-size="condensed"]) .leftside-menu .logo .logo-sm {
+    display: none !important;
+}
+
+/* Ocultar logo-lg cuando el sidebar está en modo condensado / icono */
+html[data-sidenav-size="condensed"] .leftside-menu .logo .logo-lg {
+    display: none !important;
+}
+
+#leftside-menu-container {
+    flex: 1 1 auto !important;
+    height: calc(100vh - 70px) !important;
+    max-height: calc(100vh - 70px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+/* Soporte completo para SimpleBar */
+#leftside-menu-container[data-simplebar] {
+    height: calc(100vh - 70px) !important;
+    max-height: calc(100vh - 70px) !important;
+}
+
+#leftside-menu-container .simplebar-wrapper,
+#leftside-menu-container .simplebar-mask,
+#leftside-menu-container .simplebar-offset {
+    max-height: 100% !important;
+}
+
+#leftside-menu-container .simplebar-content-wrapper {
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+/* Scrollbar estilizada y fluida */
+#leftside-menu-container::-webkit-scrollbar,
+#leftside-menu-container .simplebar-content-wrapper::-webkit-scrollbar {
+    width: 6px !important;
+}
+
+#leftside-menu-container::-webkit-scrollbar-track,
+#leftside-menu-container .simplebar-content-wrapper::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.4) !important;
+}
+
+#leftside-menu-container::-webkit-scrollbar-thumb,
+#leftside-menu-container .simplebar-content-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35) !important;
+    border-radius: 4px !important;
+}
+
+#leftside-menu-container::-webkit-scrollbar-thumb:hover,
+#leftside-menu-container .simplebar-content-wrapper::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.7) !important;
+}
+
+/* Margen inferior para que los últimos módulos (Reportes, Sistema, Configuración) nunca se corten */
+.leftside-menu .side-nav {
+    padding-bottom: 110px !important;
+}
+
+.content-page {
+    margin-left: var(--tz-leftbar-width) !important;
+}
+
+.navbar-custom {
+    left: var(--tz-leftbar-width) !important;
+}
+
+.footer {
+    left: var(--tz-leftbar-width) !important;
+}
+
+/* Enlaces del sidebar principal */
+.side-nav-link {
+    display: flex !important;
+    align-items: center !important;
+    padding: 10px 14px !important;
+    font-size: 0.885rem !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
+    gap: 8px;
+    position: relative;
+    transition: all 0.2s ease !important;
+}
+
+.side-nav-link i {
+    font-size: 1.15rem !important;
+    min-width: 22px !important;
+    text-align: center;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.side-nav-link span:not(.badge):not(.menu-arrow) {
+    flex: 1 1 auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+
+.side-nav-link .badge {
+    flex-shrink: 0;
+    margin-left: auto !important;
+    font-size: 10px !important;
+    padding: 3px 6px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.2px;
+    border-radius: 4px !important;
+}
+
+.side-nav-link .menu-arrow {
+    flex-shrink: 0;
+    margin-left: auto !important;
+}
+
+.side-nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: #3bc0c3 !important;
+}
+
+.side-nav-link.active {
+    background-color: rgba(59, 192, 195, 0.12) !important;
+    color: #3bc0c3 !important;
+    border-left: 3px solid #3bc0c3 !important;
+}
+
+/* Enlaces de sub-menús (segundo nivel) */
+.side-nav-second-level li a,
+.side-nav-third-level li a {
+    display: flex !important;
+    align-items: center !important;
+    padding: 8px 14px 8px 38px !important;
+    font-size: 0.84rem !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    gap: 6px;
+    transition: all 0.15s ease;
+}
+
+.side-nav-second-level li a i,
+.side-nav-third-level li a i {
+    font-size: 1rem !important;
+    min-width: 18px !important;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.side-nav-title {
+    padding: 14px 14px 6px 14px !important;
+    letter-spacing: 0.5px;
+}
+
+/* Fix for active menu items */
+.side-nav-link.active {
+    color: var(--tz-menu-item-active-color, #3bc0c3) !important;
+}
+
+.side-nav-link.active i {
+    color: var(--tz-menu-item-active-color, #3bc0c3) !important;
+}
+
+/* Logo text styling */
+.logo-text {
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+}
+
+/* Custom widget colors for Facturapro */
+.widget-flat.text-bg-facturapro {
+    background-color: #6658dd !important;
+}
+
+/* Page title styling */
+.page-title-box {
+    margin-bottom: 1.5rem;
+}
+
+/* Custom badges for invoice states */
+.badge-pagada {
+    background-color: #1abc9c;
+}
+
+.badge-pendiente {
+    background-color: #f7b84b;
+}
+
+.badge-cancelada {
+    background-color: #6c757d;
+}
+
+/* Stats cards custom colors */
+.stat-ventas {
+    background-color: #6658dd !important;
+}
+
+.stat-facturas {
+    background-color: #1abc9c !important;
+}
+
+.stat-clientes {
+    background-color: #f672a7 !important;
+}
+
+.stat-productos {
+    background-color: #4fc6e1 !important;
+}
+
+/* Table actions */
+.table-action-icon {
+    font-size: 1.1rem;
+    color: #6c757d;
+    transition: color 0.2s;
+}
+
+.table-action-icon:hover {
+    color: #6658dd;
+}
+
+/* Custom forms */
+.form-label-required::after {
+    content: " *";
+    color: #f672a7;
+}
+
+/* POS specific styles */
+.pos-product-card {
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.pos-product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+/* Kalder inventory styles */
+.kalder-stat-card {
+    border-left: 4px solid;
+}
+
+.kalder-stat-card.primary {
+    border-left-color: #6658dd;
+}
+
+.kalder-stat-card.success {
+    border-left-color: #1abc9c;
+}
+
+.kalder-stat-card.warning {
+    border-left-color: #f7b84b;
+}
+
+.kalder-stat-card.danger {
+    border-left-color: #f672a7;
+}
+
+/* Dashboard grid improvements */
+.dashboard-stat-card {
+    transition: transform 0.2s;
+}
+
+.dashboard-stat-card:hover {
+    transform: translateY(-3px);
+}
+
+/* Fix for user dropdown */
+.account-user-avatar {
+    display: inline-flex;
+}
+
+/* Custom scrollbar for sidebar */
+.leftside-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.leftside-menu::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.leftside-menu::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+}
+
+/* Print styles */
+@media print {
+    .leftside-menu,
+    .navbar-custom,
+    .footer,
+    .btn {
+        display: none !important;
+    }
+
+    .content-page {
+        margin-left: 0 !important;
+    }
+}
+
+/* ===================================
+   DGII & Empresa Configuration Pages
+   =================================== */
+
+/* Soft background colors */
+.bg-soft-primary {
+    background-color: rgba(102, 88, 221, 0.1) !important;
+}
+
+.bg-soft-success {
+    background-color: rgba(26, 188, 156, 0.1) !important;
+}
+
+.bg-soft-warning {
+    background-color: rgba(247, 184, 75, 0.1) !important;
+}
+
+.bg-soft-info {
+    background-color: rgba(79, 198, 225, 0.1) !important;
+}
+
+.bg-soft-danger {
+    background-color: rgba(246, 114, 167, 0.1) !important;
+}
+
+.bg-soft-light {
+    background-color: rgba(108, 117, 125, 0.1) !important;
+}
+
+.bg-soft-dark {
+    background-color: rgba(52, 58, 64, 0.1) !important;
+}
+
+/* Badge soft variants */
+.badge-soft-primary {
+    background-color: rgba(102, 88, 221, 0.1);
+    color: #6658dd;
+}
+
+.badge-soft-success {
+    background-color: rgba(26, 188, 156, 0.1);
+    color: #1abc9c;
+}
+
+.badge-soft-warning {
+    background-color: rgba(247, 184, 75, 0.1);
+    color: #f7b84b;
+}
+
+.badge-soft-danger {
+    background-color: rgba(246, 114, 167, 0.1);
+    color: #f672a7;
+}
+
+.badge-soft-info {
+    background-color: rgba(79, 198, 225, 0.1);
+    color: #4fc6e1;
+}
+
+/* Avatar styling */
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+}
+
+.avatar-sm.bg-primary { background-color: #6658dd !important; }
+.avatar-sm.bg-success { background-color: #1abc9c !important; }
+.avatar-sm.bg-warning { background-color: #f7b84b !important; }
+.avatar-sm.bg-info { background-color: #4fc6e1 !important; }
+.avatar-sm.bg-dark { background-color: #343a40 !important; }
+
+/* Large switch */
+.form-switch-lg {
+    padding-left: 3em;
+}
+
+.form-switch-lg .form-check-input {
+    width: 3em;
+    height: 1.5em;
+    margin-left: -3em;
+}
+
+/* Card hover effect para módulos nuevos */
+.premium-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.premium-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.075);
+}
+
+/* Page header styling */
+.page-header-title {
+    margin-bottom: 1.5rem;
+}
+
+.page-header-title h4 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #343a40;
+    margin-bottom: 0.25rem;
+}
+
+.page-header-title p {
+    color: #6c757d;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+/* Form enhancements */
+.form-control:focus,
+.form-select:focus {
+    border-color: #6658dd;
+    box-shadow: 0 0 0 0.2rem rgba(102, 88, 221, 0.25);
+}
+
+/* Code styling */
+code {
+    font-size: 0.875em;
+    word-break: break-all;
+}
+
+/* Alert improvements */
+.alert {
+    border-radius: 0.5rem;
+}
+
+/* Spinner animation */
+.ri-spin {
+    animation: ri-spin 1s infinite linear;
+}
+
+@keyframes ri-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Border dashed utility */
+.border-dashed {
+    border-style: dashed !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .avatar-sm {
+        width: 32px;
+        height: 32px;
+        font-size: 0.875rem;
+    }
+
+    .display-4 {
+        font-size: 2rem;
+    }
+
+    .page-header-title h4 {
+        font-size: 1.25rem;
+    }
+}
+
+/* ===================================
+   Premium UI Enhancements
+   =================================== */
+
+/* Transiciones de Tema (Sin forzar cards globales) */
+body, .content-page, .topbar, .leftside-menu, .footer, 
+.form-control, .form-select, .btn, .nav-link, .side-nav-link {
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+/* Efecto Ripple para Botones */
+.btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-ripple {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.4);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    border-radius: 50%;
+    animation: ripple-animation 0.6s linear;
+}
+
+@keyframes ripple-animation {
+    from { width: 0; height: 0; opacity: 0.5; }
+    to { width: 500px; height: 500px; opacity: 0; }
+}
+
+/* Ajustes de Modo Oscuro en Topbar y Navbar */
+[data-bs-theme="dark"] .topbar {
+    background-color: rgba(30, 38, 48, 0.85) !important;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+[data-bs-theme="dark"] .card {
+    background-color: #1e2630;
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+[data-bs-theme="dark"] .table-light {
+    background-color: #262e38 !important;
+    color: #ced4da;
+}
+
+/* Micro-interacciones de Botones al hacer clic */
+.btn:active {
+    transform: scale(0.96) !important;
+}
+
+/* Glassmorphism sutil para el buscador global */
+#global-search-modal .modal-content {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+[data-bs-theme="dark"] #global-search-modal .modal-content {
+    background: rgba(30, 38, 48, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ===================================
+   Global Page Transitions & Loaders
+   =================================== */
+
+#page-loader-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #3bc0c3 0%, #3577f1 100%);
+    z-index: 99999;
+    transition: width 0.3s ease-out, opacity 0.3s ease-in;
+    box-shadow: 0 0 10px rgba(59, 192, 195, 0.5);
+}
+
+#page-loader-bar.loading {
+    width: 70%;
+    animation: progress-animation 2s ease-in-out infinite alternate;
+}
+
+#page-loader-bar.done {
+    width: 100%;
+    opacity: 0;
+}
+
+@keyframes progress-animation {
+    0% { width: 70%; }
+    100% { width: 85%; }
+}
+
+#page-transition-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 99998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+#page-transition-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+[data-bs-theme="dark"] #page-transition-overlay {
+    background: rgba(30, 38, 48, 0.6);
+}
+
+.page-exit {
+    filter: blur(2px);
+    opacity: 0.8;
+    transform: translateY(5px);
+    transition: all 0.4s ease;
+}
+
+/* ===================================
+   Iconos Remix faltantes
+   Aliases para iconos ri-* que el CSS vendor no define
+   (Remix Icon v3.x solo trae un subset).
+   Se mapean a glifos ya presentes en la fuente remixicon.
+   =================================== */
+.ri-signature-line:before { content: "\ec91"; }       /* ball-pen (firma) */
+.ri-id-card-line:before { content: "\f254"; }          /* user-2 (tarjeta ID) */
+.ri-receipt-line:before { content: "\ecf1"; }          /* file-list (recibo) */
+.ri-alert-triangle-line:before { content: "\ea21"; }    /* alert (triángulo) */
+.ri-account-book-line:before { content: "\ead7"; }     /* book (libro contable) */
+.ri-shop-2-line:before { content: "\f1a5"; }           /* store-2 (tienda) */
+.ri-printer-2-line:before { content: "\f029"; }        /* printer (impresora) */
+.ri-return-line:before { content: "\ea58"; }           /* arrow-go-back (retornar) */
+.ri-sliders-line:before { content: "\ee5a"; }          /* settings-3 (filtros) */
+.ri-tip-jar-line:before { content: "\ebee"; }          /* coupon (propina) */
+.ri-user-edit-line:before { content: "\f264"; }        /* user (editar) */
+.ri-bowl-line:before { content: "\f084"; }             /* restaurant (plato) */
+.ri-chair-line:before { content: "\ee39"; }            /* hotel-bed (mueble) */
+.ri-lipstick-line:before { content: "\efc1"; }         /* paint-brush (cosmético) */
+.ri-paw-line:before { content: "\ed91"; }              /* footprint (mascota) */
+.ri-weight-line:before { content: "\f0b7"; }           /* scales-3 (peso) */
+.ri-dumbbell-line:before { content: "\f0a5"; }         /* run (gimnasio) */
+.ri-filter-search-line:before { content: "\f0d1"; }    /* search (filtro+búsqueda) */
+.ri-check-circle-line:before { content: "\eb81"; }     /* checkbox-circle (check) */
+.ri-text-small:before { content: "A"; font-weight: 600; font-family: inherit; font-size: 0.7em; }  /* "A" pequeña */
+.ri-text-big:before { content: "A"; font-weight: 600; font-family: inherit; font-size: 1.3em; }     /* "A" grande */

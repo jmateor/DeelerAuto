@@ -1,0 +1,232 @@
+@model Facturapro.Models.ViewModels.SolicitudFinanciamientoCreateViewModel
+@{
+    ViewData["Title"] = "Nueva Solicitud de Financiamiento";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">
+                    <i class="ri-file-shield-2-line me-2"></i>Nueva Solicitud de Financiamiento
+                </h2>
+                <p class="text-muted">
+                    Crea una solicitud de crédito vehicular para evaluación por una financiera.
+                    @if (Model.FacturaId.HasValue)
+                    {
+                        <span class="badge bg-info">Vinculada a factura @Model.NumeroFacturaOrigen</span>
+                    }
+                </p>
+            </div>
+            <div class="col-auto">
+                <a href="@Url.Action("Index", "SolicitudesFinanciamiento")" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        <form method="post" asp-action="Create" asp-controller="SolicitudesFinanciamiento" id="formSolicitud">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="FacturaId" />
+            <input type="hidden" asp-for="ClienteIdPreseleccionado" />
+            <input type="hidden" asp-for="VehiculoIdPreseleccionado" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert" style="display:none;"></div>
+
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Sujeto de la solicitud</h3></div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label asp-for="ClienteId" class="form-label required">Cliente</label>
+                                <select asp-for="ClienteId" class="form-select" required>
+                                    <option value="">— Seleccione un cliente —</option>
+                                    @foreach (var c in Model.ClientesDisponibles)
+                                    {
+                                        <option value="@c.Id" selected="@(Model.ClienteId == c.Id)">
+                                            @c.NombreCompleto@(string.IsNullOrEmpty(c.RNC) ? "" : " (" + c.RNC + ")")
+                                        </option>
+                                    }
+                                </select>
+                                <span asp-validation-for="ClienteId" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="FinancieraId" class="form-label required">Financiera</label>
+                                <select asp-for="FinancieraId" class="form-select" required>
+                                    <option value="">— Seleccione una financiera —</option>
+                                    @foreach (var f in Model.FinancierasActivas)
+                                    {
+                                        <option value="@f.Id" selected="@(Model.FinancieraId == f.Id)">@f.Nombre</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="FinancieraId" class="text-danger small"></span>
+                                @if (!Model.FinancierasActivas.Any())
+                                {
+                                    <div class="alert alert-warning mt-2 small">
+                                        <i class="ri-alert-line"></i> No hay financieras activas.
+                                        <a href="@Url.Action("Create", "Financieras")">Crear la primera</a>
+                                    </div>
+                                }
+                            </div>
+                            <div class="mb-0">
+                                <label asp-for="VehiculoId" class="form-label required">Vehículo</label>
+                                <select asp-for="VehiculoId" class="form-select" required>
+                                    <option value="">— Seleccione un vehículo —</option>
+                                    @foreach (var v in Model.VehiculosDisponibles)
+                                    {
+                                        <option value="@v.Id" selected="@(Model.VehiculoId == v.Id)">
+                                            @v.VIN · @v.Anio · @v.Condicion
+                                        </option>
+                                    }
+                                </select>
+                                <span asp-validation-for="VehiculoId" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Condiciones solicitadas</h3></div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="MontoSolicitado" class="form-label required">Monto (RD$)</label>
+                                    <input asp-for="MontoSolicitado" type="number" step="0.01" min="0.01"
+                                           class="form-control" required />
+                                    <span asp-validation-for="MontoSolicitado" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="PlazoMeses" class="form-label required">Plazo (meses)</label>
+                                    <input asp-for="PlazoMeses" type="number" min="1" max="84"
+                                           class="form-control" required />
+                                    <span asp-validation-for="PlazoMeses" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="TasaPropuesta" class="form-label">Tasa propuesta (% anual)</label>
+                                    <input asp-for="TasaPropuesta" type="number" step="0.0001" min="0" max="100"
+                                           class="form-control" placeholder="Opcional" />
+                                    <small class="form-hint">Si la indicas, calculamos la cuota referencia automáticamente.</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="CuotaMensual" class="form-label">Cuota mensual (RD$)</label>
+                                    <input asp-for="CuotaMensual" type="number" step="0.01" min="0"
+                                           class="form-control" placeholder="Opcional" />
+                                </div>
+                                <div class="col-12 mb-0">
+                                    <label asp-for="Observaciones" class="form-label">Observaciones</label>
+                                    <textarea asp-for="Observaciones" class="form-control" rows="3" maxlength="500"
+                                              placeholder="Notas internas para el expediente..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card mb-3">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h3 class="card-title">Documentos del cliente</h3>
+                            <span class="badge bg-secondary" id="docCount">0 seleccionados</span>
+                        </div>
+                        <div class="card-body" id="documentosList">
+                            @if (!Model.DocumentosDelCliente.Any())
+                            {
+                                <div class="alert alert-info small mb-0">
+                                    <i class="ri-information-line"></i>
+                                    Selecciona un cliente para ver sus documentos disponibles.
+                                    @if (Model.ClienteId == 0)
+                                    {
+                                        <span>Si el cliente aún no tiene documentos cargados, agrégalos primero desde su ficha.</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted small mb-2">
+                                    Marca los documentos que deseas incluir en el paquete para la financiera.
+                                    Puedes omitir este paso y adjuntarlos después.
+                                </p>
+                                foreach (var d in Model.DocumentosDelCliente)
+                                {
+                                    <div class="form-check">
+                                        <input type="checkbox" name="DocumentosSeleccionados" value="@d.Id"
+                                               class="form-check-input doc-check" id="doc_@d.Id"
+                                               @(Model.DocumentosSeleccionados.Contains(d.Id) ? "checked" : "") />
+                                        <label class="form-check-label" for="doc_@d.Id">
+                                            <span class="fw-semibold">@d.TipoDocumento.ToString()</span>
+                                            <span class="text-muted small d-block">@d.NombreArchivo</span>
+                                        </label>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a href="@Url.Action("Index", "SolicitudesFinanciamiento")" class="btn btn-link">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ri-save-line"></i> Crear Solicitud
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function() {
+            // Contador de documentos seleccionados
+            const updateCount = () => {
+                const count = document.querySelectorAll('.doc-check:checked').length;
+                document.getElementById('docCount').textContent = count + ' seleccionados';
+            };
+            document.querySelectorAll('.doc-check').forEach(c => c.addEventListener('change', updateCount));
+            updateCount();
+
+            // Cargar documentos del cliente cuando cambia el select
+            const clienteSelect = document.querySelector('[name="ClienteId"]');
+            if (clienteSelect) {
+                clienteSelect.addEventListener('change', async function() {
+                    const clienteId = this.value;
+                    if (!clienteId) return;
+                    try {
+                        const resp = await fetch('@Url.Action("ObtenerDocumentosCliente", "SolicitudesFinanciamiento")?clienteId=' + clienteId);
+                        const docs = await resp.json();
+                        const container = document.getElementById('documentosList');
+                        if (docs.length === 0) {
+                            container.innerHTML = '<div class="alert alert-info small mb-0"><i class="ri-information-line"></i> Este cliente no tiene documentos cargados. <a href="@Url.Action("Index", "Clientes")">Ir a su ficha</a> para agregar.</div>';
+                            document.getElementById('docCount').textContent = '0 seleccionados';
+                        } else {
+                            let html = '<p class="text-muted small mb-2">Marca los documentos a incluir en el paquete.</p>';
+                            docs.forEach(d => {
+                                html += `
+                                    <div class="form-check">
+                                        <input type="checkbox" name="DocumentosSeleccionados" value="${d.id}"
+                                               class="form-check-input doc-check" id="doc_${d.id}" />
+                                        <label class="form-check-label" for="doc_${d.id}">
+                                            <span class="fw-semibold">${d.tipoDisplay}</span>
+                                            <span class="text-muted small d-block">${d.nombre}</span>
+                                        </label>
+                                    </div>`;
+                            });
+                            container.innerHTML = html;
+                            document.querySelectorAll('.doc-check').forEach(c => c.addEventListener('change', updateCount));
+                            updateCount();
+                        }
+                    } catch (e) {
+                        console.error('Error cargando documentos:', e);
+                    }
+                });
+            }
+        })();
+    </script>
+}

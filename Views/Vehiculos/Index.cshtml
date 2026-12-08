@@ -1,0 +1,63 @@
+@model Facturapro.Models.ViewModels.VehiculoListViewModel
+@{ ViewData["Title"] = "Mis vehículos"; var cultura = new System.Globalization.CultureInfo("es-DO"); }
+<div class="container-fluid vehicle-inventory">
+    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+        <div><p class="sales-eyebrow">INVENTARIO DEL DEALER</p><h1 class="fs-26">Mis vehículos</h1><p class="text-muted mb-0">Fotos, condiciones y ubicación de tus unidades. El estado indica si están listas para vender.</p></div>
+        @if (User.IsInRole("Admin") || User.IsInRole("Gerente") || User.IsInRole("Vendedor"))
+        { <a asp-action="Ingresos" class="btn btn-primary"><i class="ri-add-circle-line me-1" aria-hidden="true"></i> Ingresar un vehículo</a> }
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a asp-action="Index" class="btn @(string.IsNullOrEmpty(Model.Estado) ? "btn-primary" : "btn-outline-secondary")">Todos los vehículos</a>
+        <a asp-action="Index" asp-route-Estado="Disponible" class="btn btn-outline-success">Disponibles</a>
+        <a asp-action="Index" asp-route-Estado="ListoParaVenta" class="btn btn-outline-success">Listos para venta</a>
+        <a asp-action="Index" asp-route-Estado="Recibido" class="btn btn-outline-secondary">Recién recibidos</a>
+        <a asp-controller="VehiculosCustodia" asp-action="Index" class="btn btn-outline-secondary">Custodia de financieras</a>
+    </div>
+    <form method="get" class="card card-body mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4"><label asp-for="Buscar" class="form-label">Buscar por VIN, placa, marca o modelo</label><input asp-for="Buscar" class="form-control" /></div>
+            <div class="col-md-2"><label asp-for="Estado" class="form-label">Estado</label><select asp-for="Estado" class="form-select"><option value="">Todos los estados</option>@foreach (var estado in Model.EstadosDisponibles) { <option value="@estado">@NombreEstado(estado)</option> }</select></div>
+            <div class="col-md-2"><label asp-for="MarcaId" class="form-label">Marca</label><select asp-for="MarcaId" class="form-select"><option value="">Todas</option>@foreach (var marca in Model.Marcas) { <option value="@marca.Id">@marca.Nombre</option> }</select></div>
+            <div class="col-md-2"><label asp-for="AlmacenId" class="form-label">Patio</label><select asp-for="AlmacenId" class="form-select"><option value="">Todos</option>@foreach (var almacen in Model.Almacenes) { <option value="@almacen.Id">@almacen.Nombre</option> }</select></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Buscar vehículos</button></div>
+            <div class="col-12"><details><summary>Más filtros</summary><div class="row g-3 mt-1">
+                <div class="col-md-3"><label asp-for="ModeloId" class="form-label">Modelo</label><select asp-for="ModeloId" class="form-select"><option value="">Todos</option>@foreach (var modelo in Model.Modelos) { <option value="@modelo.Id">@modelo.Nombre</option> }</select></div>
+                <div class="col-md-3"><label asp-for="SucursalId" class="form-label">Sucursal</label><select asp-for="SucursalId" class="form-select"><option value="">Todas</option>@foreach (var sucursal in Model.Sucursales) { <option value="@sucursal.Id">@sucursal.Nombre</option> }</select></div>
+                <div class="col-md-2"><label asp-for="Anio" class="form-label">Año</label><input asp-for="Anio" class="form-control" type="number" /></div>
+                <div class="col-md-2"><label asp-for="FechaDesde" class="form-label">Ingreso desde</label><input asp-for="FechaDesde" class="form-control" type="date" /></div>
+                <div class="col-md-2"><label asp-for="FechaHasta" class="form-label">Ingreso hasta</label><input asp-for="FechaHasta" class="form-control" type="date" /></div>
+            </div></details></div>
+        </div>
+        <div class="mt-3"><a asp-action="Index">Limpiar todos los filtros</a></div>
+    </form>
+    <p class="text-muted">@Model.Vehiculos.Count vehículos encontrados @(Model.Vehiculos.Count == 200 ? "· Se muestran hasta 200 unidades. Usa los filtros para localizar otras." : "")</p>
+    @if (!Model.Vehiculos.Any())
+    { <div class="card card-body text-center py-5"><h2 class="fs-20">No hay vehículos con estos filtros</h2><p>Cambia los filtros o registra una nueva unidad.</p><div><a asp-action="Index" class="btn btn-outline-secondary">Ver todos</a> <a asp-action="Ingresos" class="btn btn-primary">Ingresar vehículo</a></div></div> }
+    <div class="row g-4">
+    @foreach (var vehiculo in Model.Vehiculos)
+    {
+        var portada = vehiculo.Fotos.OrderByDescending(f => f.EsPortada).ThenBy(f => f.Orden).FirstOrDefault();
+        <div class="col-md-6 col-xl-4"><article class="card h-100 inventory-card">
+            <a asp-action="Details" asp-route-id="@vehiculo.Id" class="inventory-photo" aria-label="Ver fotos y ficha de @vehiculo.Marca?.Nombre @vehiculo.Modelo?.Nombre">
+                @if (portada != null) { <img src="@portada.RutaArchivo" alt="@(portada.Descripcion ?? "Foto del vehículo")" loading="lazy" /> }
+                else { <span class="text-muted"><i class="ri-camera-line fs-1 d-block" aria-hidden="true"></i>Sin fotos cargadas</span> }
+            </a>
+            <div class="card-body"><div class="d-flex justify-content-between gap-2"><h2 class="fs-20">@vehiculo.Marca?.Nombre @vehiculo.Modelo?.Nombre @vehiculo.Anio</h2><span class="badge align-self-start @(vehiculo.Estado is "Disponible" or "ListoParaVenta" ? "bg-success" : "bg-secondary")">@NombreEstado(vehiculo.Estado)</span></div>
+                <p class="text-muted small">@vehiculo.Condicion · @vehiculo.Kilometraje.ToString("N0") km · @vehiculo.Color?.Nombre</p>
+                <p class="small mb-1">VIN: <code>@vehiculo.VIN</code> · Placa: @(vehiculo.Placa ?? "Sin placa")</p>
+                <p class="small">@vehiculo.Almacen?.Nombre · @vehiculo.Fotos.Count fotos · @NombreOrigen(vehiculo.Origen)</p>
+                @if (!string.IsNullOrWhiteSpace(vehiculo.NotasGenerales)) { <p class="inventory-condition"><strong>Condiciones / notas:</strong> @vehiculo.NotasGenerales</p> }
+                <p class="fw-bold fs-20">@(vehiculo.PrecioVentaPublico?.ToString("C2", cultura) ?? "Precio por definir")</p>
+                <div class="d-flex flex-wrap gap-2"><a asp-action="Details" asp-route-id="@vehiculo.Id" class="btn btn-primary">Fotos y ficha</a><a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@vehiculo.Id" class="btn btn-outline-secondary">Expediente</a>
+                @if (vehiculo.Estado == "Recibido") { <a asp-action="Edit" asp-route-id="@vehiculo.Id" class="btn btn-outline-success">Preparar para venta</a> }
+                @if (vehiculo.Estado is "Disponible" or "ListoParaVenta" or "Reservado" or "EnNegociacion") { <a asp-controller="VehiculosVenta" asp-action="Cerrar" asp-route-id="@vehiculo.Id" class="btn btn-outline-success">Cerrar venta</a> }
+                </div>
+            </div>
+        </article></div>
+    }
+    </div>
+</div>
+@functions {
+    string NombreEstado(string estado) => estado switch { "ListoParaVenta" => "Listo para venta", "EnCustodia" => "En custodia", "EnReparacion" => "En reparación", "EnNegociacion" => "En negociación", _ => estado };
+    string NombreOrigen(string origen) => origen switch { "CompraDirecta" => "Compra del dealer", "Consignacion" => "Consignación", "TradeIn" => "Parte de pago", "IncautadoFinanciera" => "Financiera", _ => origen };
+}

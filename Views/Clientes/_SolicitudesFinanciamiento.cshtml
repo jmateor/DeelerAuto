@@ -1,0 +1,134 @@
+@model Facturapro.Models.ViewModels.ClienteDetalleViewModel
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="mb-1">
+            <i class="ri-bank-line me-2"></i>Solicitudes de Financiamiento
+        </h4>
+        <p class="text-muted small mb-0">
+            Historial de solicitudes enviadas a instituciones financieras para evaluar a
+            <strong>@Model.Cliente.NombreCompleto</strong> como sujeto de crédito.
+        </p>
+    </div>
+    <a href="@Url.Action("Create", "SolicitudesFinanciamiento", new { clienteId = Model.Cliente.Id })"
+       class="btn btn-primary">
+        <i class="ri-add-line me-1"></i> Nueva Solicitud
+    </a>
+</div>
+
+@if (!Model.SolicitudesFinanciamiento.Any())
+{
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="ri-bank-line" style="font-size: 3rem; color: #cbd5e1;"></i>
+            <h5 class="mt-3 text-muted">Sin solicitudes de financiamiento</h5>
+            <p class="text-muted small">
+                Este cliente aún no tiene solicitudes registradas. Crea una para enviarla a
+                evaluación de una financiera y adjuntar los documentos KYC correspondientes.
+            </p>
+            <a href="@Url.Action("Create", "SolicitudesFinanciamiento", new { clienteId = Model.Cliente.Id })"
+               class="btn btn-outline-primary">
+                <i class="ri-add-line me-1"></i> Crear la primera solicitud
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Fecha</th>
+                        <th>Financiera</th>
+                        <th>Vehículo</th>
+                        <th class="text-end">Monto</th>
+                        <th class="text-center">Plazo</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.SolicitudesFinanciamiento)
+                    {
+                        <tr>
+                            <td>
+                                <a href="@Url.Action("Details", "SolicitudesFinanciamiento", new { id = s.Id })"
+                                   class="fw-semibold text-decoration-none">
+                                    #@s.Id.ToString("D6")
+                                </a>
+                            </td>
+                            <td>
+                                <span class="text-muted small">@s.FechaSolicitud.ToString("dd/MM/yyyy")</span>
+                            </td>
+                            <td>@s.Financiera?.Nombre</td>
+                            <td>
+                                @if (s.Vehiculo != null)
+                                {
+                                    <span class="small">@s.Vehiculo.VIN</span>
+                                    @if (s.Vehiculo.Modelo != null)
+                                    {
+                                        <span class="text-muted small d-block">@s.Vehiculo.Modelo.Nombre · @s.Vehiculo.Anio</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="text-end fw-semibold">
+                                @s.MontoSolicitado.ToString("C2", cultura)
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary">@s.PlazoMeses m</span>
+                            </td>
+                            <td>
+                                @switch (s.Estado)
+                                {
+                                    case Facturapro.Models.Entities.Enums.EstadoSolicitudFinanciamiento.Borrador:
+                                        <span class="badge bg-secondary">Borrador</span>
+                                        break;
+                                    case Facturapro.Models.Entities.Enums.EstadoSolicitudFinanciamiento.Enviada:
+                                        <span class="badge bg-info">Enviada</span>
+                                        break;
+                                    case Facturapro.Models.Entities.Enums.EstadoSolicitudFinanciamiento.EnRevision:
+                                        <span class="badge bg-primary">En Revisión</span>
+                                        break;
+                                    case Facturapro.Models.Entities.Enums.EstadoSolicitudFinanciamiento.Aprobada:
+                                        <span class="badge bg-success">Aprobada</span>
+                                        break;
+                                    case Facturapro.Models.Entities.Enums.EstadoSolicitudFinanciamiento.Rechazada:
+                                        <span class="badge bg-danger">Rechazada</span>
+                                        break;
+                                    case Facturapro.Models.Entities.Enums.EstadoSolicitudFinanciamiento.Desistida:
+                                        <span class="badge bg-warning text-dark">Desistida</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a href="@Url.Action("Details", "SolicitudesFinanciamiento", new { id = s.Id })"
+                                   class="btn btn-sm btn-outline-primary" title="Ver detalle">
+                                    <i class="ri-eye-line"></i>
+                                </a>
+                                <a href="@Url.Action("DescargarPaquete", "SolicitudesFinanciamiento", new { id = s.Id })"
+                                   class="btn btn-sm btn-outline-secondary" title="Descargar paquete PDF">
+                                    <i class="ri-file-pdf-line"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer text-muted small">
+            Total: <strong>@Model.SolicitudesFinanciamiento.Count</strong> solicitud(es).
+            Aprobadas: <strong>@Model.SolicitudesFinanciamiento.Count(s => s.Estado == Facturapro.Models.Entities.Enums.EstadoSolicitudFinanciamiento.Aprobada)</strong> ·
+            En proceso: <strong>@Model.SolicitudesFinanciamiento.Count(s => s.Estado == Facturapro.Models.Entities.Enums.EstadoSolicitudFinanciamiento.Enviada || s.Estado == Facturapro.Models.Entities.Enums.EstadoSolicitudFinanciamiento.EnRevision)</strong>
+        </div>
+    </div>
+}

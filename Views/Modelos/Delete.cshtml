@@ -1,0 +1,16 @@
+@model Facturapro.Models.Entities.Modelo
+@{ ViewData["Title"] = "Eliminar Modelo"; }
+<div class="page-header"><div class="container-xl"><h2 class="page-title text-danger">Eliminar Modelo</h2></div></div>
+<div class="page-body">
+    <div class="container-xl">
+        <div class="alert alert-warning">Si el modelo tiene vehículos asociados, se desactivará.</div>
+        <div class="card"><div class="card-body">
+            <p>¿Eliminar <strong>@Model.Marca?.Nombre @Model.Nombre</strong>?</p>
+            <form asp-action="Delete">
+                <input type="hidden" asp-for="Id" />
+                <button class="btn btn-danger"><i class="ri-delete-bin-line"></i> Eliminar</button>
+                <a asp-action="Index" class="btn btn-link">Cancelar</a>
+            </form>
+        </div></div>
+    </div>
+</div>

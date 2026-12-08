@@ -1,0 +1,165 @@
+@model Facturapro.Models.Entities.VehiculoGestoriaTramite
+@{
+    ViewData["Title"] = $"Trámite DGII #{Model.Id} — {Model.Vehiculo?.VIN}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    var tipoInfo = Facturapro.Models.Entities.TiposTramiteGestoria.Catalogo.ContainsKey(Model.TipoTramite)
+        ? Facturapro.Models.Entities.TiposTramiteGestoria.Catalogo[Model.TipoTramite]
+        : (Nombre: Model.TipoTramite, Icono: "ri-file-line", Color: "primary");
+
+    var estadoInfo = Facturapro.Models.Entities.EstadosTramiteGestoria.Catalogo.ContainsKey(Model.EstadoTramite)
+        ? Facturapro.Models.Entities.EstadosTramiteGestoria.Catalogo[Model.EstadoTramite]
+        : (Nombre: Model.EstadoTramite, Icono: "ri-time-line", BadgeClass: "bg-secondary-subtle text-secondary");
+}
+
+<div class="page-header d-print-none mb-3">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-action="Index">Gestoría DGII</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Trámite #@Model.Id</li>
+                    </ol>
+                </nav>
+                <h2 class="page-title text-primary">
+                    <i class="@tipoInfo.Icono me-2"></i>@tipoInfo.Nombre
+                </h2>
+                <p class="text-muted mb-0">
+                    Vehículo: <strong>@Model.Vehiculo?.Marca?.Nombre @Model.Vehiculo?.Modelo?.Nombre @Model.Vehiculo?.Anio</strong> &bull; VIN: <code>@Model.Vehiculo?.VIN</code>
+                </p>
+            </div>
+            <div class="col-auto">
+                <div class="btn-list">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="ri-arrow-left-line me-1"></i> Volver
+                    </a>
+                    @if (Model.VehiculoId > 0)
+                    {
+                        <a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@Model.VehiculoId" class="btn btn-outline-primary">
+                            <i class="ri-folders-line me-1"></i> Ver Expediente Digital
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0"><i class="ri-information-line me-2 text-primary"></i>Detalle del Trámite</h4>
+                    <span class="badge @estadoInfo.BadgeClass fs-6">
+                        <i class="@estadoInfo.Icono me-1"></i> @estadoInfo.Nombre
+                    </span>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted">Tipo de Trámite</dt>
+                        <dd class="col-sm-8 fw-bold">@tipoInfo.Nombre</dd>
+
+                        <dt class="col-sm-4 text-muted">Nº de Recibo / Trámite DGII</dt>
+                        <dd class="col-sm-8 font-monospace fw-bold">@(string.IsNullOrEmpty(Model.NumeroReciboDGII) ? "Pendiente de Asignación" : Model.NumeroReciboDGII)</dd>
+
+                        <dt class="col-sm-4 text-muted">Agencia DGII</dt>
+                        <dd class="col-sm-8">@Model.AgenciaDGII</dd>
+
+                        <dt class="col-sm-4 text-muted">Gestor Responsable</dt>
+                        <dd class="col-sm-8">@(Model.GestorResponsable ?? "Sin asignar")</dd>
+
+                        <dt class="col-sm-4 text-muted">Fecha de Inicio</dt>
+                        <dd class="col-sm-8">@Model.FechaInicio.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4 text-muted">Fecha Estimada de Entrega</dt>
+                        <dd class="col-sm-8">@(Model.FechaEstimadaEntrega?.ToString("dd/MM/yyyy") ?? "No establecida")</dd>
+
+                        <dt class="col-sm-4 text-muted">Fecha de Finalización</dt>
+                        <dd class="col-sm-8">@(Model.FechaFinalizacion?.ToString("dd/MM/yyyy") ?? "En proceso")</dd>
+
+                        <dt class="col-sm-4 text-muted">Observaciones / Notas</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Notas) ? "Sin observaciones adicionales." : Model.Notas)</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Desglose de Costos -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h4 class="card-title mb-0"><i class="ri-money-dollar-circle-line me-2 text-primary"></i>Costos e Impuestos Oficiales</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered mb-0 font-monospace">
+                            <tbody>
+                                <tr>
+                                    <td>Impuesto DGII (2% Traspaso / Placa / Tasa Oficial):</td>
+                                    <td class="text-end fw-bold">@Model.MontoImpuestoDGII.ToString("C2", cultura)</td>
+                                </tr>
+                                <tr>
+                                    <td>Honorarios de Gestoría y Trámites Notariales:</td>
+                                    <td class="text-end fw-bold">@Model.HonorariosGestoria.ToString("C2", cultura)</td>
+                                </tr>
+                                <tr class="table-light fs-5 fw-bold text-primary">
+                                    <td>TOTAL COSTO DEL TRÁMITE:</td>
+                                    <td class="text-end">@Model.TotalCosto.ToString("C2", cultura)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Documento Adjunto / Matrícula Nueva -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="card-title mb-0 text-white"><i class="ri-file-text-line me-2"></i>Comprobante / Matrícula Digital</h4>
+                </div>
+                <div class="card-body p-4 text-center">
+                    @if (!string.IsNullOrEmpty(Model.MatriculaNuevaUrl))
+                    {
+                        <div class="mb-3">
+                            <span class="avatar avatar-xl bg-success-subtle text-success rounded-circle shadow-sm">
+                                <i class="ri-file-check-line fs-1"></i>
+                            </span>
+                        </div>
+                        <h5>Documento Oficial Adjunto</h5>
+                        <p class="text-muted small">Copia digital de la matrícula o recibo de trámite DGII disponible para descarga.</p>
+                        <a href="@Model.MatriculaNuevaUrl" target="_blank" class="btn btn-success w-100" download>
+                            <i class="ri-download-line me-1"></i> Descargar Comprobante
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="mb-3">
+                            <span class="avatar avatar-xl bg-light text-muted rounded-circle">
+                                <i class="ri-file-upload-line fs-1"></i>
+                            </span>
+                        </div>
+                        <h5>Sin Documento Adjunto</h5>
+                        <p class="text-muted small">Puede adjuntar la nueva matrícula emitida al actualizar el estado del trámite a "Completado".</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Cliente Solicitante -->
+            @if (Model.Cliente != null)
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-light">
+                        <h5 class="card-title mb-0"><i class="ri-user-line me-2 text-primary"></i>Titular / Solicitante</h5>
+                    </div>
+                    <div class="card-body">
+                        <h4 class="mb-1">@Model.Cliente.NombreCompleto</h4>
+                        <div class="text-muted small mb-2">Doc: @(Model.Cliente.RNC ?? Model.Cliente.NIF ?? "—")</div>
+                        <div class="small"><i class="ri-phone-line me-1"></i>@(Model.Cliente.Telefono ?? "Sin teléfono")</div>
+                        <div class="small"><i class="ri-mail-line me-1"></i>@(Model.Cliente.Email ?? "Sin email")</div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

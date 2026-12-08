@@ -1,0 +1,55 @@
+ACTO DE VENTA DE VEHÍCULO DE MOTOR
+
+En la ciudad de {{Sucursal_Ciudad}}, República Dominicana, a los {{Fecha}} días del mes de {{Mes}} del año {{Anio}}, entre las partes siguientes:
+
+EL VENDEDOR: {{Empresa_Nombre}}, empresa constituida conforme a las leyes de la República Dominicana, con RNC No. {{Empresa_RNC}}, con domicilio social en {{Empresa_Direccion}}, representada por {{Vendedor_Nombre}}, en su calidad de vendedor autorizado;
+
+Y EL COMPRADOR: {{Cliente_Nombre}}, portador de la cédula de identidad y electoral No. {{Cliente_RNC}}, {{Estado_Civil}}, de oficio {{Cliente_Oficio}}, domiciliado y residente en {{Cliente_Direccion}}, con teléfono {{Cliente_Telefono}};
+
+PRIMERO: Por medio del presente acto, EL VENDEDOR transfiere a EL COMPRADOR, en calidad de venta pura, simple, irrevocable y a perpetuidad, el vehículo de motor de su propiedad, cuyas características son las siguientes:
+
+- Marca: {{Vehiculo_Marca}}
+- Modelo: {{Vehiculo_Modelo}}
+- Año: {{Vehiculo_Anio}}
+- Color: {{Vehiculo_Color}}
+- Motor No.: {{Vehiculo_Motor}}
+- Chasis No.: {{Vehiculo_Chasis}}
+- VIN: {{Vehiculo_VIN}}
+- Placa: {{Vehiculo_Placa}}
+- Cilindrada: {{Vehiculo_Cilindrada}}
+- Transmisión: {{Vehiculo_Transmision}}
+- Combustible: {{Vehiculo_Combustible}}
+- Número de puertas: {{Vehiculo_Puertas}}
+- Número de pasajeros: {{Vehiculo_Pasajeros}}
+
+SEGUNDO: El precio convenido por la presente venta es la suma de {{Precio_EnLetras}} ({{Precio_Numero}}), el cual EL COMPRADOR declara haber recibido a su entera satisfacción, mediante {{Metodo_Pago}}. Ambas partes reconocen que el pago ha sido completado en su totalidad y que nada queda pendiente por este concepto.
+
+TERCERO: EL VENDEDOR declara y garantiza que el vehículo descrito se encuentra libre de todo gravamen, embargo, prenda, oposición judicial o cualquier otro impedimento que pueda afectar el derecho de propiedad del mismo, y se obliga a responder por la posesión legal y pacífica del bien vendido.
+
+CUARTO: EL COMPRADOR declara haber recibido el vehículo a su entera satisfacción, haberlo inspeccionado minuciosamente, y aceptarlo en las condiciones mecánicas y estéticas en que se encuentra, sin reserva alguna.
+
+QUINTO: Ambas partes otorgan el presente acto de venta irrevocable, obligándose al fiel cumplimiento de cuanto aquí se estipula, y renuncian expresamente a cualquier acción tendente a su nulidad, rescisión o resolución.
+
+SEXTO: Las partes electan domicilio en los arriba indicados para todos los fines y consecuencias legales del presente acto.
+
+Hecho en duplicado, de un mismo tenor y efecto, en la ciudad de {{Sucursal_Ciudad}}, a los {{Fecha}} días del mes de {{Mes}} del año {{Anio}}.
+
+
+______________________________          ______________________________
+{{Vendedor_Nombre}}                      {{Cliente_Nombre}}
+Por EL VENDEDOR                          EL COMPRADOR
+RNC {{Empresa_RNC}}                      Cédula/RNC {{Cliente_RNC}}
+
+
+
+
+                                  NOTARIO PÚBLICO
+
+Yo, _________________________, Notario Público de los del Número para el Distrito
+Nacional, matrícula No. _________, CERTIFICO Y DOY FE: que las firmas que anteceden
+fueron puestas en mi presencia por los señores {{Vendedor_Nombre}} y {{Cliente_Nombre}},
+quienes me han acreditado sus respectivas identidades mediante los documentos
+indicados. En la ciudad de {{Sucursal_Ciudad}}, a los {{Fecha}}.
+
+                                  ______________________________
+                                  Notario Público

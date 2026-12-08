@@ -1,0 +1,108 @@
+@model Facturapro.Models.ViewModels.CerrarPeriodoViewModel
+
+@{
+    ViewData["Title"] = $"Cerrar Período {Model.Periodo}";
+}
+
+<div class="page-header-title">
+    <h4 class="page-title">
+        <i class="ri-lock-line me-1"></i>
+        Cerrar período @Model.Periodo
+    </h4>
+    <p class="text-muted">Validaciones automáticas antes de cerrar el mes contable. El sistema rechazará nuevos asientos en este período una vez cerrado.</p>
+</div>
+
+<form asp-action="Cerrar" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Anio" />
+    <input type="hidden" asp-for="Mes" />
+    <input type="hidden" asp-for="Periodo" />
+
+    <div class="row">
+        <div class="col-xl-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="avatar-sm bg-warning rounded-3 me-3">
+                            <span class="avatar-title text-white fw-bold"><i class="ri-list-check-3"></i></span>
+                        </div>
+                        <div>
+                            <h5 class="card-title mb-0">Checklist pre-cierre</h5>
+                            <p class="text-muted mb-0 small">@Model.Checklist.Count validaciones automáticas</p>
+                        </div>
+                    </div>
+
+                    <ul class="list-group list-group-flush">
+                        @foreach (var item in Model.Checklist)
+                        {
+                            <li class="list-group-item d-flex align-items-start px-0">
+                                <div class="me-3 mt-1">
+                                    @if (item.Cumple)
+                                    {
+                                        <span class="avatar-xs bg-success rounded-circle d-flex align-items-center justify-content-center">
+                                            <i class="ri-check-line text-white"></i>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="avatar-xs bg-danger rounded-circle d-flex align-items-center justify-content-center">
+                                            <i class="ri-close-line text-white"></i>
+                                        </span>
+                                    }
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">
+                                        <i class="@item.Icono me-1"></i> @item.Descripcion
+                                    </h6>
+                                    <small class="text-muted">@item.Detalle</small>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="ri-chat-quote-line me-1"></i> Motivo (opcional)
+                    </h5>
+                    <textarea asp-for="Motivo" class="form-control" rows="3" placeholder="Cierre regular de mes · Corrección post-auditoría · ..."></textarea>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="ri-arrow-left-line me-1"></i> Volver
+                </a>
+                <button type="submit" class="btn btn-danger" @(!Model.PuedeCerrar ? "disabled" : "")>
+                    <i class="ri-lock-line me-1"></i> Confirmar cierre
+                </button>
+            </div>
+
+            @if (!Model.PuedeCerrar)
+            {
+                <div class="alert alert-warning mt-3">
+                    <i class="ri-alert-line me-1"></i>
+                    Hay validaciones pendientes. Resuélvalas antes de cerrar el período.
+                </div>
+            }
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card border-0 bg-soft-warning">
+                <div class="card-body">
+                    <h5 class="card-title text-warning-emphasis">
+                        <i class="ri-information-line me-1"></i> Importante
+                    </h5>
+                    <p class="small mb-2">Una vez cerrado el período:</p>
+                    <ul class="small mb-0">
+                        <li>No se podrán crear ni modificar asientos en fechas del mes cerrado.</li>
+                        <li>Solo un Admin puede reabrirlo con justificación obligatoria.</li>
+                        <li>La reapertura queda registrada en auditoría.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

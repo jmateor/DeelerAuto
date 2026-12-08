@@ -1,0 +1,52 @@
+CONTRATO DE COMPRA-VENTA DE VEHÍCULO
+
+CONTRATO NÚMERO: {{Numero_Contrato}}
+FECHA: {{Fecha}}
+
+COMPARECIENTES:
+
+PARTE VENDEDORA: {{Vendedor_Nombre}}, mayor de edad, con cédula/RNC {{Vendedor_RNC}}, con domicilio en {{Vendedor_Direccion}}, actuando en nombre propio o representando a {{Empresa_Nombre}}.
+
+PARTE COMPRADORA: {{Cliente_Nombre}}, mayor de edad, cédula/RNC {{Cliente_RNC}}, con domicilio en {{Cliente_Direccion}}, teléfono {{Cliente_Telefono}}, correo {{Cliente_Email}}.
+
+CLÁUSULAS:
+
+PRIMERA - OBJETO DEL CONTRATO: La parte vendedora transfiere a la parte compradora la propiedad del siguiente vehículo:
+
+  Marca: {{Vehiculo_Marca}}
+  Modelo: {{Vehiculo_Modelo}}
+  Año: {{Vehiculo_Anio}}
+  Color: {{Vehiculo_Color}}
+  VIN: {{Vehiculo_VIN}}
+  Placa: {{Vehiculo_Placa}}
+  Número de Motor: {{Vehiculo_Motor}}
+  Número de Chasis: {{Vehiculo_Chasis}}
+  Kilometraje: {{Vehiculo_Kilometraje}} km
+  Condición: {{Vehiculo_Condicion}}
+  Procedencia: {{Vehiculo_Origen}}
+
+SEGUNDA - PRECIO: El precio acordado es de {{Precio_EnLetras}} ({{Precio_Numero}}), pagaderos de la siguiente manera:
+  - Inicial / Reserva: {{Reserva_Monto}}
+  - Saldo: {{Saldo_Monto}}
+  - Forma de pago: {{Metodo_Pago}}
+
+TERCERA - ENTREGA: El vehículo se entrega en la sucursal de {{Sucursal_Nombre}}, ubicada en {{Sucursal_Direccion}}, en fecha {{Fecha_Entrega}}.
+
+CUARTA - GARANTÍA: La parte vendedora garantiza la legítima propiedad del vehículo y que se encuentra libre de gravámenes, embargos y/o limitaciones de dominio.
+
+QUINTA - DOCUMENTACIÓN: La parte vendedora hace entrega de los siguientes documentos:
+  - Título de propiedad del vehículo
+  - Cédula anterior
+  - Matrícula vigente
+  - Verificación técnica vigente
+  - Póliza de seguro (transferida o nueva)
+
+SEXTA - RESCISIÓN: Cualquiera de las partes podrá rescindir el presente contrato, debiendo indemnizar a la otra con el 10% del valor total pactado.
+
+SÉPTIMA - JURISDICCIÓN: Para todos los efectos legales del presente contrato, las partes se someten a la jurisdicción de los tribunales de {{Sucursal_Ciudad}}, República Dominicana.
+
+Leído y aprobado en {{Sucursal_Ciudad}}, {{Fecha}}, firman ambas partes en señal de conformidad:
+
+__________________________          __________________________
+{{Vendedor_Nombre}}                {{Cliente_Nombre}}
+LA PARTE VENDEDORA                  LA PARTE COMPRADORA

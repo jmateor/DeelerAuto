@@ -1,0 +1,133 @@
+@model IEnumerable<Facturapro.Models.Entities.Cotizacion>
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Cotizaciones";
+    var estado = ViewContext.HttpContext.Request.Query["estado"].ToString();
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-file-paper-line me-1"></i>
+                Cotizaciones / Proformas
+            </h4>
+            <p class="text-muted mb-0">Gestion de propuestas de venta</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="@Url.Action("Wizard")" class="btn btn-primary">
+                <i class="ri-add-line me-1"></i> Nueva Cotizacion
+            </a>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-soft-secondary">
+                <i class="ri-arrow-left-line me-1"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="Borrador" selected="@(estado == "Borrador" ? "selected" : null)">Borrador</option>
+                    <option value="Enviada" selected="@(estado == "Enviada" ? "selected" : null)">Enviada</option>
+                    <option value="Aprobada" selected="@(estado == "Aprobada" ? "selected" : null)">Aprobada</option>
+                    <option value="Rechazada" selected="@(estado == "Rechazada" ? "selected" : null)">Rechazada</option>
+                    <option value="Facturada" selected="@(estado == "Facturada" ? "selected" : null)">Facturada</option>
+                    <option value="Vencida" selected="@(estado == "Vencida" ? "selected" : null)">Vencida</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Cliente</label>
+                <input type="text" name="cliente" class="form-control" placeholder="Buscar cliente..." value="@ViewContext.HttpContext.Request.Query["cliente"]" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Desde</label>
+                <input type="date" name="desde" class="form-control" value="@ViewContext.HttpContext.Request.Query["desde"]" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="hasta" class="form-control" value="@ViewContext.HttpContext.Request.Query["hasta"]" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ri-filter-3-line me-1"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Numero</th>
+                        <th>Cliente</th>
+                        <th>Emision</th>
+                        <th>Vencimiento</th>
+                        <th class="text-end">Total</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var badgeClass = item.Estado switch
+                        {
+                            "Aprobada" => "bg-success",
+                            "Facturada" => "bg-primary",
+                            "Enviada" => "bg-info text-dark",
+                            "Rechazada" => "bg-danger",
+                            "Vencida" => "bg-warning text-dark",
+                            _ => "bg-secondary"
+                        };
+                        <tr>
+                            <td><span class="fw-bold">@item.NumeroCotizacion</span></td>
+                            <td>@(item.Cliente?.Nombre ?? "—")</td>
+                            <td>@item.FechaEmision.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @item.FechaVencimiento.ToString("dd/MM/yyyy")
+                                @if (item.FechaVencimiento.Date < DateTime.Now.Date && item.Estado != "Facturada" && item.Estado != "Rechazada")
+                                {
+                                    <span class="badge bg-danger-subtle text-danger ms-1">Vencida</span>
+                                }
+                            </td>
+                            <td class="text-end fw-bold">@item.Total.ToString("C2", cultura)</td>
+                            <td><span class="badge @badgeClass">@item.Estado</span></td>
+                            <td class="text-center">
+                                <a href="@Url.Action("Details", new { id = item.Id })" class="btn btn-sm btn-soft-primary me-1">
+                                    <i class="ri-eye-line"></i>
+                                </a>
+                                @if (item.Estado != "Facturada")
+                                {
+                                    <a href="@Url.Action("Edit", new { id = item.Id })" class="btn btn-sm btn-soft-warning">
+                                        <i class="ri-pencil-line"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="ri-inbox-line fs-2 d-block mb-2"></i>
+                                No hay cotizaciones registradas.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

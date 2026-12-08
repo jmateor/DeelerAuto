@@ -1,0 +1,195 @@
+@model Facturapro.Models.ViewModels.PeriodoStatsViewModel
+
+@{
+    ViewData["Title"] = "Períodos Contables";
+}
+
+<div class="page-header-title">
+    <h4 class="page-title">
+        <i class="ri-calendar-check-line me-1"></i>
+        Períodos Contables
+    </h4>
+    <p class="text-muted">Administra el estado mensual de los períodos contables. Un mes cerrado rechaza nuevos asientos.</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success border-0 alert-dismissible fade show">
+        <i class="ri-checkbox-circle-line me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger border-0 alert-dismissible fade show">
+        <i class="ri-error-warning-line me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Bento Grid de KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-soft-success">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-lg bg-success rounded-3 me-3">
+                        <span class="avatar-title text-white fs-4"><i class="ri-calendar-tick-line"></i></span>
+                    </div>
+                    <div>
+                        <h3 class="mb-0">@Model.TotalAbiertos</h3>
+                        <p class="text-muted mb-0 small">Períodos Abiertos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-soft-danger">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-lg bg-danger rounded-3 me-3">
+                        <span class="avatar-title text-white fs-4"><i class="ri-lock-line"></i></span>
+                    </div>
+                    <div>
+                        <h3 class="mb-0">@Model.TotalCerrados</h3>
+                        <p class="text-muted mb-0 small">Períodos Cerrados</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-soft-warning">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-lg bg-warning rounded-3 me-3">
+                        <span class="avatar-title text-white fs-4"><i class="ri-refresh-line"></i></span>
+                    </div>
+                    <div>
+                        <h3 class="mb-0">@Model.TotalReabiertos</h3>
+                        <p class="text-muted mb-0 small">Reabiertos (excepcional)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Botón asegurar períodos -->
+<div class="d-flex justify-content-end mb-3">
+    <form asp-action="Asegurar" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-soft-primary btn-sm">
+            <i class="ri-add-circle-line me-1"></i> Asegurar meses faltantes
+        </button>
+    </form>
+</div>
+
+<!-- Períodos agrupados por año -->
+@foreach (var kv in Model.PeriodosPorAnio)
+{
+    var anio = kv.Key;
+    var periodos = kv.Value;
+    <div class="card mb-3">
+        <div class="card-header bg-soft-primary">
+            <h5 class="card-title mb-0">
+                <i class="ri-calendar-line me-1"></i> Año @anio
+                <span class="badge bg-primary ms-2">@periodos.Count meses</span>
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mes</th>
+                            <th>Período</th>
+                            <th>Estado</th>
+                            <th>Cierre</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in periodos)
+                        {
+                            <tr>
+                                <td>@System.Globalization.CultureInfo.GetCultureInfo("es-DO").DateTimeFormat.GetMonthName(p.Mes)</td>
+                                <td><span class="font-monospace">@p.Periodo</span></td>
+                                <td>
+                                    @switch (p.Estado)
+                                    {
+                                        case EstadoPeriodoContable.Abierto:
+                                            <span class="badge bg-success-subtle text-success"><i class="ri-checkbox-circle-line"></i> Abierto</span>
+                                            break;
+                                        case EstadoPeriodoContable.Cerrado:
+                                            <span class="badge bg-danger-subtle text-danger"><i class="ri-lock-line"></i> Cerrado</span>
+                                            break;
+                                        case EstadoPeriodoContable.Reabierto:
+                                            <span class="badge bg-warning-subtle text-warning"><i class="ri-refresh-line"></i> Reabierto</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (p.FechaCierre.HasValue)
+                                    {
+                                        <small class="text-muted">@p.FechaCierre.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (p.Estado == EstadoPeriodoContable.Abierto)
+                                    {
+                                        <a asp-action="Cerrar" asp-route-anio="@p.Anio" asp-route-mes="@p.Mes" class="btn btn-sm btn-outline-danger">
+                                            <i class="ri-lock-line"></i> Cerrar
+                                        </a>
+                                    }
+                                    else if (p.Estado == EstadoPeriodoContable.Cerrado)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#reabrirModal-@p.Id">
+                                            <i class="ri-refresh-line"></i> Reabrir
+                                        </button>
+
+                                        <!-- Modal Reabrir -->
+                                        <div class="modal fade" id="reabrirModal-@p.Id" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <form asp-action="Reabrir" method="post">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="anio" value="@p.Anio" />
+                                                        <input type="hidden" name="mes" value="@p.Mes" />
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Reabrir período @p.Periodo</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <div class="alert alert-warning">
+                                                                <i class="ri-alert-line me-1"></i>
+                                                                Esta acción quedará registrada en auditoría. Indique el motivo.
+                                                            </div>
+                                                            <label class="form-label">Motivo de reapertura *</label>
+                                                            <textarea name="motivo" class="form-control" rows="3" required></textarea>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                                                            <button type="submit" class="btn btn-warning">
+                                                                <i class="ri-refresh-line"></i> Confirmar reapertura
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

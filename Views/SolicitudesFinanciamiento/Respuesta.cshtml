@@ -1,0 +1,150 @@
+@model Facturapro.Models.ViewModels.SolicitudFinanciamientoRespuestaViewModel
+@{
+    ViewData["Title"] = $"Registrar Respuesta — Solicitud #{Model.SolicitudId:D6}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">
+                    <i class="ri-checkbox-circle-line me-2"></i>Registrar Respuesta de la Financiera
+                </h2>
+                <p class="text-muted">
+                    Cliente: <strong>@Model.ClienteNombre</strong> · Financiera: <strong>@Model.FinancieraNombre</strong>
+                </p>
+            </div>
+            <div class="col-auto">
+                <a href="@Url.Action("Details", "SolicitudesFinanciamiento", new { id = Model.SolicitudId })" class="btn btn-outline-secondary">
+                    <i class="ri-arrow-left-line"></i> Volver a la Solicitud
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <form method="post" asp-action="Respuesta" asp-controller="SolicitudesFinanciamiento">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="SolicitudId" />
+            <input type="hidden" asp-for="ClienteNombre" />
+            <input type="hidden" asp-for="FinancieraNombre" />
+            <input type="hidden" asp-for="MontoSolicitado" />
+            <input type="hidden" asp-for="PlazoMeses" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert" style="display:none;"></div>
+
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">Decisión</h3></div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Solicitado</label>
+                                    <div class="fs-2 fw-semibold text-muted">@Model.MontoSolicitado.ToString("C2", cultura)</div>
+                                    <div class="text-muted">@Model.PlazoMeses meses</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label required">Decisión</label>
+                                    <div class="btn-group w-100" role="group" id="decisionGroup">
+                                        <input type="radio" class="btn-check" asp-for="Aprobada" value="true" id="decAprobada" />
+                                        <label class="btn btn-outline-success" for="decAprobada">
+                                            <i class="ri-checkbox-circle-line"></i> Aprobada
+                                        </label>
+                                        <input type="radio" class="btn-check" asp-for="Aprobada" value="false" id="decRechazada" />
+                                        <label class="btn btn-outline-danger" for="decRechazada">
+                                            <i class="ri-close-circle-line"></i> Rechazada
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3" id="cardAprobada">
+                        <div class="card-header"><h3 class="card-title">Condiciones aprobadas</h3></div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="MontoAprobado" class="form-label">Monto aprobado</label>
+                                    <input asp-for="MontoAprobado" type="number" step="0.01" min="0.01" class="form-control" />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="TasaAprobada" class="form-label">Tasa (% anual)</label>
+                                    <input asp-for="TasaAprobada" type="number" step="0.0001" min="0" max="100" class="form-control" />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="PlazoAprobado" class="form-label">Plazo (meses)</label>
+                                    <input asp-for="PlazoAprobado" type="number" min="1" max="84" class="form-control" />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="CuotaAprobada" class="form-label">Cuota mensual</label>
+                                    <input asp-for="CuotaAprobada" type="number" step="0.01" min="0" class="form-control" />
+                                </div>
+                                <div class="col-12 mb-0">
+                                    <label asp-for="FechaPrimerPago" class="form-label">Fecha del primer pago</label>
+                                    <input asp-for="FechaPrimerPago" type="date" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="alert alert-info small mb-0">
+                                <i class="ri-information-line"></i>
+                                Al aprobar, se generará automáticamente la <strong>Cuenta por Cobrar</strong> con estas condiciones
+                                (vinculada a la factura de la venta).
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3" id="cardRechazada" style="display:none;">
+                        <div class="card-header"><h3 class="card-title">Motivo de rechazo</h3></div>
+                        <div class="card-body">
+                            <label asp-for="MotivoRechazo" class="form-label">Detalle del rechazo</label>
+                            <textarea asp-for="MotivoRechazo" class="form-control" rows="4" maxlength="500"
+                                      placeholder="Ej: Score crediticio insuficiente, ingresos no verificables, etc."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="@Url.Action("Details", "SolicitudesFinanciamiento", new { id = Model.SolicitudId })" class="btn btn-link">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ri-save-line"></i> Registrar Respuesta
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">¿Qué pasa al aprobar?</h3></div>
+                        <div class="card-body">
+                            <ol class="ps-3 mb-0">
+                                <li class="mb-2">La solicitud cambia a estado <span class="badge bg-success">Aprobada</span></li>
+                                <li class="mb-2">Se crea automáticamente la <strong>Cuenta por Cobrar</strong> con las condiciones aprobadas</li>
+                                <li class="mb-2">Queda vinculado a la factura original (si existe)</li>
+                                <li class="mb-0">El operador puede descargar el paquete PDF para sus archivos</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function() {
+            const toggleCampos = () => {
+                const aprobada = document.getElementById('decAprobada').checked;
+                document.getElementById('cardAprobada').style.display = aprobada ? '' : 'none';
+                document.getElementById('cardRechazada').style.display = aprobada ? 'none' : '';
+            };
+            document.querySelectorAll('input[name="Aprobada"]').forEach(r => r.addEventListener('change', toggleCampos));
+            toggleCampos();
+        })();
+    </script>
+}

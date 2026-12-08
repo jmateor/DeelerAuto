@@ -1,0 +1,721 @@
+@model Facturapro.Models.ViewModels.VehiculoVentaWizardViewModel
+@{
+    ViewData["Title"] = $"Cerrar Venta — {Model.Marca} {Model.Modelo} {Model.Anio}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header d-print-none mb-3">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-controller="VehiculosComercializacion" asp-action="Index">Comercialización</a></li>
+                        <li class="breadcrumb-item"><a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@Model.VehiculoId">Expediente</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Asistente de Cierre</li>
+                    </ol>
+                </nav>
+                <h2 class="page-title text-primary">
+                    <i class="ri-hand-coin-line me-2"></i>Asistente de Cierre de Venta Vehicular
+                </h2>
+                <p class="text-muted">
+                    Formalización de venta, trade-in, financiamiento bancario, factura e-CF y emisión inmediata de contratos legales.
+                </p>
+            </div>
+            <div class="col-auto">
+                <a asp-controller="VehiculosExpediente" asp-action="Details" asp-route-id="@Model.VehiculoId" class="btn btn-outline-secondary">
+                    <i class="ri-close-line me-1"></i> Cancelar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <form asp-controller="VehiculosVenta" asp-action="Cerrar" method="post" enctype="multipart/form-data" id="formCierreVenta">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="VehiculoId" />
+        <input type="hidden" asp-for="VIN" />
+        <input type="hidden" asp-for="Marca" />
+        <input type="hidden" asp-for="Modelo" />
+        <input type="hidden" asp-for="Anio" />
+        <input type="hidden" asp-for="Color" />
+        <input type="hidden" asp-for="Placa" />
+        <input type="hidden" asp-for="PrecioCompraBase" />
+        <input type="hidden" asp-for="CostoTotalReal" />
+
+        <div class="row g-4">
+            <!-- Columna Principal: Pasos del Wizard -->
+            <div class="col-lg-8">
+                <!-- Tarjeta del Vehículo Seleccionado -->
+                <div class="card mb-4 border-0 shadow-sm bg-primary-subtle text-primary border-start border-4 border-primary">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary text-white mb-1">Unidad en Venta</span>
+                                <h3 class="mb-0 text-dark">@Model.Marca @Model.Modelo @Model.Anio</h3>
+                                <div class="text-muted small">
+                                    VIN: <code>@Model.VIN</code> &bull; Placa: <strong>@(string.IsNullOrEmpty(Model.Placa) ? "Sin Placa" : Model.Placa)</strong> &bull; Color: @Model.Color
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fs-7 text-muted text-uppercase">Costo Real Invertido</div>
+                                <div class="fw-bold text-dark font-monospace">@Model.CostoTotalReal.ToString("C2", cultura)</div>
+                                <div class="fs-7 text-muted">Precio Lista: @((Model.PrecioLista ?? 0m).ToString("C2", cultura))</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PASO 1: Cliente & Asesor -->
+                <div class="card mb-4 border-0 shadow-sm">
+                    <div class="card-header bg-light d-flex align-items-center">
+                        <span class="badge bg-primary rounded-pill me-2">1</span>
+                        <h4 class="card-title mb-0">Cliente & Asesor de Ventas</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" asp-for="CrearNuevoCliente" id="chkNuevoCliente" onchange="toggleClienteMode()">
+                                    <label class="form-check-label fw-bold" for="chkNuevoCliente">
+                                        ¿Registrar un nuevo cliente para esta venta?
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Selector Cliente Existente -->
+                            <div class="col-12" id="secClienteExistente">
+                                <label class="form-label required">Seleccionar Cliente Registrado</label>
+                                <select asp-for="ClienteId" class="form-select select2" id="selClienteExistente" onchange="actualizarValidacionRNC()">
+                                    <option value="" data-rnc="">-- Buscar cliente por nombre, RNC o Cédula --</option>
+                                    @foreach (var c in Model.ClientesDisponibles)
+                                    {
+                                        var rncVal = c.RNC ?? string.Empty;
+                                        <option value="@c.Id" data-rnc="@rncVal" data-nif="@c.NIF">@c.NombreCompleto &mdash; @(string.IsNullOrEmpty(c.RNC) ? (c.NIF ?? "Sin Doc") : c.RNC) (@c.Telefono)</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Formulario Nuevo Cliente Rápido -->
+                            <div id="secNuevoCliente" style="display: none;" class="col-12">
+                                <div class="card bg-light border p-3">
+                                    <h5 class="mb-3 text-primary"><i class="ri-user-add-line me-1"></i>Datos del Nuevo Cliente</h5>
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <label class="form-label required">Nombres</label>
+                                            <input type="text" asp-for="NuevoClienteNombre" class="form-control" placeholder="Ej: Juan Carlos" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Apellidos</label>
+                                            <input type="text" asp-for="NuevoClienteApellido" class="form-control" placeholder="Ej: Rodríguez Pérez" />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Tipo Documento</label>
+                                            <select asp-for="NuevoClienteTipoDocumento" class="form-select">
+                                                <option value="Cedula" selected>Cédula Dominicana</option>
+                                                <option value="RNC">RNC (Empresa)</option>
+                                                <option value="Pasaporte">Pasaporte Extranjero</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <label class="form-label">Número de Cédula / RNC</label>
+                                            <input type="text" asp-for="NuevoClienteRncCedula" class="form-control" placeholder="001-0000000-0" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Teléfono / Celular</label>
+                                            <input type="text" asp-for="NuevoClienteTelefono" class="form-control" placeholder="809-555-0199" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Correo Electrónico</label>
+                                            <input type="email" asp-for="NuevoClienteEmail" class="form-control" placeholder="cliente@correo.com" />
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Dirección Residencial / Fiscal</label>
+                                            <input type="text" asp-for="NuevoClienteDireccion" class="form-control" placeholder="Calle, Sector, Ciudad" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Asesor / Vendedor -->
+                            <div class="col-md-12">
+                                <label class="form-label required">Asesor Comercial / Vendedor Responsable</label>
+                                <select asp-for="VendedorUsuarioId" class="form-select" required>
+                                    @foreach (var v in Model.VendedoresDisponibles)
+                                    {
+                                        <option value="@v.Id" selected="@(v.Id == Model.VendedorUsuarioId)">@v.NombreCompleto (@v.Email)</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PASO 2: Estructura Financiera & Trade-In -->
+                <div class="card mb-4 border-0 shadow-sm">
+                    <div class="card-header bg-light d-flex align-items-center">
+                        <span class="badge bg-primary rounded-pill me-2">2</span>
+                        <h4 class="card-title mb-0">Estructura del Negocio & Formas de Pago</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <!-- Precios y Descuento -->
+                            <div class="col-md-6">
+                                <label class="form-label required">Precio de Venta Acordado (RD$)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">RD$</span>
+                                    <input type="number" step="0.01" asp-for="PrecioAcordado" id="inpPrecioAcordado" class="form-control font-monospace fs-5 fw-bold" oninput="calcularTotales()" required />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Descuento Concedido (RD$)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">RD$</span>
+                                    <input type="number" step="0.01" min="0" asp-for="Descuento" id="inpDescuento" class="form-control font-monospace text-danger" oninput="calcularTotales()" />
+                                </div>
+                            </div>
+
+                            <!-- MODALIDAD DE GASTOS LEGALES Y GESTORÍA (DMS) -->
+                            <div class="col-12 mt-2">
+                                <div class="card border border-primary-subtle bg-light">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                                            <div class="form-check form-switch mb-0">
+                                                <input class="form-check-input" type="checkbox" asp-for="CobrarGastosLegales" id="chkCobrarGastosLegales" onchange="toggleGastosLegales()">
+                                                <label class="form-check-label fw-bold text-dark fs-6" for="chkCobrarGastosLegales">
+                                                    <i class="ri-scales-3-line text-primary me-1"></i> Factura CON Gastos Legales y Gestoría
+                                                </label>
+                                            </div>
+                                            <div class="form-check form-switch mb-0" id="secFacturarLegalesToggle">
+                                                <input class="form-check-input" type="checkbox" asp-for="FacturarGastosLegales" id="chkFacturarGastosLegales" onchange="calcularTotales()">
+                                                <label class="form-check-label text-muted small" for="chkFacturarGastosLegales">
+                                                    <i class="ri-file-text-line me-1"></i> Desglosar en Factura Fiscal / e-CF
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <p class="text-muted small mb-3" id="txtHelpGastosLegales">
+                                            Indique si la venta incluye los trámites de traspaso y notaría administrados por el dealer, o si la factura se emite limpia únicamente por el valor acordado del vehículo.
+                                        </p>
+
+                                        <div id="secDetalleGastosLegales">
+                                            <div class="row g-2">
+                                                <!-- Traspaso DGII 2% -->
+                                                <div class="col-md-3">
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <label class="form-label small fw-semibold mb-1">Traspaso DGII (2%)</label>
+                                                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-primary" onclick="recalcularTraspaso2Pct()" title="Calcular 2% sobre precio acordado">
+                                                            <i class="ri-refresh-line"></i> 2%
+                                                        </button>
+                                                    </div>
+                                                    <div class="input-group input-group-sm">
+                                                        <span class="input-group-text">$</span>
+                                                        <input type="number" step="0.01" min="0" asp-for="GastosTraspaso" id="inpTraspaso" class="form-control font-monospace" oninput="calcularTotales()" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Acto de Venta Notarial -->
+                                                <div class="col-md-3">
+                                                    <label class="form-label small fw-semibold mb-1">Acto Notarial</label>
+                                                    <div class="input-group input-group-sm">
+                                                        <span class="input-group-text">$</span>
+                                                        <input type="number" step="0.01" min="0" asp-for="GastosActoVenta" id="inpActoVenta" class="form-control font-monospace" oninput="calcularTotales()" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Carta de Ruta -->
+                                                <div class="col-md-3">
+                                                    <label class="form-label small fw-semibold mb-1">Carta de Ruta</label>
+                                                    <div class="input-group input-group-sm">
+                                                        <span class="input-group-text">$</span>
+                                                        <input type="number" step="0.01" min="0" asp-for="GastosCartaRuta" id="inpCartaRuta" class="form-control font-monospace" oninput="calcularTotales()" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Otros Gastos Legales -->
+                                                <div class="col-md-3">
+                                                    <label class="form-label small fw-semibold mb-1">Otros Trámites</label>
+                                                    <div class="input-group input-group-sm">
+                                                        <span class="input-group-text">$</span>
+                                                        <input type="number" step="0.01" min="0" asp-for="GastosOtrosLegales" id="inpOtrosLegales" class="form-control font-monospace" oninput="calcularTotales()" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Otros conceptos no legales (Seguro y Accesorios) -->
+                            <div class="col-md-6">
+                                <label class="form-label">Póliza de Seguro Vehicular</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" min="0" asp-for="GastosSeguro" id="inpSeguro" class="form-control font-monospace" oninput="calcularTotales()" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Accesorios / Servicios Adicionales</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" min="0" asp-for="GastosAccesorios" id="inpAccesorios" class="form-control font-monospace" oninput="calcularTotales()" />
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE TRADE-IN -->
+                            <div class="col-12 mt-4">
+                                <div class="card border border-warning bg-warning-subtle">
+                                    <div class="card-body p-3">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" asp-for="TieneTradeIn" id="chkTradeIn" onchange="toggleTradeIn()">
+                                            <label class="form-check-label fw-bold text-dark fs-5" for="chkTradeIn">
+                                                <i class="ri-swap-box-line me-1 text-warning"></i> Recibir vehículo como parte de pago
+                                            </label>
+                                        </div>
+
+                                        <div id="secTradeIn" style="display: @(Model.TieneTradeIn ? "block" : "none");" class="mt-3 bg-white p-3 rounded border">
+                                            <p>Registra el vehículo que entrega el cliente. Su tasación se aplica a esta venta y la unidad ingresará al inventario con su propio expediente.</p>
+                                            @await Html.PartialAsync("_FotosRecepcion", Model.FotosTradeIn, new ViewDataDictionary(ViewData) { TemplateInfo = { HtmlFieldPrefix = "FotosTradeIn" } })
+                                            <div class="row g-2">
+                                                <div class="col-md-4">
+                                                    <label class="form-label required">VIN del Auto Recibido</label>
+                                                    <input type="text" asp-for="TradeInVIN" class="form-control text-uppercase" placeholder="17 Caracteres VIN" maxlength="17" />
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label required">Marca</label>
+                                                    <select asp-for="TradeInMarca" class="form-select"><option value="">Selecciona la marca del vehículo recibido</option>@foreach (var marca in Model.MarcasDisponibles) { <option value="@marca.Nombre">@marca.Nombre</option> }</select>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label required">Modelo</label>
+                                                    <select asp-for="TradeInModelo" class="form-select"><option value="">Selecciona el modelo del vehículo recibido</option>@foreach (var modelo in Model.ModelosTradeInDisponibles) { <option value="@modelo.Nombre" data-marca="@modelo.Marca?.Nombre">@modelo.Marca?.Nombre · @modelo.Nombre</option> }</select>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Año</label>
+                                                    <input type="number" asp-for="TradeInAnio" class="form-control" placeholder="2018" />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Color</label>
+                                                    <input type="text" asp-for="TradeInColor" class="form-control" placeholder="Blanco" />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Placa</label>
+                                                    <input type="text" asp-for="TradeInPlaca" class="form-control" placeholder="A123456" />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label required fw-bold text-primary">Valor de Tasación Acordado (RD$)</label>
+                                                    <input type="number" step="0.01" min="0" asp-for="TradeInValorTasacion" id="inpTradeInMonto" class="form-control font-monospace fw-bold text-success" placeholder="0.00" oninput="calcularTotales()" />
+                                                </div>
+                                                <div class="col-md-6"><label asp-for="TradeInKilometraje" class="form-label">Kilometraje al recibir</label><input asp-for="TradeInKilometraje" type="number" min="0" class="form-control" /></div>
+                                                <div class="col-md-6"><label asp-for="TradeInCondicion" class="form-label">Condición de la unidad recibida</label><select asp-for="TradeInCondicion" class="form-select"><option value="Usado">Usado</option><option value="Nuevo">Nuevo</option><option value="Certificado">Certificado</option></select></div>
+                                                <div class="col-12">
+                                                    <label class="form-label">Condiciones de recepción y daños observados</label>
+                                                    <input type="text" asp-for="TradeInNotas" class="form-control" placeholder="Condiciones mecánicas, detalles de pintura, etc." />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE FINANCIAMIENTO -->
+                            <div class="col-12 mt-3">
+                                <div class="card border border-info bg-info-subtle">
+                                    <div class="card-body p-3">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" asp-for="TieneFinanciamiento" id="chkFinanciamiento" onchange="toggleFinanciamiento()">
+                                            <label class="form-check-label fw-bold text-dark fs-5" for="chkFinanciamiento">
+                                                <i class="ri-bank-line me-1 text-info"></i> ¿Financiamiento Bancario?
+                                            </label>
+                                        </div>
+
+                                        <div id="secFinanciamiento" style="display: none;" class="mt-3 bg-white p-3 rounded border">
+                                            <div class="row g-2">
+                                                <div class="col-md-6">
+                                                    <label class="form-label required">Entidad Financiera / Banco</label>
+                                                    <select asp-for="FinancieraId" class="form-select">
+                                                        <option value="">-- Seleccionar Financiera --</option>
+                                                        @foreach (var f in Model.FinancierasDisponibles)
+                                                        {
+                                                            <option value="@f.Id">@f.Nombre (@(f.Telefono ?? f.Email ?? "Financiera Aliada"))</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label required fw-bold text-primary">Monto a Financiar (RD$)</label>
+                                                    <input type="number" step="0.01" min="0" asp-for="MontoFinanciado" id="inpMontoFinanciado" class="form-control font-monospace fw-bold" placeholder="0.00" oninput="calcularTotales()" />
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">Plazo (Meses)</label>
+                                                    <select asp-for="PlazoMeses" id="selPlazo" class="form-select" onchange="calcularCuotaFinanciamiento()">
+                                                        <option value="12">12 Meses (1 año)</option>
+                                                        <option value="24">24 Meses (2 años)</option>
+                                                        <option value="36">36 Meses (3 años)</option>
+                                                        <option value="48" selected>48 Meses (4 años)</option>
+                                                        <option value="60">60 Meses (5 años)</option>
+                                                        <option value="72">72 Meses (6 años)</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">Tasa Anual (%)</label>
+                                                    <input type="number" step="0.1" asp-for="TasaInteresAnual" id="inpTasaAnual" class="form-control font-monospace" value="14.5" oninput="calcularCuotaFinanciamiento()" />
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">Cuota Mensual Estimada</label>
+                                                    <input type="number" step="0.01" asp-for="CuotaMensualEstimada" id="inpCuotaEstimada" class="form-control font-monospace bg-light fw-bold text-primary" readonly />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE DESGLOSE DE PAGO DIRECTO (INICIAL / SALDO) -->
+                            <div class="col-12 mt-3">
+                                <h5 class="text-dark fw-bold mb-2"><i class="ri-wallet-3-line me-1 text-success"></i>Desglose de Pago Directo del Cliente (Inicial o Saldo)</h5>
+                                <div class="row g-2 bg-light p-3 rounded border">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Efectivo</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="number" step="0.01" min="0" asp-for="MontoEfectivo" id="inpEfectivo" class="form-control font-monospace" placeholder="0.00" oninput="calcularTotales()" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Transferencia</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="number" step="0.01" min="0" asp-for="MontoTransferencia" id="inpTransferencia" class="form-control font-monospace" placeholder="0.00" oninput="calcularTotales()" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Tarjeta Crédito/Débito</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="number" step="0.01" min="0" asp-for="MontoTarjeta" id="inpTarjeta" class="form-control font-monospace" placeholder="0.00" oninput="calcularTotales()" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Cheque</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="number" step="0.01" min="0" asp-for="MontoCheque" id="inpCheque" class="form-control font-monospace" placeholder="0.00" oninput="calcularTotales()" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PASO 3: Facturación Fiscal & Expediente Legal -->
+                <div class="card mb-4 border-0 shadow-sm">
+                    <div class="card-header bg-light d-flex align-items-center">
+                        <span class="badge bg-primary rounded-pill me-2">3</span>
+                        <h4 class="card-title mb-0">Facturación Fiscal DGII & Expediente Legal</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required">Modalidad de Facturación / Comprobante</label>
+                                <select asp-for="TipoECF" class="form-select" id="selTipoECF" onchange="verificarReglaFiscal()">
+                                    <option value="00">Sin Facturación Fiscal (Factura Comercial Interna / Sin e-CF)</option>
+                                    <option value="32" selected>Factura de Consumo Electrónica (E32 - Consumidor Final)</option>
+                                    <option value="31" id="optCreditoFiscal">Factura de Crédito Fiscal Electrónica (E31 - Requiere RNC)</option>
+                                </select>
+                                <div id="alertaRncFiscal" class="mt-2 p-2 rounded small bg-light border text-muted">
+                                    <i class="ri-information-line me-1 text-primary"></i>
+                                    <span id="txtAlertaRncFiscal">Evaluando datos fiscales del cliente...</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch mt-4">
+                                    <input class="form-check-input" type="checkbox" asp-for="GenerarDocumentosLegales" id="chkDocsLegales" checked>
+                                    <label class="form-check-label fw-bold text-dark" for="chkDocsLegales">
+                                        Auto-generar Acto de Venta, Contrato y Carta de Ruta (.docx)
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Notas u Observaciones del Cierre</label>
+                                <textarea asp-for="ObservacionesVenta" class="form-control" rows="2" placeholder="Garantía acordada, fecha de entrega del vehículo, etc."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Lateral: Resumen Financiero en Vivo -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-lg sticky-top" style="top: 20px;">
+                    <div class="card-header bg-dark text-white py-3">
+                        <h4 class="card-title mb-0 text-white"><i class="ri-calculator-line me-2"></i>Liquidación del Cierre</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Precio Acordado:</span>
+                            <span class="font-monospace fw-semibold" id="sumPrecioAcordado">RD$ 0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-danger">
+                            <span>(-) Descuento:</span>
+                            <span class="font-monospace" id="sumDescuento">- RD$ 0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-muted">
+                            <span>(+) Gastos Legales:</span>
+                            <span class="font-monospace" id="sumGastosLegales">RD$ 0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-muted">
+                            <span>(+) Seguro & Accesorios:</span>
+                            <span class="font-monospace" id="sumOtrosGastos">RD$ 0.00</span>
+                        </div>
+                        <hr class="my-2" />
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong class="fs-5 text-dark">TOTAL OPERACIÓN:</strong>
+                            <strong class="fs-5 text-primary font-monospace" id="sumTotalOperacion">RD$ 0.00</strong>
+                        </div>
+
+                        <!-- Desglose de Cobertura -->
+                        <div class="bg-light p-3 rounded mb-3 border">
+                            <div class="fs-7 text-uppercase fw-bold text-muted mb-2">Cobertura del Pago</div>
+                            <div class="d-flex justify-content-between mb-1 text-warning">
+                                <span>(-) Trade-In Recibido:</span>
+                                <span class="font-monospace fw-bold" id="sumTradeIn">RD$ 0.00</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1 text-info">
+                                <span>(-) Financiera Aliada:</span>
+                                <span class="font-monospace fw-bold" id="sumFinanciamiento">RD$ 0.00</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1 text-success">
+                                <span>(-) Pagos Directos:</span>
+                                <span class="font-monospace fw-bold" id="sumPagosDirectos">RD$ 0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded text-center mb-3" id="boxBalanceStatus">
+                            <div class="fs-7 text-uppercase fw-bold" id="lblBalanceTitle">Balance Pendiente</div>
+                            <div class="fs-3 fw-bold font-monospace" id="sumBalancePendiente">RD$ 0.00</div>
+                            <small class="d-block mt-1" id="lblBalanceHelp">La operación debe estar 100% cubierta para formalizar.</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold shadow" id="btnConfirmarVenta">
+                            <i class="ri-check-double-line me-2 fs-4"></i> FORMALIZAR Y CERRAR VENTA
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function toggleClienteMode() {
+        var isNuevo = document.getElementById('chkNuevoCliente').checked;
+        document.getElementById('secClienteExistente').style.display = isNuevo ? 'none' : 'block';
+        document.getElementById('secNuevoCliente').style.display = isNuevo ? 'block' : 'none';
+    }
+
+    function toggleGastosLegales() {
+        var activo = document.getElementById('chkCobrarGastosLegales').checked;
+        var secDetalle = document.getElementById('secDetalleGastosLegales');
+        var secToggle = document.getElementById('secFacturarLegalesToggle');
+        var help = document.getElementById('txtHelpGastosLegales');
+
+        if (secDetalle) secDetalle.style.display = activo ? 'block' : 'none';
+        if (secToggle) secToggle.style.display = activo ? 'block' : 'none';
+
+        if (help) {
+            help.innerText = activo
+                ? 'Venta CON gastos legales: los costos de traspaso y notaría se gestionan por el dealer y se agregan a la liquidación.'
+                : 'Venta SIN gastos legales: el comprador gestiona sus trámites directamente o se pactó precio neto. La factura y liquidación no incluyen costos legales.';
+        }
+        calcularTotales();
+    }
+
+    function recalcularTraspaso2Pct() {
+        var precio = parseFloat(document.getElementById('inpPrecioAcordado').value) || 0;
+        var traspaso = Math.round(precio * 0.02 * 100) / 100;
+        var inpTraspaso = document.getElementById('inpTraspaso');
+        if (inpTraspaso) {
+            inpTraspaso.value = traspaso.toFixed(2);
+        }
+        calcularTotales();
+    }
+
+    document.querySelectorAll('#secTradeIn .foto-recepcion').forEach(input => { input.disabled = !document.getElementById('chkTradeIn').checked; input.required = !input.disabled; });
+    function filtrarModelosPartePago(limpiar) {
+        const marca = document.getElementById('TradeInMarca').value;
+        const modelos = document.getElementById('TradeInModelo');
+        if (limpiar) modelos.value = '';
+        modelos.querySelectorAll('option[data-marca]').forEach(option => { option.hidden = option.dataset.marca !== marca; option.disabled = option.hidden; });
+    }
+    document.getElementById('TradeInMarca').addEventListener('change', () => filtrarModelosPartePago(true));
+    filtrarModelosPartePago(false);
+    function toggleTradeIn() {
+        var activo = document.getElementById('chkTradeIn').checked;
+        document.getElementById('secTradeIn').style.display = activo ? 'block' : 'none';
+        document.querySelectorAll('#secTradeIn .foto-recepcion').forEach(input => { input.disabled = !activo; input.required = activo; });
+        if (!activo) {
+            document.getElementById('inpTradeInMonto').value = 0;
+        }
+        calcularTotales();
+    }
+
+    function toggleFinanciamiento() {
+        var activo = document.getElementById('chkFinanciamiento').checked;
+        document.getElementById('secFinanciamiento').style.display = activo ? 'block' : 'none';
+        if (!activo) {
+            document.getElementById('inpMontoFinanciado').value = 0;
+            document.getElementById('inpCuotaEstimada').value = 0;
+        }
+        calcularTotales();
+    }
+
+    function calcularCuotaFinanciamiento() {
+        var monto = parseFloat(document.getElementById('inpMontoFinanciado').value) || 0;
+        var meses = parseInt(document.getElementById('selPlazo').value) || 48;
+        var tasaAnual = parseFloat(document.getElementById('inpTasaAnual').value) || 14.5;
+
+        if (monto > 0 && meses > 0) {
+            var tasaMensual = (tasaAnual / 100) / 12;
+            var cuota = (monto * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -meses));
+            document.getElementById('inpCuotaEstimada').value = cuota.toFixed(2);
+        } else {
+            document.getElementById('inpCuotaEstimada').value = '0.00';
+        }
+    }
+
+    function formatMoney(val) {
+        return 'RD$ ' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calcularTotales() {
+        var precioAcordado = parseFloat(document.getElementById('inpPrecioAcordado').value) || 0;
+        var descuento = parseFloat(document.getElementById('inpDescuento').value) || 0;
+
+        var cobrarLegales = document.getElementById('chkCobrarGastosLegales')?.checked ?? true;
+        var facturarLegales = document.getElementById('chkFacturarGastosLegales')?.checked ?? true;
+
+        var traspaso = cobrarLegales ? (parseFloat(document.getElementById('inpTraspaso')?.value) || 0) : 0;
+        var actoVenta = cobrarLegales ? (parseFloat(document.getElementById('inpActoVenta')?.value) || 0) : 0;
+        var cartaRuta = cobrarLegales ? (parseFloat(document.getElementById('inpCartaRuta')?.value) || 0) : 0;
+        var otrosLegales = cobrarLegales ? (parseFloat(document.getElementById('inpOtrosLegales')?.value) || 0) : 0;
+        var totalLegales = traspaso + actoVenta + cartaRuta + otrosLegales;
+
+        var seguro = parseFloat(document.getElementById('inpSeguro').value) || 0;
+        var accesorios = parseFloat(document.getElementById('inpAccesorios').value) || 0;
+
+        var tradeIn = parseFloat(document.getElementById('inpTradeInMonto')?.value) || 0;
+        var financiado = parseFloat(document.getElementById('inpMontoFinanciado')?.value) || 0;
+
+        var efectivo = parseFloat(document.getElementById('inpEfectivo').value) || 0;
+        var transf = parseFloat(document.getElementById('inpTransferencia').value) || 0;
+        var tarjeta = parseFloat(document.getElementById('inpTarjeta').value) || 0;
+        var cheque = parseFloat(document.getElementById('inpCheque').value) || 0;
+
+        var totalOperacion = (precioAcordado - descuento) + totalLegales + seguro + accesorios;
+        var totalPagosDirectos = efectivo + transf + tarjeta + cheque;
+        var totalCubierto = tradeIn + financiado + totalPagosDirectos;
+        var balancePendiente = totalOperacion - totalCubierto;
+
+        document.getElementById('sumPrecioAcordado').innerText = formatMoney(precioAcordado);
+        document.getElementById('sumDescuento').innerText = '- ' + formatMoney(descuento);
+
+        var lblLegales = formatMoney(totalLegales);
+        if (!cobrarLegales) {
+            lblLegales = 'RD$ 0.00 (Sin Legales)';
+        } else if (!facturarLegales) {
+            lblLegales += ' (Separado)';
+        }
+        document.getElementById('sumGastosLegales').innerText = lblLegales;
+        document.getElementById('sumOtrosGastos').innerText = formatMoney(seguro + accesorios);
+        document.getElementById('sumTotalOperacion').innerText = formatMoney(totalOperacion);
+
+        document.getElementById('sumTradeIn').innerText = '- ' + formatMoney(tradeIn);
+        document.getElementById('sumFinanciamiento').innerText = '- ' + formatMoney(financiado);
+        document.getElementById('sumPagosDirectos').innerText = '- ' + formatMoney(totalPagosDirectos);
+        document.getElementById('sumBalancePendiente').innerText = formatMoney(Math.abs(balancePendiente));
+
+        var boxStatus = document.getElementById('boxBalanceStatus');
+        var lblTitle = document.getElementById('lblBalanceTitle');
+        var lblHelp = document.getElementById('lblBalanceHelp');
+
+        if (Math.abs(balancePendiente) < 0.01) {
+            boxStatus.className = 'p-3 rounded text-center mb-3 bg-success-subtle text-success border border-success';
+            lblTitle.innerText = 'OPERACIÓN CUADRADA AL 100%';
+            lblHelp.innerText = 'El monto total coincide perfectamente.';
+            document.getElementById('sumBalancePendiente').innerText = 'RD$ 0.00';
+        } else if (balancePendiente > 0) {
+            boxStatus.className = 'p-3 rounded text-center mb-3 bg-warning-subtle text-warning-emphasis border border-warning';
+            lblTitle.innerText = 'FALTA POR CUBRIR';
+            lblHelp.innerText = 'Indique cómo se pagará el saldo restante (efectivo, financiamiento, etc.).';
+        } else {
+            boxStatus.className = 'p-3 rounded text-center mb-3 bg-danger-subtle text-danger border border-danger';
+            lblTitle.innerText = 'SOBREPAGO / EXCESO';
+            lblHelp.innerText = 'Los pagos ingresados superan el total de la venta.';
+        }
+
+        calcularCuotaFinanciamiento();
+    }
+
+    function clienteTieneRncValido() {
+        var esNuevo = document.getElementById('chkNuevoCliente')?.checked;
+        if (esNuevo) {
+            var tipoDoc = document.getElementById('NuevoClienteTipoDocumento')?.value;
+            var docNum = document.getElementById('NuevoClienteRncCedula')?.value?.trim() || '';
+            return (tipoDoc === 'RNC' && docNum.length >= 9);
+        } else {
+            var sel = document.getElementById('selClienteExistente');
+            var opt = sel?.options[sel.selectedIndex];
+            var rnc = opt?.getAttribute('data-rnc') || '';
+            return (rnc.trim().length >= 9);
+        }
+    }
+
+    function actualizarValidacionRNC() {
+        var tieneRnc = clienteTieneRncValido();
+        var selTipoEcf = document.getElementById('selTipoECF');
+        var optCredito = document.getElementById('optCreditoFiscal');
+        var alerta = document.getElementById('alertaRncFiscal');
+        var txtAlerta = document.getElementById('txtAlertaRncFiscal');
+
+        if (!tieneRnc) {
+            // Cliente sin RNC: no puede emitir Crédito Fiscal E31
+            if (selTipoEcf.value === '31') {
+                selTipoEcf.value = '32'; // Cambiar a Consumo
+            }
+            if (optCredito) {
+                optCredito.disabled = true;
+                optCredito.innerText = 'Factura de Crédito Fiscal Electrónica (E31) - Requiere RNC (No disponible)';
+            }
+            if (alerta) {
+                alerta.className = 'mt-2 p-2 rounded small bg-warning-subtle text-warning-emphasis border border-warning';
+                txtAlerta.innerText = 'ℹ️ Cliente particular sin RNC. De acuerdo a la DGII, se emitirá Factura de Consumo (E32) o Factura Comercial Interna (sin e-CF).';
+            }
+        } else {
+            if (optCredito) {
+                optCredito.disabled = false;
+                optCredito.innerText = 'Factura de Crédito Fiscal Electrónica (E31 - RNC Válido)';
+            }
+            if (alerta) {
+                alerta.className = 'mt-2 p-2 rounded small bg-success-subtle text-success border border-success';
+                txtAlerta.innerText = '✅ Cliente con RNC registrado. Habilitado para Crédito Fiscal (E31) o Consumo (E32).';
+            }
+        }
+    }
+
+    function verificarReglaFiscal() {
+        var selTipoEcf = document.getElementById('selTipoECF');
+        if (selTipoEcf.value === '31' && !clienteTieneRncValido()) {
+            alert('Atención: El cliente seleccionado no posee RNC registrado ante la DGII. Para emitir Crédito Fiscal (E31) debe ingresar un RNC corporativo válido.');
+            selTipoEcf.value = '32';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleGastosLegales();
+        calcularTotales();
+        actualizarValidacionRNC();
+    });
+</script>

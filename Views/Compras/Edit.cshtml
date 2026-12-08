@@ -1,0 +1,274 @@
+@model Facturapro.Models.Entities.Compra
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Editar Compra";
+    var productos = ViewData["Productos"] as List<Producto> ?? new List<Producto>();
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-edit-line me-1"></i>
+                Editar Compra
+            </h4>
+            <p class="text-muted mb-0">Modifique los datos de la compra pendiente</p>
+        </div>
+        <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-soft-secondary">
+            <i class="ri-arrow-left-line me-1"></i> Volver
+        </a>
+    </div>
+</div>
+
+<form asp-action="Edit" method="post" id="formCompra">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="row">
+        <div class="col-xl-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="avatar-sm bg-primary-subtle rounded me-2">
+                            <span class="avatar-title text-primary">01</span>
+                        </div>
+                        <h5 class="mb-0">Información General</h5>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Número de Factura</label>
+                            <input asp-for="NumeroFactura" class="form-control" />
+                            <span asp-validation-for="NumeroFactura" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Proveedor</label>
+                            <select asp-for="ProveedorId" class="form-select" asp-items="ViewBag.ProveedorId"></select>
+                            <span asp-validation-for="ProveedorId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de Compra</label>
+                            <input asp-for="FechaCompra" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">NCF</label>
+                            <input asp-for="NCF" class="form-control" maxlength="13" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notas</label>
+                            <textarea asp-for="Notas" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Líneas de Compra -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="avatar-sm bg-success-subtle rounded me-2">
+                            <span class="avatar-title text-success">02</span>
+                        </div>
+                        <h5 class="mb-0">Líneas de Compra</h5>
+                    </div>
+
+                    <div id="lineasContainer">
+                        @for (int i = 0; i < Model.Lineas.Count; i++)
+                        {
+                            var linea = Model.Lineas.ElementAt(i);
+                            <div class="linea-compra row g-2 align-items-end mb-3 pb-3 border-bottom">
+                                <div class="col-md-4">
+                                    <select name="lineas[@i].ProductoId" class="form-select producto-select">
+                                        <option value="">Seleccione producto...</option>
+                                        @foreach (var p in productos)
+                                        {
+                                            var selected = linea.ProductoId == p.Id ? "selected" : "";
+                                            <option value="@p.Id" data-precio="@p.PrecioCompra" data-codigo="@p.Codigo" selected="@selected">@p.Nombre</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="number" name="lineas[@i].Cantidad" class="form-control cantidad" value="@linea.Cantidad" min="1" placeholder="Cant." />
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="number" name="lineas[@i].PrecioUnitario" class="form-control precio" value="@linea.PrecioUnitario.ToString("F2")" step="0.01" placeholder="Precio" />
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="number" name="lineas[@i].Descuento" class="form-control descuento" value="@linea.DescuentoLinea.ToString("F2")" step="0.01" placeholder="Desc." />
+                                </div>
+                                <div class="col-md-1">
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="eliminarLinea(this)">
+                                        <i class="ri-delete-bin-line"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" name="lineas[@i].Descripcion" class="descripcion" value="@linea.Descripcion" />
+                                <input type="hidden" name="lineas[@i].ITBIS" class="itbis" value="@linea.PorcentajeITBIS.ToString("F2")" />
+                                <input type="hidden" name="lineas[@i].Total" class="total-linea" value="@linea.TotalLinea.ToString("F2")" />
+                            </div>
+                        }
+                    </div>
+
+                    <button type="button" class="btn btn-soft-success mt-2" onclick="agregarLinea()">
+                        <i class="ri-add-line me-1"></i> Agregar Producto
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Totales -->
+        <div class="col-xl-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="avatar-sm bg-info-subtle rounded me-2">
+                            <span class="avatar-title text-info">03</span>
+                        </div>
+                        <h5 class="mb-0">Resumen</h5>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span id="subtotalDisplay">@Model.SubTotal.ToString("C2", cultura)</span>
+                        <input type="hidden" asp-for="SubTotal" id="subtotal" />
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">ITBIS</span>
+                        <span id="itbisDisplay">@Model.ITBIS.ToString("C2", cultura)</span>
+                        <input type="hidden" asp-for="ITBIS" id="itbis" />
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Descuento</span>
+                        <span id="descuentoDisplay">@Model.Descuento.ToString("C2", cultura)</span>
+                        <input type="hidden" asp-for="Descuento" id="descuento" />
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Total</span>
+                        <span id="totalDisplay" class="text-primary">@Model.Total.ToString("C2", cultura)</span>
+                        <input type="hidden" asp-for="Total" id="total" />
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ri-save-line me-1"></i> Guardar Cambios
+                        </button>
+                        <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-soft-secondary">Cancelar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function calcularTotales() {
+            let subtotal = 0, itbis = 0, descuentoTotal = 0;
+
+            document.querySelectorAll('.linea-compra').forEach(linea => {
+                const cantidad = parseFloat(linea.querySelector('.cantidad').value) || 0;
+                const precio = parseFloat(linea.querySelector('.precio').value) || 0;
+                const descuento = parseFloat(linea.querySelector('.descuento').value) || 0;
+
+                const st = cantidad * precio;
+                const it = st * 0.18;
+                const desc = descuento;
+                const total = st + it - desc;
+
+                linea.querySelector('.itbis').value = it.toFixed(2);
+                linea.querySelector('.total-linea').value = total.toFixed(2);
+
+                subtotal += st;
+                itbis += it;
+                descuentoTotal += desc;
+            });
+
+            const total = subtotal + itbis - descuentoTotal;
+
+            document.getElementById('subtotal').value = subtotal.toFixed(2);
+            document.getElementById('subtotalDisplay').textContent = subtotal.toLocaleString('es-DO', { style: 'currency', currency: 'DOP' });
+
+            document.getElementById('itbis').value = itbis.toFixed(2);
+            document.getElementById('itbisDisplay').textContent = itbis.toLocaleString('es-DO', { style: 'currency', currency: 'DOP' });
+
+            document.getElementById('descuento').value = descuentoTotal.toFixed(2);
+            document.getElementById('descuentoDisplay').textContent = descuentoTotal.toLocaleString('es-DO', { style: 'currency', currency: 'DOP' });
+
+            document.getElementById('total').value = total.toFixed(2);
+            document.getElementById('totalDisplay').textContent = total.toLocaleString('es-DO', { style: 'currency', currency: 'DOP' });
+        }
+
+        function agregarLinea() {
+            const container = document.getElementById('lineasContainer');
+            const count = container.querySelectorAll('.linea-compra').length;
+            const productosHtml = `@foreach (var p in productos) {
+                <option value="@p.Id" data-precio="@p.PrecioCompra" data-codigo="@p.Codigo">@p.Nombre</option>
+            }`;
+
+            const html = `
+                <div class="linea-compra row g-2 align-items-end mb-3 pb-3 border-bottom">
+                    <div class="col-md-4">
+                        <select name="lineas[${count}].ProductoId" class="form-select producto-select">
+                            <option value="">Seleccione producto...</option>
+                            ${productosHtml}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" name="lineas[${count}].Cantidad" class="form-control cantidad" value="1" min="1" placeholder="Cant." />
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" name="lineas[${count}].PrecioUnitario" class="form-control precio" step="0.01" placeholder="Precio" />
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" name="lineas[${count}].Descuento" class="form-control descuento" value="0" step="0.01" placeholder="Desc." />
+                    </div>
+                    <div class="col-md-1">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="eliminarLinea(this)">
+                            <i class="ri-delete-bin-line"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" name="lineas[${count}].Descripcion" class="descripcion" />
+                    <input type="hidden" name="lineas[${count}].ITBIS" class="itbis" />
+                    <input type="hidden" name="lineas[${count}].Total" class="total-linea" />
+                </div>`;
+
+            container.insertAdjacentHTML('beforeend', html);
+            reindexarLineas();
+            calcularTotales();
+        }
+
+        function eliminarLinea(btn) {
+            btn.closest('.linea-compra').remove();
+            reindexarLineas();
+            calcularTotales();
+        }
+
+        function reindexarLineas() {
+            document.querySelectorAll('.linea-compra').forEach((linea, index) => {
+                linea.querySelectorAll('input, select').forEach(input => {
+                    if (input.name) {
+                        input.name = input.name.replace(/lineas\[\d+\]/, `lineas[${index}]`);
+                    }
+                });
+            });
+        }
+
+        document.getElementById('lineasContainer').addEventListener('change', function(e) {
+            if (e.target.classList.contains('producto-select')) {
+                const option = e.target.options[e.target.selectedIndex];
+                const precio = option.dataset.precio || 0;
+                const linea = e.target.closest('.linea-compra');
+                linea.querySelector('.precio').value = parseFloat(precio).toFixed(2);
+                linea.querySelector('.descripcion').value = option.text;
+            }
+            calcularTotales();
+        });
+
+        document.getElementById('lineasContainer').addEventListener('input', function(e) {
+            if (e.target.classList.contains('cantidad') || e.target.classList.contains('precio') || e.target.classList.contains('descuento')) {
+                calcularTotales();
+            }
+        });
+    </script>
+}

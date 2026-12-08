@@ -1,0 +1,213 @@
+@model Facturapro.Models.ViewModels.VehiculoGarantiaEmitirViewModel
+@{
+    ViewData["Title"] = "Emitir Certificado de Garantía";
+    var vehiculos = ViewBag.Vehiculos as List<Facturapro.Models.Entities.Vehiculo> ?? new List<Facturapro.Models.Entities.Vehiculo>();
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a asp-action="Index">Garantías</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Emitir Certificado</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="bi bi-shield-fill-check text-primary me-2"></i>Emitir Certificado de Garantía Notarial & Comercial
+            </h1>
+            <p class="text-muted small mb-0">Genere la póliza oficial de garantía para el vehículo con amparo de la Ley No. 358-05 Pro-Consumidor</p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Volver al Listado
+            </a>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Por favor corrija los siguientes errores:</strong>
+            <div asp-validation-summary="All" class="text-danger mt-1 small"></div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <form asp-action="Emitir" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+            <!-- Left Column: Vehicle & Client -->
+            <div class="col-lg-7">
+                <!-- Card: Vehículo & Beneficiario -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="card-title mb-0 fw-bold text-dark">
+                            <i class="bi bi-car-front-fill text-primary me-2"></i>1. Vehículo y Beneficiario
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        @if (Model.VehiculoId > 0 && !string.IsNullOrEmpty(Model.VehiculoResumen))
+                        {
+                            <input type="hidden" asp-for="VehiculoId" />
+                            <div class="p-3 bg-light rounded border mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge bg-primary mb-1">Vehículo Seleccionado</span>
+                                        <h5 class="fw-bold mb-1">@Model.VehiculoResumen</h5>
+                                        <span class="text-muted small"><strong>VIN / Chasis:</strong> @Model.VIN</span>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-dark px-3 py-2 fs-6">
+                                            <i class="bi bi-speedometer2 me-1"></i>@(Model.KilometrajeInicial.ToString("N0")) KM
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <label asp-for="VehiculoId" class="form-label fw-semibold">Seleccionar Vehículo *</label>
+                                <select asp-for="VehiculoId" class="form-select form-select-lg" required>
+                                    <option value="">-- Seleccione el vehículo del inventario --</option>
+                                    @foreach (var v in vehiculos)
+                                    {
+                                        <option value="@v.Id" selected="@(Model.VehiculoId == v.Id)">
+                                            @v.Marca?.Nombre @v.Modelo?.Nombre @v.Anio - VIN: @v.VIN (@(v.Kilometraje.ToString("N0")) KM)
+                                        </option>
+                                    }
+                                </select>
+                                <span asp-validation-for="VehiculoId" class="text-danger small"></span>
+                            </div>
+                        }
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="ClienteId" class="form-label fw-semibold">Cliente / Titular *</label>
+                                <select asp-for="ClienteId" class="form-select" required>
+                                    <option value="">-- Seleccionar Cliente --</option>
+                                    @foreach (var c in Model.ClientesDisponibles)
+                                    {
+                                        <option value="@c.Id" selected="@(Model.ClienteId == c.Id)">
+                                            @c.Nombre @(string.IsNullOrEmpty(c.RNC) ? "" : $"({c.RNC})")
+                                        </option>
+                                    }
+                                </select>
+                                <span asp-validation-for="ClienteId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="KilometrajeInicial" class="form-label fw-semibold">Kilometraje al Entregar (KM) *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-speedometer2"></i></span>
+                                    <input asp-for="KilometrajeInicial" class="form-control" type="number" min="0" required />
+                                </div>
+                                <span asp-validation-for="KilometrajeInicial" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Cobertura y Cláusulas -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="card-title mb-0 fw-bold text-dark">
+                            <i class="bi bi-file-earmark-text-fill text-success me-2"></i>2. Cláusulas y Exclusiones Legales
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <label asp-for="ClausulasEspeciales" class="form-label fw-semibold">Términos y Exclusiones Legales</label>
+                            <textarea asp-for="ClausulasEspeciales" class="form-control" rows="5" placeholder="Cláusulas de exclusión: negligencia, falta de aceite o refrigerante, carreras, modificaciones mecánicas no autorizadas, manipulación de odómetro o accidentes posteriores a la entrega."></textarea>
+                            <span asp-validation-for="ClausulasEspeciales" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Vigencia, Tipo & Costo -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h5 class="card-title mb-0 fw-bold">
+                            <i class="bi bi-clock-history me-2"></i>3. Vigencia y Cobertura
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Tipo de Cobertura -->
+                        <div class="mb-3">
+                            <label asp-for="TipoCobertura" class="form-label fw-semibold">Tipo de Cobertura *</label>
+                            <select asp-for="TipoCobertura" class="form-select form-select-lg fw-bold text-primary">
+                                <option value="Motor & Transmisión">Motor & Transmisión (Estándar)</option>
+                                <option value="Full Bumper-to-Bumper">Cobertura Full (Parachoques a Parachoques)</option>
+                                <option value="Tren Delantero & Suspensión">Tren Delantero & Suspensión</option>
+                                <option value="Sistema Eléctrico & Sensores">Sistema Eléctrico & Sensores</option>
+                            </select>
+                        </div>
+
+                        <!-- Duración Meses -->
+                        <div class="mb-3">
+                            <label asp-for="MesesGarantia" class="form-label fw-semibold">Duración (Meses) *</label>
+                            <div class="input-group mb-2">
+                                <input asp-for="MesesGarantia" id="txtMeses" class="form-control form-control-lg text-center fw-bold" type="number" min="1" max="60" required />
+                                <span class="input-group-text fw-bold">Meses</span>
+                            </div>
+                            <!-- Preset Buttons -->
+                            <div class="btn-group w-100" role="group">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setMeses(1)">1 Mes</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setMeses(3)">3 Meses</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setMeses(6)">6 Meses</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setMeses(12)">12 Meses</button>
+                            </div>
+                        </div>
+
+                        <!-- Límite Kilómetros -->
+                        <div class="mb-3">
+                            <label asp-for="KilometrajeLimite" class="form-label fw-semibold">Límite de Kilometraje *</label>
+                            <div class="input-group mb-2">
+                                <input asp-for="KilometrajeLimite" id="txtKm" class="form-control form-control-lg text-center fw-bold" type="number" min="500" step="500" required />
+                                <span class="input-group-text fw-bold">KM</span>
+                            </div>
+                            <!-- Preset Buttons -->
+                            <div class="btn-group w-100" role="group">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setKm(3000)">3,000 KM</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setKm(5000)">5,000 KM</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setKm(10000)">10,000 KM</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setKm(20000)">20,000 KM</button>
+                            </div>
+                            <small class="text-muted d-block mt-1">La garantía expira cuando se cumpla primero el plazo de tiempo o el kilometraje tope.</small>
+                        </div>
+
+                        <!-- Fecha Inicio -->
+                        <div class="mb-4">
+                            <label asp-for="FechaInicio" class="form-label fw-semibold">Fecha de Activación / Entrega *</label>
+                            <input asp-for="FechaInicio" class="form-control" type="date" required />
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg shadow">
+                                <i class="bi bi-shield-fill-check me-2"></i>Generar y Emitir Certificado
+                            </button>
+                            <a asp-action="Index" class="btn btn-light">Cancelar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function setMeses(val) {
+            document.getElementById('txtMeses').value = val;
+        }
+        function setKm(val) {
+            document.getElementById('txtKm').value = val;
+        }
+    </script>
+}

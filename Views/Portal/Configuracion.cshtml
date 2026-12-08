@@ -1,0 +1,248 @@
+@model Facturapro.Models.Entities.Portal.ConfiguracionPortal
+@{
+    ViewData["Title"] = "Configuración del Portal";
+    ViewData["ActivePage"] = "PortalConfig";
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="ri-global-line me-2"></i>Configuración del Portal Web
+                    </h2>
+                    <p class="text-muted mb-0">Personaliza la apariencia y comportamiento de tu portal comercial</p>
+                </div>
+                <a href="@Url.Action("Index", "Portal")" target="_blank" class="btn btn-outline-primary">
+                    <i class="ri-external-link-line me-1"></i>Ver Portal
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="ri-checkbox-circle-line me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="ri-error-warning-line me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form asp-action="Configuracion" method="post" asp-antiforgery="true">
+        <div class="row">
+            <!-- Columna Izquierda: Configuración General -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="ri-store-2-line me-2"></i>Información del Dealer</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label asp-for="NombreDealer" class="form-label">Nombre del Dealer *</label>
+                                <input asp-for="NombreDealer" class="form-control" required />
+                                <span asp-validation-for="NombreDealer" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="TelefonoContacto" class="form-label">Teléfono</label>
+                                <input asp-for="TelefonoContacto" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Eslogan" class="form-label">Eslogan</label>
+                            <input asp-for="Eslogan" class="form-control" placeholder="Tu vehículo ideal al mejor precio" />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="EmailContacto" class="form-label">Email de Contacto</label>
+                            <input asp-for="EmailContacto" class="form-control" type="email" />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Direccion" class="form-label">Dirección</label>
+                            <input asp-for="Direccion" class="form-control" placeholder="Av. Principal #123, Santo Domingo" />
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Ciudad" class="form-label">Ciudad</label>
+                                <input asp-for="Ciudad" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Provincia" class="form-label">Provincia</label>
+                                <input asp-for="Provincia" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="ri-palette-line me-2"></i>Apariencia</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="ColorPrimario" class="form-label">Color Primario</label>
+                                <div class="input-group">
+                                    <input asp-for="ColorPrimario" class="form-control" type="color" value="#2563eb" />
+                                    <span class="input-group-text" id="colorPrimarioValue">#2563eb</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ColorSecundario" class="form-label">Color Secundario</label>
+                                <div class="input-group">
+                                    <input asp-for="ColorSecundario" class="form-control" type="color" value="#1e40af" />
+                                    <span class="input-group-text" id="colorSecundarioValue">#1e40af</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="VehiculosPorPagina" class="form-label">Vehículos por Página</label>
+                            <select asp-for="VehiculosPorPagina" class="form-select">
+                                <option value="6">6</option>
+                                <option value="12">12</option>
+                                <option value="18">18</option>
+                                <option value="24">24</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="ri-search-line me-2"></i>Filtros y Búsqueda</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input asp-for="FiltroPorMarca" class="form-check-input" type="checkbox" />
+                                    <label asp-for="FiltroPorMarca" class="form-check-label">Filtro por Marca</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input asp-for="FiltroPorModelo" class="form-check-input" type="checkbox" />
+                                    <label asp-for="FiltroPorModelo" class="form-check-label">Filtro por Modelo</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input asp-for="FiltroPorAnio" class="form-check-input" type="checkbox" />
+                                    <label asp-for="FiltroPorAnio" class="form-check-label">Filtro por Año</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input asp-for="FiltroPorPrecio" class="form-check-input" type="checkbox" />
+                                    <label asp-for="FiltroPorPrecio" class="form-check-label">Filtro por Precio</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input asp-for="FiltroPorCombustible" class="form-check-input" type="checkbox" />
+                                    <label asp-for="FiltroPorCombustible" class="form-check-label">Filtro por Combustible</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input asp-for="FiltroPorTransmision" class="form-check-input" type="checkbox" />
+                                    <label asp-for="FiltroPorTransmision" class="form-check-label">Filtro por Transmisión</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input asp-for="BusquedaTexto" class="form-check-input" type="checkbox" />
+                                    <label asp-for="BusquedaTexto" class="form-check-label">Búsqueda por Texto</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Configuración y Estado -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="ri-toggle-line me-2"></i>Estado del Portal</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input asp-for="Activo" class="form-check-input" type="checkbox" role="switch" />
+                                <label asp-for="Activo" class="form-check-label">Portal Activo</label>
+                            </div>
+                            <small class="text-muted d-block mt-1">
+                                Si se desactiva, se mostrará página de mantenimiento
+                            </small>
+                        </div>
+                        <hr />
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input asp-for="MostrarPrecios" class="form-check-input" type="checkbox" role="switch" />
+                                <label asp-for="MostrarPrecios" class="form-check-label">Mostrar Precios</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="ri-whatsapp-line me-2"></i>WhatsApp</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input asp-for="MostrarBotonWhatsApp" class="form-check-input" type="checkbox" role="switch" />
+                                <label asp-for="MostrarBotonWhatsApp" class="form-check-label">Mostrar Botón</label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="WhatsAppNumero" class="form-label">Número</label>
+                            <input asp-for="WhatsAppNumero" class="form-control" placeholder="+18095550123" />
+                            <small class="text-muted">Incluir código de país</small>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="WhatsAppMensaje" class="form-label">Mensaje por Defecto</label>
+                            <textarea asp-for="WhatsAppMensaje" class="form-control" rows="2">Hola, estoy interesado en este vehículo</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="ri-save-line me-2"></i>Acciones</h5>
+                    </div>
+                    <div class="card-body">
+                        <button type="submit" class="btn btn-primary w-100 mb-2">
+                            <i class="ri-save-3-line me-2"></i>Guardar Configuración
+                        </button>
+                        <a href="@Url.Action("Contactos", "Portal")" class="btn btn-outline-info w-100">
+                            <i class="ri-mail-line me-2"></i>Ver Contactos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelector('[name="ColorPrimario"]').addEventListener('input', function(e) {
+            document.getElementById('colorPrimarioValue').textContent = e.target.value;
+        });
+        document.querySelector('[name="ColorSecundario"]').addEventListener('input', function(e) {
+            document.getElementById('colorSecundarioValue').textContent = e.target.value;
+        });
+    </script>
+}

@@ -1,0 +1,216 @@
+@{
+    ViewData["Title"] = "Smoke Test DGII";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="d-flex align-items-center">
+                    <a asp-action="Index" class="btn btn-link p-0 me-2" title="Volver al listado">
+                        <i class="ri-arrow-left-line"></i>
+                    </a>
+                    <div>
+                        <h2 class="page-title">
+                            <i class="ri-rocket-2-line me-2"></i>Smoke Test DGII
+                        </h2>
+                        <p class="text-muted">
+                            Ejecuta el set de pruebas oficial (E31, E32, E33, E34) contra el ambiente activo
+                            (TesteCF por defecto). Crea facturas borrador con la marca <code>[SMOKE-TEST]</code>,
+                            las firma con su certificado y las envía. Reporta el resultado de cada caso.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        @* Precondiciones *@
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ri-shield-check-line me-2"></i>Precondiciones</h3>
+            </div>
+            <div class="card-body">
+                <ul class="mb-3">
+                    <li><strong>Certificado P12</strong> cargado en Configuración → DGII (con clave privada).</li>
+                    <li><strong>RNC del emisor</strong> configurado en Configuración → Empresa.</li>
+                    <li><strong>Rangos DGII activos</strong> para E31 y E32 en el ambiente seleccionado.</li>
+                    <li>Al menos <strong>1 cliente con RNC válido</strong> y <strong>1 producto activo</strong> en la BD.</li>
+                    <li>Modo Pruebas activo (use <code>Configuración → DGII → Cambiar Modo</code>).</li>
+                </ul>
+                <div class="alert alert-warning mb-0">
+                    <i class="ri-alert-line me-1"></i>
+                    <strong>Atención:</strong> Cada ejecución consume 1 número e-CF del rango activo.
+                    Si el rango se agota, vaya a Configuración → DGII → Rangos y cree uno nuevo.
+                </div>
+            </div>
+        </div>
+
+        @* Acción *@
+        <div class="card mb-3">
+            <div class="card-body text-center">
+                <button id="btn-ejecutar" type="button" class="btn btn-primary btn-lg">
+                    <i class="ri-play-circle-line me-2"></i>Ejecutar Smoke Test
+                </button>
+                <a asp-action="SmokeTestHistory" class="btn btn-outline-secondary ms-2" target="_blank">
+                    <i class="ri-history-line me-1"></i>Ver facturas creadas
+                </a>
+            </div>
+        </div>
+
+        @* Resultado *@
+        <div id="resultado" style="display:none">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h3 class="card-title mb-0">
+                        <i class="ri-bar-chart-2-line me-2"></i>Resultado del Smoke Test
+                    </h3>
+                    <span id="resultado-badge"></span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <div class="text-muted small">Ambiente</div>
+                            <div class="h4 mb-0" id="r-ambiente">—</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small">Casos exitosos</div>
+                            <div class="h4 mb-0 text-success" id="r-exitosos">—</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small">Casos fallidos</div>
+                            <div class="h4 mb-0 text-danger" id="r-fallidos">—</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small">Duración total</div>
+                            <div class="h4 mb-0" id="r-duracion">—</div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-vcenter">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Nombre</th>
+                                    <th>eNCF</th>
+                                    <th>TrackId</th>
+                                    <th>Estado</th>
+                                    <th>Detalle</th>
+                                    <th>Duración</th>
+                                </tr>
+                            </thead>
+                            <tbody id="r-casos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="loading" class="text-center my-4" style="display:none">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2 text-muted">Ejecutando 4 casos contra DGII... puede tomar 10-30 segundos.</p>
+        </div>
+
+        <div id="error-box" class="alert alert-danger" style="display:none">
+            <i class="ri-error-warning-line me-1"></i><span id="error-msg"></span>
+        </div>
+    </div>
+</div>
+
+@* Token anti-falsificación para fetch() *@
+<form id="anti-forgery-form" style="display:none">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        document.getElementById('btn-ejecutar').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-ejecutar');
+            const loading = document.getElementById('loading');
+            const resultado = document.getElementById('resultado');
+            const errorBox = document.getElementById('error-box');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Ejecutando...';
+            loading.style.display = 'block';
+            resultado.style.display = 'none';
+            errorBox.style.display = 'none';
+
+            try {
+                const token = document.querySelector('#anti-forgery-form input[name="__RequestVerificationToken"]').value;
+                const resp = await fetch('@Url.Action("RunSmokeTest")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': token
+                    }
+                });
+
+                const data = await resp.json();
+
+                if (!data.ok) {
+                    errorBox.style.display = 'block';
+                    document.getElementById('error-msg').textContent = data.error || 'Error desconocido';
+                    return;
+                }
+
+                const r = data.reporte;
+                document.getElementById('r-ambiente').textContent = r.ambiente;
+                document.getElementById('r-exitosos').textContent = r.casosExitosos;
+                document.getElementById('r-fallidos').textContent = r.casosFallidos;
+                document.getElementById('r-duracion').textContent =
+                    (r.duracionTotal / 1000).toFixed(1) + ' s';
+
+                const badge = document.getElementById('resultado-badge');
+                if (r.todosExitosos) {
+                    badge.innerHTML = '<span class="badge bg-success"><i class="ri-check-double-line me-1"></i>Todos pasaron</span>';
+                } else if (r.casosExitosos > 0) {
+                    badge.innerHTML = '<span class="badge bg-warning">Parcial</span>';
+                } else {
+                    badge.innerHTML = '<span class="badge bg-danger">Fallaron todos</span>';
+                }
+
+                const tbody = document.getElementById('r-casos');
+                tbody.innerHTML = '';
+                r.casos.forEach(c => {
+                    const row = document.createElement('tr');
+                    const icon = c.exitoso
+                        ? '<i class="ri-checkbox-circle-fill text-success"></i>'
+                        : '<i class="ri-close-circle-fill text-danger"></i>';
+                    row.innerHTML = `
+                        <td><span class="badge bg-secondary-lt">E${c.tipoECF}</span></td>
+                        <td>${escapeHtml(c.nombre)}</td>
+                        <td><code>${escapeHtml(c.encf || '—')}</code></td>
+                        <td><code class="small">${escapeHtml(c.trackId || '—')}</code></td>
+                        <td>${icon}</td>
+                        <td class="small text-muted">${escapeHtml(c.error || c.descripcion || '')}</td>
+                        <td>${(c.duracion / 1000).toFixed(2)} s</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                resultado.style.display = 'block';
+            } catch (err) {
+                errorBox.style.display = 'block';
+                document.getElementById('error-msg').textContent = err.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ri-play-circle-line me-2"></i>Ejecutar Smoke Test';
+                loading.style.display = 'none';
+            }
+        });
+
+        function escapeHtml(s) {
+            if (s == null) return '';
+            return String(s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+    </script>
+}

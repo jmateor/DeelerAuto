@@ -1,0 +1,124 @@
+@model List<Facturapro.Models.ViewModels.Reportes.ReportePorMetodoPagoViewModel>
+
+@{
+    ViewData["Title"] = "Ventas por Método de Pago";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-bank-card-line me-1"></i>
+                Ventas por Método de Pago
+            </h4>
+            <p class="text-muted mb-0">Desglose de ingresos según forma de pago</p>
+        </div>
+        <a href="@Url.Action("DescargarVentasPorUsuarioPDF", new { desde = Context.Request.Query["desde"], hasta = Context.Request.Query["hasta"] })" class="btn btn-soft-danger">
+            <i class="ri-file-pdf-line me-1"></i> Descargar PDF
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Desde</label>
+                <input type="date" name="desde" class="form-control" value="@(Context.Request.Query["desde"])" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="hasta" class="form-control" value="@(Context.Request.Query["hasta"])" />
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ri-filter-3-line me-1"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Cards de métodos -->
+@{
+    var totalGeneral = Model.Sum(m => m.MontoTotal);
+    var totalTransacciones = Model.Sum(m => m.CantidadTransacciones);
+}
+<div class="row mt-3">
+    @foreach (var item in Model)
+    {
+        var iconClass = item.MetodoPago.ToLower() switch
+        {
+            "efectivo" => "ri-money-cny-circle-line",
+            "tarjeta" => "ri-bank-card-line",
+            "transferencia" => "ri-exchange-dollar-line",
+            "cheque" => "ri-file-list-3-line",
+            "credito" => "ri-time-line",
+            _ => "ri-bank-card-line"
+        };
+        var colorClass = item.MetodoPago.ToLower() switch
+        {
+            "efectivo" => "bg-success-subtle text-success",
+            "tarjeta" => "bg-info-subtle text-info",
+            "transferencia" => "bg-warning-subtle text-warning",
+            "cheque" => "bg-secondary-subtle text-secondary",
+            "credito" => "bg-danger-subtle text-danger",
+            _ => "bg-primary-subtle text-primary"
+        };
+        <div class="col-md-4 col-lg-2-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="avatar-sm mx-auto mb-2 @colorClass rounded-circle d-flex align-items-center justify-content-center">
+                        <i class="ri-2x @iconClass"></i>
+                    </div>
+                    <h6 class="text-muted">@item.MetodoPagoTexto</h6>
+                    <h4 class="fw-bold">@item.MontoTotal.ToString("C2", cultura)</h4>
+                    <p class="small text-muted mb-0">@item.CantidadTransacciones transacciones</p>
+                    <div class="progress mt-2" style="height: 6px;">
+                        <div class="progress-bar" role="progressbar" style="width: @item.Porcentaje%"></div>
+                    </div>
+                    <small class="text-muted">@item.Porcentaje.ToString("N1")%</small>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Tabla -->
+<div class="card mt-3">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Método de Pago</th>
+                        <th class="text-center">Transacciones</th>
+                        <th class="text-end">Monto Total</th>
+                        <th class="text-end">% del Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@item.MetodoPagoTexto</td>
+                            <td class="text-center">@item.CantidadTransacciones.ToString("N0")</td>
+                            <td class="text-end fw-bold">@item.MontoTotal.ToString("C2", cultura)</td>
+                            <td class="text-end">@item.Porcentaje.ToString("N1")%</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td>TOTALES</td>
+                        <td class="text-center">@totalTransacciones.ToString("N0")</td>
+                        <td class="text-end">@totalGeneral.ToString("C2", cultura)</td>
+                        <td class="text-end">100.0%</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

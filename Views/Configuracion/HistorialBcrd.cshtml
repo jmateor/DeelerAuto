@@ -1,0 +1,151 @@
+@model List<Facturapro.Models.Entities.Currency.TasaCambioHistorico>
+@{
+    ViewData["Title"] = "Histórico Tasa BCRD";
+    var status = ViewData["Status"] as Facturapro.Services.Currency.ExchangeRateStatus;
+    var desde = (DateTime)ViewData["Desde"]!;
+    var hasta = (DateTime)ViewData["Hasta"]!;
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Configuracion")">Configuración</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Integraciones", "Configuracion")">Integraciones</a></li>
+                    <li class="breadcrumb-item active">Histórico BCRD</li>
+                </ol>
+            </nav>
+            <h2 class="h3 mb-0 text-gray-800">
+                <i class="ri-line-chart-line me-2 text-primary"></i>Histórico de Tasa de Cambio BCRD
+            </h2>
+            <p class="text-muted">Tasas USD/DOP obtenidas de la API oficial del Banco Central de la República Dominicana.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Tasa Vigente</div>
+                    <div class="h3 mb-0 font-weight-bold text-gray-800">
+                        @status!.TasaVigente.ToString("C4", cultura)
+                    </div>
+                    <div class="text-muted small">
+                        @if (status.FechaTasaVigente.HasValue)
+                        {
+                            <span>Al @status.FechaTasaVigente.Value.ToString("dd/MM/yyyy")</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Última Sincronización</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                        @if (status.FechaUltimaSincronizacion.HasValue)
+                        {
+                            <span>@status.FechaUltimaSincronizacion.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Nunca</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Registros en BD</div>
+                    <div class="h3 mb-0 font-weight-bold text-gray-800">@status.TotalRegistros</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Fuente</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                        @status.Fuente
+                    </div>
+                    <div class="text-muted small">
+                        @if (status!.TokenConfigurado)
+                        {
+                            <text><i class="ri-checkbox-circle-fill text-success"></i> Token configurado</text>
+                        }
+                        else
+                        {
+                            <text><i class="ri-error-warning-fill text-danger"></i> Token NO configurado</text>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">Histórico (últimos 30 días)</h6>
+            <form method="post" action="@Url.Action("SincronizarBcrd", "Configuracion")" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="dias" value="30" />
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="ri-refresh-line me-1"></i> Sincronizar ahora
+                </button>
+            </form>
+        </div>
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="ri-database-2-line" style="font-size: 3rem;"></i>
+                    <p class="mt-3">No hay tasas registradas. Haz clic en "Sincronizar ahora" para descargar.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th class="text-end">Tasa Venta</th>
+                                <th class="text-end">Tasa Compra</th>
+                                <th>Fuente</th>
+                                <th>Sincronizado</th>
+                                <th class="text-center">Vigente</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in Model)
+                            {
+                                <tr>
+                                    <td>@t.Fecha.ToString("dd/MM/yyyy")</td>
+                                    <td class="text-end fw-bold">@t.TasaVenta.ToString("C4", cultura)</td>
+                                    <td class="text-end">@t.TasaCompra.ToString("C4", cultura)</td>
+                                    <td><span class="badge bg-secondary">@t.Fuente</span></td>
+                                    <td><span class="text-muted small">@t.FechaSincronizacion.ToString("dd/MM/yyyy HH:mm")</span></td>
+                                    <td class="text-center">
+                                        @if (t.EsVigente)
+                                        {
+                                            <i class="ri-checkbox-circle-fill text-success" title="Vigente"></i>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <a href="@Url.Action("Integraciones", "Configuracion")" class="btn btn-secondary">
+        <i class="ri-arrow-left-line me-1"></i> Volver
+    </a>
+</div>

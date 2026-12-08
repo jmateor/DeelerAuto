@@ -1,0 +1,77 @@
+@model Facturapro.Models.ViewModels.ClienteDetalleViewModel
+
+@{
+    var c = Model.Cliente;
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <h6 class="text-muted text-uppercase small mb-2">Identidad</h6>
+        <dl class="row mb-3">
+            <dt class="col-sm-5">Tipo de persona</dt>
+            <dd class="col-sm-7">@(c.TipoPersona == Facturapro.Models.Entities.Enums.TipoPersonaCliente.PersonaJuridica ? "Persona Jurídica" : "Persona Natural")</dd>
+
+            <dt class="col-sm-5">RNC / Cédula</dt>
+            <dd class="col-sm-7">@(c.RNC ?? "-")</dd>
+
+            <dt class="col-sm-5">NIF</dt>
+            <dd class="col-sm-7">@(c.NIF ?? "-")</dd>
+
+            <dt class="col-sm-5">Email</dt>
+            <dd class="col-sm-7">@(c.Email ?? "-")</dd>
+
+            <dt class="col-sm-5">Teléfono</dt>
+            <dd class="col-sm-7">@(c.Telefono ?? "-")</dd>
+
+            <dt class="col-sm-5">Ciudad</dt>
+            <dd class="col-sm-7">@(c.Ciudad ?? "-")</dd>
+
+            <dt class="col-sm-5">Fecha de alta</dt>
+            <dd class="col-sm-7">@c.FechaAlta.ToString("dd/MM/yyyy")</dd>
+        </dl>
+    </div>
+    <div class="col-md-6">
+        <h6 class="text-muted text-uppercase small mb-2">Actividad comercial</h6>
+        <dl class="row mb-3">
+            <dt class="col-sm-5">Total facturas</dt>
+            <dd class="col-sm-7">@Model.Facturas.Count</dd>
+
+            <dt class="col-sm-5">Total facturado</dt>
+            <dd class="col-sm-7 fw-bold text-success">@Model.Facturas.Sum(f => f.Total).ToString("C", cultura)</dd>
+
+            <dt class="col-sm-5">Facturas pagadas</dt>
+            <dd class="col-sm-7">@Model.Facturas.Count(f => f.Estado == "Pagada")</dd>
+
+            <dt class="col-sm-5">Documentos legales</dt>
+            <dd class="col-sm-7"><a href="?tab=documentos" class="fw-bold text-primary text-decoration-none"><i class="ri-file-shield-2-line me-1"></i>@Model.DocumentosDeVenta.Count generados</a></dd>
+        </dl>
+
+        <h6 class="text-muted text-uppercase small mb-2">Estado KYC</h6>
+        <div class="alert alert-light border">
+            <div class="d-flex justify-content-between mb-2">
+                <span>Documentos obligatorios:</span>
+                <strong>@c.DocumentosObligatoriosSubidos de 4</strong>
+            </div>
+            <div class="progress" style="height: 8px;">
+                <div class="progress-bar @(c.DocumentosObligatoriosSubidos >= 4 ? "bg-success" : "bg-warning")" role="progressbar" style="width: @(c.DocumentosObligatoriosSubidos * 25)%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Eventos.Any())
+{
+    <h6 class="text-muted text-uppercase small mb-2 mt-3">Actividad reciente</h6>
+    <div class="list-group">
+        @foreach (var ev in Model.Eventos.Take(5))
+        {
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between">
+                    <span><i class="ri-pulse-line me-1"></i>@ev.Descripcion</span>
+                    <small class="text-muted">@ev.Fecha.ToString("dd/MM/yyyy HH:mm")</small>
+                </div>
+            </div>
+        }
+    </div>
+}

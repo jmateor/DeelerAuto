@@ -1,0 +1,108 @@
+@model Facturapro.Models.ViewModels.ExpedientesPlantillasSubirViewModel
+@{
+    ViewData["Title"] = $"Subir plantilla — {ViewData["CategoriaNombre"]}";
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="d-flex align-items-center">
+                    <a asp-action="Index" class="btn btn-link p-0 me-2" title="Volver al listado">
+                        <i class="ri-arrow-left-line"></i>
+                    </a>
+                    <div>
+                        <h2 class="page-title">
+                            <span class="avatar bg-@ViewData["CategoriaColor"] text-white me-2">
+                                <i class="@ViewData["CategoriaIcono"]"></i>
+                            </span>
+                            Subir plantilla — @ViewData["CategoriaNombre"]
+                        </h2>
+                        <p class="text-muted">
+                            Cargue su archivo <code>.docx</code>. El sistema escaneará los tokens <code>{{Token}}</code> automáticamente.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="ri-upload-cloud-2-line me-2"></i>1. Seleccione el archivo</h3>
+                    </div>
+                    <div class="card-body">
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger">
+                                <i class="ri-error-warning-line me-2"></i>@TempData["ErrorMessage"]
+                            </div>
+                        }
+
+                        <form asp-action="Subir" asp-route-categoria="@(Model?.CategoriaSlug ?? ViewData["CategoriaSlug"])" method="post" enctype="multipart/form-data">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="CategoriaSlug" id="CategoriaSlug" value="@(Model?.CategoriaSlug ?? ViewData["CategoriaSlug"])" />
+
+                            <div class="mb-3">
+                                <label class="form-label">Archivo <code>.docx</code> <span class="text-danger">*</span></label>
+                                <input asp-for="Archivo" type="file" class="form-control" accept=".docx" required
+                                       data-bs-toggle="tooltip" data-bs-placement="top"
+                                       title="Máximo 10 MB. Solo archivos .docx (Word 2007 o superior)." />
+                                <span asp-validation-for="Archivo" class="text-danger small"></span>
+                                <div class="form-hint">Tamaño máximo: 10 MB.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Descripcion" class="form-label">Descripción (opcional)</label>
+                                <textarea asp-for="Descripcion" class="form-control" rows="2" maxlength="1000"
+                                          placeholder="Ej. 'Plantilla legal aprobada por el departamento legal en enero 2026'"></textarea>
+                                <span asp-validation-for="Descripcion" class="text-danger small"></span>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="ri-upload-cloud-line me-1"></i>Subir plantilla
+                                </button>
+                                <a asp-action="Index" class="btn btn-link">Cancelar</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="ri-information-line me-2"></i>Requisitos del archivo</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="mb-0">
+                            <li class="mb-2"><strong>Formato:</strong> Solo archivos <code>.docx</code> (Office Open XML, Word 2007+).</li>
+                            <li class="mb-2"><strong>Tamaño máximo:</strong> 10 MB.</li>
+                            <li class="mb-2"><strong>Tokens:</strong> Use la sintaxis <code>{{NombreToken}}</code> (alfanumérico + guión bajo) para indicar dónde insertar datos.</li>
+                            <li class="mb-2"><strong>Estructura recomendada:</strong> Incluya secciones, tablas y formato legal que se preservará en el documento generado.</li>
+                            <li class="mb-2"><strong>Tokens comunes que puede usar:</strong></li>
+                        </ul>
+                        <div class="bg-light p-2 rounded mt-2 small">
+                            <code>Cliente_Nombre</code>, <code>Cliente_RNC</code>, <code>Vehiculo_VIN</code>,
+                            <code>Vehiculo_Marca</code>, <code>Vehiculo_Modelo</code>, <code>Precio_Numero</code>,
+                            <code>Precio_EnLetras</code>, <code>Fecha</code>, <code>Empresa_Nombre</code>,
+                            <code>Vendedor_Nombre</code>.
+                        </div>
+                        <div class="alert alert-warning mt-3 mb-0">
+                            <i class="ri-alert-line me-1"></i>
+                            <strong>Importante:</strong> Los tokens que NO estén en el diccionario del generador
+                            serán reemplazados por texto vacío. Verifique los nombres después de subir.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

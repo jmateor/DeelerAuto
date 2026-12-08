@@ -1,0 +1,150 @@
+@model Facturapro.Models.ViewModels.Reportes.ReporteCombinadoViewModel
+
+@{
+    var cultura = new System.Globalization.CultureInfo("es-DO");
+    ViewData["Title"] = "Reporte Combinado";
+}
+
+<div class="page-header-title">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="page-title mb-1">
+                <i class="ri-filter-search-line me-1"></i>
+                Reporte Combinado
+            </h4>
+            <p class="text-muted mb-0">Filtra por múltiples criterios simultáneamente</p>
+        </div>
+        <a href="@Url.Action("DescargarReporteCombinadoPDF", Model.Filtros)" class="btn btn-soft-danger">
+            <i class="ri-file-pdf-line me-1"></i> Descargar PDF
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <div class="card-body">
+        <form method="get" asp-action="ReporteCombinado" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Desde</label>
+                <input type="date" name="filtro.Desde" class="form-control" value="@(Model.Filtros.Desde?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="filtro.Hasta" class="form-control" value="@(Model.Filtros.Hasta?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Usuario</label>
+                <select name="filtro.UsuarioId" class="form-select">
+                    <option value="">Todos</option>
+                    @foreach (var u in Model.Usuarios)
+                    {
+                        <option value="@u.Id" selected="@(Model.Filtros.UsuarioId == u.Id ? "selected" : null)">@u.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Cliente</label>
+                <select name="filtro.ClienteId" class="form-select">
+                    <option value="">Todos</option>
+                    @foreach (var c in Model.Clientes)
+                    {
+                        <option value="@c.Id" selected="@(Model.Filtros.ClienteId == c.Id ? "selected" : null)">@c.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Tipo e-CF</label>
+                <select name="filtro.TipoECF" class="form-select" asp-items="ViewBag.TiposECF"></select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Estado DGII</label>
+                <select name="filtro.EstadoDGII" class="form-select" asp-items="ViewBag.EstadosDGII"></select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Método de Pago</label>
+                <select name="filtro.MetodoPago" class="form-select" asp-items="ViewBag.MetodosPago"></select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ri-filter-search-line me-1"></i> Generar Reporte
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- KPIs -->
+<div class="row mt-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Facturas</h6>
+                <h3 class="text-primary">@Model.TotalFacturas.ToString("N0")</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Ventas</h6>
+                <h3 class="text-success">@Model.TotalVentas.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total ITBIS</h6>
+                <h3 class="text-info">@Model.TotalITBIS.ToString("C2", cultura)</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla -->
+<div class="card mt-3">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Factura</th>
+                        <th>e-CF</th>
+                        <th>Tipo</th>
+                        <th>Cliente</th>
+                        <th class="text-end">Subtotal</th>
+                        <th class="text-end">ITBIS</th>
+                        <th class="text-end">Total</th>
+                        <th>Estado DGII</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in Model.Facturas)
+                    {
+                        <tr>
+                            <td>@f.FechaEmision.ToString("dd/MM/yyyy")</td>
+                            <td>@f.NumeroFactura</td>
+                            <td>@(f.ENCF ?? "—")</td>
+                            <td><span class="badge bg-secondary">@f.TipoECFTexto</span></td>
+                            <td>@f.ClienteNombre</td>
+                            <td class="text-end">@f.Subtotal.ToString("C2", cultura)</td>
+                            <td class="text-end">@f.ITBIS.ToString("C2", cultura)</td>
+                            <td class="text-end fw-bold">@f.Total.ToString("C2", cultura)</td>
+                            <td><span class="badge @f.EstadoClass">@f.EstadoDGII</span></td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td colspan="5">TOTALES (@Model.Facturas.Count facturas)</td>
+                        <td class="text-end">@Model.Facturas.Sum(f => f.Subtotal).ToString("C2", cultura)</td>
+                        <td class="text-end">@Model.Facturas.Sum(f => f.ITBIS).ToString("C2", cultura)</td>
+                        <td class="text-end">@Model.Facturas.Sum(f => f.Total).ToString("C2", cultura)</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

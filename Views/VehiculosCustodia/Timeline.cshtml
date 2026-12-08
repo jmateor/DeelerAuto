@@ -1,0 +1,79 @@
+@model Facturapro.Models.Entities.Vehiculo
+@{
+    ViewData["Title"] = "Timeline del Vehículo";
+    var eventos = Model.Eventos?
+        .OrderByDescending(e => e.Fecha)
+        .ToList() ?? new List<Facturapro.Models.Entities.VehiculoEvento>();
+}
+
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title"><i class="ri-time-line me-2"></i>Timeline</h2>
+                <p class="text-muted">@Model.Marca?.Nombre @Model.Modelo?.Nombre @Model.Anio -÷ <code>@Model.VIN</code></p>
+            </div>
+            <div class="col-auto"><a asp-action="Index" class="btn btn-link">--  Volver</a></div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="card">
+            <div class="card-body">
+                @if (!eventos.Any())
+                {
+                    <div class="text-center text-muted py-5">
+                        <i class="ri-time-line" style="font-size:3rem;"></i>
+                        <p class="mt-2">Sin eventos registrados aún.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="timeline">
+                        @foreach (var ev in eventos)
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-marker">
+                                    <i class="@GetIcon(ev.TipoEvento)"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>@ev.TipoEvento</strong>
+                                        <small class="text-muted">@ev.Fecha.ToString("dd/MM/yyyy HH:mm")</small>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(ev.Descripcion))
+                                    {
+                                        <p class="mb-1">@ev.Descripcion</p>
+                                    }
+                                    @if (!string.IsNullOrEmpty(ev.EstadoAnterior) || !string.IsNullOrEmpty(ev.EstadoNuevo))
+                                    {
+                                        <small class="text-muted">@ev.EstadoAnterior -- - @ev.EstadoNuevo</small>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetIcon(string tipo) => tipo switch
+    {
+        "Recepcion" => "ri-add-circle-line",
+        "CambioEstado" => "ri-arrow-left-right-line",
+        "CambioPatio" => "ri-parking-box-line",
+        "IngresoPatio" => "ri-map-pin-add-line",
+        "FotoSubida" => "ri-camera-line",
+        "DocumentoSubido" => "ri-file-line",
+        "Reserva" => "ri-bookmark-line",
+        "Venta" => "ri-money-dollar-circle-line",
+        "Entrega" => "ri-truck-line",
+        "PrecioModificado" => "ri-price-tag-3-line",
+        _ => "ri-checkbox-circle-line"
+    };
+}

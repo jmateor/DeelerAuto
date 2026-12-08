@@ -1,0 +1,161 @@
+# Plan de Cuentas DGII — AutoDealer Pro
+# Formato: codigo|nombre|tipo|nivel
+# Codificación: 4 dígitos principales + 2 dígitos subcuenta nivel 2 + 2 dígitos nivel 3
+# Alineado con NIF dominicano y catálogo DGII para e-CF / formatos 606/607
+# Tipo: 1=Activo, 2=Pasivo, 3=Patrimonio, 4=Ingreso, 5=Gasto
+# Nivel: 1=Madre, 2=Subcuenta nivel 2
+
+# ============================================================
+# 1. ACTIVOS (1xxxx)
+# ============================================================
+
+# 11xx - Activo Corriente
+1101|Caja y Bancos|1|1
+1101.01|Caja General|1|2
+1101.02|Caja Chica|1|2
+1101.03|Banco Reservas|1|2
+1101.04|Banco Popular|1|2
+1101.05|Banco BHD|1|2
+1101.06|Banco Scotiabank|1|2
+1102|Cuentas por Cobrar|1|1
+1102.01|CxC Clientes Nacionales|1|2
+1102.02|CxC Clientes Extranjeros|1|2
+1102.03|CxC Financieras (Vehículos Financiados)|1|2
+1102.04|Provisión Cuentas Incobrables|1|2
+1103|Inventarios|1|1
+1103.01|Inventario de Vehículos|1|2
+1103.02|Inventario de Repuestos|1|2
+1103.03|Inventario de Accesorios|1|2
+1103.04|Mercancía en Tránsito|1|2
+1104|Anticipos y Gastos Pagados por Anticipado|1|1
+1104.01|Anticipo a Proveedores|1|2
+1104.02|Seguros Pagados por Anticipado|1|2
+1104.03|Alquileres Pagados por Anticipado|1|2
+1104.04|ITBIS Crédito Fiscal|1|2
+1104.05|ISR Pagado por Anticipado (Anticipos)|1|2
+1105|Activo Corriente Diverso|1|1
+1105.01|Depósitos en Garantía|1|2
+1105.02|Préstamos a Empleados|1|2
+1105.03|Otros Activos Corrientes|1|2
+
+# 12xx - Activo No Corriente
+1201|Activo Fijo|1|1
+1201.01|Vehículos (Activos del Dealer)|1|2
+1201.02|Mobiliario y Equipos de Oficina|1|2
+1201.03|Equipos de Cómputo|1|2
+1201.04|Edificios y Mejoras|1|2
+1201.05|Equipos de Taller|1|2
+1201.06|Terrenos|1|2
+1202|Depreciación Acumulada|1|1
+1202.01|Depreciación Acumulada Vehículos|1|2
+1202.02|Depreciación Acumulada Mobiliario|1|2
+1202.03|Depreciación Acumulada Equipos Cómputo|1|2
+1202.04|Depreciación Acumulada Edificios|1|2
+1202.05|Depreciación Acumulada Equipos Taller|1|2
+1203|Activos Intangibles|1|1
+1203.01|Software y Licencias|1|2
+1203.02|Marregistradas y Patentes|1|2
+
+# ============================================================
+# 2. PASIVOS (2xxxx)
+# ============================================================
+
+# 21xx - Pasivo Corriente
+2101|Cuentas por Pagar|2|1
+2101.01|CxP Proveedores Nacionales|2|2
+2101.02|CxP Proveedores Extranjeros|2|2
+2101.03|CxP Comisiones Vendedores|2|2
+2102|Préstamos Bancarios Corto Plazo|2|1
+2102.01|Préstamo Banco Reservas|2|2
+2102.02|Préstamo Banco Popular|2|2
+2103|Obligaciones Fiscales|2|1
+2103.01|ITBIS Percibido (por Pagar)|2|2
+2103.02|ITBIS Retenido (por Pagar)|2|2
+2103.03|ISR Retenido (por Pagar)|2|2
+2103.04|ISR a Pagar (Estimado)|2|2
+2103.05|Impuesto Selectivo al Consumo|2|2
+2104|Obligaciones Laborales|2|1
+2104.01|Sueldos y Salarios por Pagar|2|2
+2104.02|AFP / TSS por Pagar|2|2
+2104.03|Vacaciones y Prestaciones|2|2
+2105|Provisiones y Otros Pasivos Corrientes|2|1
+2105.01|Provisión Garantía de Vehículos|2|2
+2105.02|Provisión para Litigios|2|2
+2105.03|Anticipos de Clientes|2|2
+2105.04|Cheques en Circulación|2|2
+
+# 22xx - Pasivo No Corriente
+2201|Préstamos Bancarios Largo Plazo|2|1
+2201.01|Préstamo Hipotecario|2|2
+2201.02|Préstamo Vehicular (de la empresa)|2|2
+
+# ============================================================
+# 3. PATRIMONIO (3xxxx)
+# ============================================================
+
+3101|Capital Social|3|1
+3101.01|Capital Suscrito y Pagado|3|2
+3101.02|Capital Adicional Pagado|3|2
+3102|Reservas|3|1
+3102.01|Reserva Legal|3|2
+3102.02|Reserva Estatutaria|3|2
+3103|Utilidades|3|1
+3103.01|Utilidades Retenidas (Años Anteriores)|3|2
+3103.02|Utilidad del Ejercicio Actual|3|2
+3103.03|Pérdidas Acumuladas|3|2
+3104|Superávit por Revaluación|3|1
+3104.01|Revaluación de Activos Fijos|3|2
+
+# ============================================================
+# 4. INGRESOS (4xxxx)
+# ============================================================
+
+4101|Ventas|4|1
+4101.01|Ventas de Vehículos Nuevos|4|2
+4101.02|Ventas de Vehículos Usados|4|2
+4101.03|Ventas de Repuestos|4|2
+4101.04|Ventas de Accesorios|4|2
+4101.05|Ventas de Servicios (Taller)|4|2
+4101.06|Descuentos en Ventas (Contrasiento)|4|2
+4101.07|Devoluciones en Ventas (Contrasiento)|4|2
+4102|Otros Ingresos|4|1
+4102.01|Intereses Ganados|4|2
+4102.02|Comisiones Cobradas|4|2
+4102.03|Reversión de Provisiones|4|2
+4102.04|Ganancia en Venta de Activo Fijo|4|2
+4102.05|Otros Ingresos No Operacionales|4|2
+
+# ============================================================
+# 5. GASTOS (5xxxx)
+# ============================================================
+
+5101|Costo de Ventas|5|1
+5101.01|Costo de Vehículos Vendidos|5|2
+5101.02|Costo de Repuestos Vendidos|5|2
+5101.03|Costo de Servicios (Taller)|5|2
+5102|Gastos de Operación|5|1
+5102.01|Sueldos y Salarios|5|2
+5102.02|Comisiones a Vendedores|5|2
+5102.03|Alquileres|5|2
+5102.04|Servicios Básicos (Luz, Agua, Teléfono)|5|2
+5102.05|Marketing y Publicidad|5|2
+5102.06|Seguros|5|2
+5102.07|Mantenimiento y Reparaciones|5|2
+5102.08|Suministros de Oficina|5|2
+5102.09|Combustibles y Lubricantes|5|2
+5102.10|Viáticos y Representación|5|2
+5103|Gastos Administrativos|5|1
+5103.01|Honorarios Profesionales|5|2
+5103.02|Gastos Legales y Notariales|5|2
+5103.03|Impuestos y Tasas|5|2
+5103.04|Depreciación (Gasto)|5|2
+5104|Gastos Financieros|5|1
+5104.01|Intereses Pagados|5|2
+5104.02|Comisiones Bancarias|5|2
+5104.03|Diferencias Cambiarias (Pérdida)|5|2
+5105|Provisiones y Otros Gastos|5|1
+5105.01|Provisión para Cuentas Incobrables|5|2
+5105.02|Provisión Garantía de Vehículos|5|2
+5105.03|ISR (Gasto del Ejercicio)|5|2
+5106|ITBIS Retenido (Gasto)|5|1
+5106.01|ITBIS Retenido Asumido|5|2

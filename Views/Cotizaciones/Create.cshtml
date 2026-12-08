@@ -1,0 +1,23 @@
+@*
+    Esta vista ahora redirige al nuevo Wizard unificado estilo POS.
+    Se mantiene por retro-compatibilidad con bookmarks/links antiguos.
+*@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Redirigiendo...</title>
+    <meta http-equiv="refresh" content="0;url=@Url.Action("Wizard", "Cotizaciones")" />
+    <link rel="stylesheet" href="~/css/pos-limpio.css" />
+</head>
+<body>
+    <div class="d-flex justify-content-center align-items-center" style="height:100vh; flex-direction:column;">
+        <div class="spinner-border text-primary mb-3" role="status"></div>
+        <p>Redirigiendo al nuevo wizard de cotizaciones...</p>
+        <a href="@Url.Action("Wizard", "Cotizaciones")" class="btn btn-primary mt-2">Click aqui si no redirige</a>
+    </div>
+</body>
+</html>

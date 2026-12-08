@@ -1,0 +1,66 @@
+# ============================================================
+# Docker Compose para Facturapro + SQL Server
+# ============================================================
+# Uso:
+#   cd deploy/docker
+#   docker-compose up -d
+# ============================================================
+
+version: '3.8'
+
+services:
+  # Base de datos SQL Server
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: facturapro-db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Defina MSSQL_SA_PASSWORD en un archivo .env local}"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - facturapro-db-data:/var/opt/mssql
+    networks:
+      - facturapro-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Aplicacion Facturapro
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    container_name: facturapro-app
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:80
+      # Cadena de conexion apuntando al container de SQL Server
+      ConnectionStrings__DefaultConnection: "Server=db;Database=FacturaproDB;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Defina MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;"
+      Database__ApplyMigrationsOnStartup: "true"
+      # Credenciales de seed
+      InitialSetup__AdminEmail: "${INITIAL_ADMIN_EMAIL:-}"
+      InitialSetup__AdminPassword: "${INITIAL_ADMIN_PASSWORD:-}"
+      InitialSetup__SuperAdminEmail: "${INITIAL_SUPERADMIN_EMAIL:-}"
+      InitialSetup__SuperAdminPassword: "${INITIAL_SUPERADMIN_PASSWORD:-}"
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - facturapro-network
+
+volumes:
+  facturapro-db-data:
+    driver: local
+
+networks:
+  facturapro-network:
+    driver: bridge
